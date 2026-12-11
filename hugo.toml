@@ -1,0 +1,85 @@
+baseURL = "https://bunko666-cloud.github.io/"
+locale = "zh-tw"
+defaultContentLanguage = "zh-tw"
+title = "謙哥的實戰基地"
+theme = "PaperMod"
+enableRobotsTXT = true
+hasCJKLanguage = true
+timeZone = "Asia/Taipei"
+summaryLength = 40
+paginate = 10
+
+[pagination]
+  pagerSize = 10
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[taxonomies]
+  tag = "tags"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.parser]
+      [markup.goldmark.parser.attribute]
+        block = true
+    [markup.goldmark.renderer]
+      unsafe = false
+  [markup.highlight]
+    noClasses = false
+    guessSyntax = true
+
+[params]
+  env = "production"
+  description = "謙哥的實戰基地：用真實資料與實測數據說話。PostgreSQL、PostGIS、效能調校與一對一實戰教學。"
+  author = "謙哥"
+  defaultTheme = "auto"
+  DateFormat = "2006-01-02"
+  ShowReadingTime = true
+  ShowWordCount = false
+  ShowShareButtons = false
+  ShowPostNavLinks = true
+  ShowBreadCrumbs = true
+  ShowCodeCopyButtons = true
+  ShowToc = true
+  TocOpen = false
+  disableSpecial1stPost = false
+  disableScrollToTop = false
+  hidemeta = false
+  hideSummary = false
+
+  [params.homeInfoParams]
+    Title = "謙哥的實戰基地"
+    Content = """
+用真實資料與實測數據說話：PostgreSQL、PostGIS、效能調校與一對一實戰教學。
+
+這裡記錄實際動手跑出來的結果——真實的政府開放資料、真實的查詢耗時、真實的調校前後對照。先做、先量，再談結論。
+"""
+
+  [[params.socialIcons]]
+    name = "github"
+    url = "https://github.com/bunko666-cloud"
+
+[[menu.main]]
+  identifier = "posts"
+  name = "實戰文章"
+  url = "/posts/"
+  weight = 10
+
+[[menu.main]]
+  identifier = "courses"
+  name = "一對一實戰課"
+  url = "/courses/"
+  weight = 20
+
+[[menu.main]]
+  identifier = "projects"
+  name = "開源與作品"
+  url = "/projects/"
+  weight = 30
+
+[[menu.main]]
+  identifier = "about"
+  name = "關於謙哥"
+  url = "/about/"
+  weight = 40

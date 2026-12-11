@@ -1,0 +1,7 @@
+{{- $href := .Get "href" -}}
+{{- $label := .Get "label" -}}
+{{- $note := .Get "note" -}}
+<div class="cta-box">
+  {{- with $note }}<p>{{ . }}</p>{{ end }}
+  <a class="cta-button" href="{{ $href }}">{{ $label }}</a>
+</div>
