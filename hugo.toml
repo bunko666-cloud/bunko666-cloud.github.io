@@ -83,3 +83,9 @@ paginate = 10
   name = "關於謙哥"
   url = "/about/"
   weight = 40
+
+[[menu.main]]
+  identifier = "demo3d"
+  name = "3D 互動展示"
+  url = "https://bunko666-cloud.github.io/twgeo-demo/"
+  weight = 25

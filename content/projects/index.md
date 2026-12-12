@@ -22,4 +22,6 @@ PostgreSQL 擴充。原始碼：
 
 {{< youtube id="ZANwdHd9fxw" title="雙北 3D 地理資訊服務 5 分鐘完整展示" >}}
 
-之後會另開第二站，用 Astro 做互動展示，直接在網頁上操作地圖。這個 Blog 會放連結過去。
+第二站「台灣空間資料 3D 互動展示站」（Astro＋MapLibre 3D）已上線，可直接在網頁上操作地圖：
+
+- [https://bunko666-cloud.github.io/twgeo-demo/](https://bunko666-cloud.github.io/twgeo-demo/)
