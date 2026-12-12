@@ -94,6 +94,16 @@ MapLibre GL JS 2D／3D 一鍵切換、村里立體柱塊、陽明山真實地形
 5. 視角預設與圖磚效能實測
 6. 階段七自動驗收閘門
 
+## 選修單元：QGIS 直連 PostGIS＋Martin 桌面視覺化與報告出圖
+
+網頁地圖給外部與一般同仁看，桌面版 QGIS 給分析師、顧問與講師做深度探索、空間除錯與印刷級出圖，兩邊共用同一套 PostgreSQL＋PostGIS。
+
+1. **只讀直連 PostGIS**：用階段四只讀帳號 `twgeo_s4_api` 載入雙北 1,512 村里與 26,352 筆設施，開 3 個圖層 0.113 s；QGIS 端與 PostgreSQL 端兩道牆都擋住寫入。
+2. **直掛 Martin 向量圖磚＋NLSC WMTS 底圖**：不開資料庫埠，QGIS 畫信義區 MVT 0.057 s。
+3. **分色、Print Layout 出圖與 `.qgz` 交付**：村里設施密度 7 級分色、設施 7 組分類，輸出 300 dpi A4 PNG／PDF 報告（快取後地圖渲染 0.34–0.36 s）。
+
+QGIS 為 GPLv2+ 自由軟體，分析、教學、出圖給客戶皆可免費使用。實測細節見 [實戰文章：QGIS 3.40 直連 PostGIS＋Martin 向量圖磚實戰](/posts/qgis-postgis-martin-workflow/)。
+
 ## 適合對象
 
 - **後端／資料工程師**：會寫基本 SQL，但碰到真實髒資料、PostGIS 或百萬筆效能就卡關，想少走彎路。
