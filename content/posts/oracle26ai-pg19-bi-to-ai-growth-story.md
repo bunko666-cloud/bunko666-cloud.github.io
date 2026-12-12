@@ -74,6 +74,6 @@ TocOpen: false
 
 ## 想把這套整合能力帶回自己的團隊？
 
-這整個從基本 BI 成長到 AI 的完整實作，收錄在我的 **[系列二｜Oracle 26ai × PG19 × R × 資料倉儲 × AI Agent（5 模組 21 章＋19 支實測影片）](/courses/dw-oracle-pg-ai/)** 一對一實戰課裡。你可以依照自己公司目前的階段，從基本 BI 開始整套陪跑，也可以單挑雙庫架構、庫內分析或 AI 護欄等模組切入。
+這整個從基本 BI 成長到 AI 的完整實作，收錄在我的 **[系列二｜Oracle 26ai × PG19 × R × 資料倉儲 × AI Agent（5 模組 21 章＋19 支實測影片）](/courses/dw-oracle-pg-ai/)** 一對一實戰課裡。這是一門**非常深入的完整實戰課程，相當於一位資深顧問手把手帶著你做完一整套系統**——一次把公司基本 BI、最新版雙庫對照、庫內分析與可稽核 AI 戰情室從頭到尾完整跑通。
 
 {{< cta href="https://docs.google.com/forms/d/e/1FAIpQLSdGay6UW6-Xw1HPL-Al7JRINgw3BMBi_i1hDAhwkaWmwqPdbQ/viewform" label="預約 15 分鐘免費課前確認" note="無須登入 Google 帳號，約 2 分鐘填寫，聊聊你目前的系統階段與想解決的問題。" >}}
