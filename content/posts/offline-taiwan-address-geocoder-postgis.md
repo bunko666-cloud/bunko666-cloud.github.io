@@ -1,6 +1,6 @@
 ---
 title: "企業內網地址清洗實戰：10,000 筆 2.12 秒、Big5 亂碼與 SQLi 防線"
-date: 2026-12-12T11:00:00+08:00
+date: 2026-12-12T10:40:00+08:00
 draft: false
 description: "客戶地址不能送到外部 API？用 PostgreSQL 17＋PostGIS 3.5.2＋pg_trgm 在內網做批次地址清洗與地理編碼：10,000 筆 2.125 秒（每秒 4,706 筆），整體正確 99.61%，Big5 髒地址 99/100，5 組 SQLi 全部被參數化查詢擋下。所有數字皆為實測。"
 tags: ["PostgreSQL", "PostGIS", "pg_trgm", "地址清洗", "地理編碼", "內網", "SQL Injection", "一對一教學"]
