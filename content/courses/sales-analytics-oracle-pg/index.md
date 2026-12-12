@@ -12,7 +12,7 @@ hideMeta: true
 |---|---|---|---|
 | **L2 → L3**（進階工程 → 架構與 AI 落地） | 熟悉 SQL 與基本資料分析經驗 | 5 模組 20 章（雙庫全量實跑・0.00 誤差對帳） | [← 返回全系列總覽](/courses/) |
 
-{{< youtube id="NKJhqAJ_7u4" title="系列三｜Oracle 26ai × PostgreSQL 19 銷售分析實戰 60 秒預告" >}}
+{{< youtube id="1uejf_PETnk" title="系列三｜Oracle 26ai × PostgreSQL 19 銷售分析實戰 60 秒預告" >}}
 
 ## 不只是畫圖表：把銷售分析的口徑、效能與 AI 歸因一次做到可稽核
 

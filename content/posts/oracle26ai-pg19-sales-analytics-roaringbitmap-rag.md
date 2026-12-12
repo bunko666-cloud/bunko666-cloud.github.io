@@ -8,7 +8,7 @@ ShowToc: true
 TocOpen: false
 ---
 
-{{< youtube id="NKJhqAJ_7u4" title="系列三｜Oracle 26ai × PostgreSQL 19 銷售分析實戰 60 秒預告" >}}
+{{< youtube id="1uejf_PETnk" title="系列三｜Oracle 26ai × PostgreSQL 19 銷售分析實戰 60 秒預告" >}}
 
 很多團隊以為「銷售分析」就是把訂單表倒進 BI 工具、拉幾張折線圖跟圓餅圖。直到某天週會上，財務部跟電商部報出來的毛利率差了 5 個百分點、促銷檔期業績創高卻發現月底現金流反而變薄，大家才驚覺：**問題從來不是圖表不夠漂亮，而是底層口徑、效能與歸因機制根本沒站穩。**
 
