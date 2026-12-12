@@ -1,7 +1,7 @@
 ---
 title: "系列二｜Oracle 26ai × PG19 × R × 資料倉儲 × AI Agent（5 模組 21 章）"
 weight: 20
-description: "L2 → L3｜PostgreSQL 19.0 與 Oracle 26ai Free 雙庫同題實跑，從資料倉儲核心、分析 SQL、PL/R vs PL/Python、SQL/PGQ 到語意層護欄與唯讀 AI Agent 戰情室。"
+description: "L2 → L3｜同時駕馭最新版 Oracle AI Database 26ai 與 PostgreSQL 19，搭配開源好工具，從公司基本 BI 一步步長成預測分析與可稽核 AI 戰情室。"
 layout: "single"
 ShowToc: true
 TocOpen: false
@@ -12,11 +12,17 @@ hideMeta: true
 |---|---|---|---|
 | **L2 → L3**（進階工程 → 架構與 AI 落地） | 熟悉 SQL 與基本 Linux 操作 | 5 模組 21 章＋19 支終端機實測影片，可單選模組 | [← 返回全系列總覽](/courses/) |
 
-## 雙庫真機實跑：從企業資料倉儲一路串到安全落地的 AI Agent
+## 從公司基本 BI 一路長到 AI：最新版雙庫 × 開源工具整合
 
-以同一套「台灣智慧零售 × 冷鏈物流」資料模型（`tw_supply_dw`，百萬列 `fact_sales` 虛構示範資料）貫穿 **5 大模組、21 章、19 支終端機實測示範影片**，在 **PostgreSQL 19.0 與 Oracle AI Database 26ai Free 雙資料庫**上同題實跑，從資料倉儲核心一路串到語意層護欄、Hybrid RAG、GraphRAG 與唯讀 AI Agent 戰情室。
+這不是一門只講突發救火或單點語法的課，而是一段**跟著公司資料能力一起長大的實戰路線**。
 
-所有章節秉持「先實跑、再寫講義」原則，雙庫執行計畫、誤差核對與踩坑紀錄皆保留逐字驗證 log，可單選模組或完整陪跑。
+以同一套「台灣智慧零售 × 冷鏈物流」示範情境（`tw_supply_dw`，百萬列 `fact_sales` 虛構資料）貫穿 **5 大模組、21 章、19 支終端機實測影片**，這門課直接**大放送同時帶你實跑最新版的 Oracle AI Database 26ai Free 與 PostgreSQL 19.0**——讓你一次學會兩套最新版、幫想**從 Oracle 移轉到 PostgreSQL** 的團隊建立真實可對照的效能與語法依據，由 Oracle 與 PostgreSQL 都深入的專家直接現身說法帶你實作。
+
+搭配一整套好用、輕量的**開源工具**（R、Quarto、R Shiny、DuckDB、Harlequin、VisiData、Evidence.dev、Python Textual TUI），我們從最基本的公司 BI 報表起步，一路長出異常偵測、銷量預測、配送路網、混合檢索（Hybrid RAG / GraphRAG）與有護欄的唯讀 AI Agent 戰情室——最後再用一場雙 11 冷鏈風暴做壓軸總驗收。
+
+想先看完整成長脈絡，可以先讀這篇導讀：[從基本 BI 一路長到 AI：同時駕馭最新版 Oracle 26ai 與 PostgreSQL 19，串起開源工具打造企業戰情室](/posts/oracle26ai-pg19-bi-to-ai-growth-story/)。
+
+所有章節秉持「先實跑、再寫講義」原則，雙庫執行計畫、誤差核對與踩坑紀錄皆保留逐字驗證 log，可依公司現況單選模組，或從基本 BI 到 AI 完整陪跑。
 
 ## 五大模組 21 章完整課綱
 
@@ -49,7 +55,7 @@ hideMeta: true
 3. Oracle 26ai 原生 `VECTOR` HNSW AI Vector Search（2,000 支 FLOAT32 向量逐位元一致，40/40 Top-10 精確餘弦跨庫吻合）
 4. GraphRAG：`SQL/PGQ` ＋ 向量檢索多跳根因追溯（精算斷鏈日均衝擊 `229,694.61` 元＝`31.09%`）
 
-### 模組五｜AI Agent 唯讀工具契約與多前端戰情室（Capstone，4 章・L3）
+### 模組五｜AI Agent 唯讀工具契約與開源多前端戰情室（Capstone，4 章・L3）
 
 1. AI Agent 唯讀工具契約與 MCP 安全架構（4 支工具 PG／Oracle 輸出逐字一致，5 類寫入／越權攻擊全數攔截）
 2. Quarto 單檔管理層簡報與 R Shiny 互動式戰情儀表板
@@ -58,8 +64,8 @@ hideMeta: true
 
 ## 適合對象
 
-- **資料倉儲工程師／DBA**：要在 PostgreSQL 與 Oracle 之間做架構選型、效能實測、分區與物化視圖設計，不想只看文件紙上談兵。
-- **AI 應用工程師／技術主管**：要把 RAG、GraphRAG 與 AI Agent 安全接上企業關聯式資料庫，建立語意層護欄與唯讀工具契約。
-- **資料科學家／分析師**：想善用 `PL/R`、`PL/Python`、`OML4SQL`、DuckDB 與輕量戰情室，把模型與報表直接接在資料庫邊界。
+- **資料倉儲工程師／DBA／正在評估 Oracle 移轉 PG 的團隊**：一次掌握 Oracle 26ai 與 PG 19 兩個最新版，拿到真實可對照的語法、執行計畫、分區與物化視圖實測依據，不用只看文件紙上談兵。
+- **想從基本 BI 升級到 AI 的團隊與技術主管**：想用開源好工具把現有報表一路升級到統計預測、RAG、GraphRAG 與有護欄的 AI Agent。
+- **資料科學家／分析師**：想善用 `PL/R`、`PL/Python`、`OML4SQL`、DuckDB、Quarto 與 R Shiny，把模型與戰情看板直接接在資料庫邊界。
 
 {{< cta href="https://docs.google.com/forms/d/e/1FAIpQLSdGay6UW6-Xw1HPL-Al7JRINgw3BMBi_i1hDAhwkaWmwqPdbQ/viewform" label="預約 15 分鐘免費課前確認" note="無須登入 Google 帳號，約 2 分鐘填寫，填完後 1–2 個工作天內以 Email 聯繫。" >}}
