@@ -55,7 +55,8 @@ paginate = 10
 
 - **選課地圖（L1 → L3 分級）**：[一對一實戰課總覽](/courses/)
 - **系列一（L1→L2）**：[台灣 3D 地理資訊服務（42 單元）](/courses/twgeo-3d-gis/) · [3D 互動展示站](https://bunko666-cloud.github.io/twgeo-demo/)
-- **系列二（L2→L3）**：[Oracle 26ai × PG19 × R × DW × AI Agent（21 章）](/courses/dw-oracle-pg-ai/) · [開源與作品](/projects/)
+- **系列二（L2→L3）**：[Oracle 26ai × PG19 × R × DW × AI Agent（21 章）](/courses/dw-oracle-pg-ai/)
+- **系列三（L2→L3）**：[Oracle 26ai × PG19 銷售分析實戰（20 章）](/courses/sales-analytics-oracle-pg/) · [開源與作品](/projects/)
 """
 
   [[params.socialIcons]]
