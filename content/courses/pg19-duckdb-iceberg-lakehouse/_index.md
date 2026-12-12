@@ -4,6 +4,8 @@ description: "不養 Hadoop/Spark、不花雲端天價帳單：用 PostgreSQL 19
 hideMeta: true
 ---
 
+{{< youtube id="heMaJQQZRmw" title="系列四｜PG 19 + DuckDB 2.0 + Iceberg 冷熱分層 Lakehouse 實戰 60 秒預告" >}}
+
 當公司的 PostgreSQL 訂單表累積到 5 年份、索引吃爆記憶體、一條報表查詢就能拖慢線上結帳時，中小團隊往往陷入兩難：硬撐單機遲早爆炸，導入 Hadoop / Spark 或商業雲端數倉又養不起。
 
 本系列專為中小團隊工程師、DBA 與資料架構師設計：**全部採用 2026 年底最新開源零授權元件，在單台 Linux 主機上落地「近 90 天熱資料留 PostgreSQL 19、5 年歷史冷資料進地端 S3（Apache Iceberg / DuckLake 1.1）、一條語意層 View 統一對外」的完整冷熱分層 Lakehouse。** 全課 5 大模組、15 章節，每一組數字皆於實機真跑、0.00 誤差對帳。

@@ -42,3 +42,13 @@ PostgreSQL 擴充。原始碼：
 - 完整課程大綱：[系列三｜Oracle 26ai × PG19 銷售分析實戰（L2→L3・5 模組 20 章）](/courses/sales-analytics-oracle-pg/)
 
 {{< youtube id="1uejf_PETnk" title="系列三｜Oracle 26ai × PostgreSQL 19 銷售分析實戰 60 秒預告" >}}
+
+## 中小團隊零授權冷熱分層 Lakehouse 實戰系列（PostgreSQL 19 × DuckDB 2.0 × Iceberg × DuckLake 1.1）
+
+不養 Hadoop/Spark、不花雲端天價帳單：以 100% 零授權開源堆疊（PostgreSQL 19.0、SeaweedFS 4.57、`pg_lake 3.8`、`pg_duckdb 1.2.2`、DuckDB 2.0.1 / `DuckLake 1.1`）貫穿 **5 大模組、15 章**，在單台 Linux 主機上以 200 萬筆 5 年期訂單全量實跑、0.00 誤差對帳；涵蓋磁碟壓縮 10.79×（省 90.7%）、四引擎延遲實測（`pg_duckdb` 11.8× 加速 vs PG 19 點查 0.04 ms）、50 次小寫入 Data Inlining 3.87× 對決與 AI 唯讀護欄 `v_sales_unified`。
+
+- 60 秒精華預告：[https://youtu.be/heMaJQQZRmw](https://youtu.be/heMaJQQZRmw)
+- 導讀文章：[中小團隊需要 Hadoop/Spark 嗎？PostgreSQL 19 + DuckDB 2.0 + Iceberg / DuckLake 1.1 兩百萬筆冷熱分層實機對決](/posts/pg19-duckdb-iceberg-lakehouse-2m-benchmark/)
+- 完整課程大綱：[系列四｜PostgreSQL 19 + DuckDB 2.0 + Iceberg 冷熱分層 Lakehouse 實戰（5 模組 15 章）](/courses/pg19-duckdb-iceberg-lakehouse/)
+
+{{< youtube id="heMaJQQZRmw" title="系列四｜PG 19 + DuckDB 2.0 + Iceberg 冷熱分層 Lakehouse 實戰 60 秒預告" >}}

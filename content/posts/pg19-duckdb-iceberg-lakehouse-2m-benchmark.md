@@ -8,6 +8,8 @@ ShowToc: true
 TocOpen: false
 ---
 
+{{< youtube id="heMaJQQZRmw" title="系列四｜PG 19 + DuckDB 2.0 + Iceberg 冷熱分層 Lakehouse 實戰 60 秒預告" >}}
+
 幾乎每一個用 PostgreSQL 撐起核心業務的中小團隊，到第 3–5 年都會撞上同一面牆：歷史訂單越積越肥，B-Tree 索引吃爆記憶體、`VACUUM` 越跑越沉重，分析師或 AI Agent 隨手一條跨 5 年全表聚合就能把線上結帳拖慢。
 
 但為了解決這件事去養一套 Hadoop / Spark 叢集，或把資料全部搬上按量計費的商業雲端數倉，對多數中小團隊來說根本是殺雞用牛刀。
