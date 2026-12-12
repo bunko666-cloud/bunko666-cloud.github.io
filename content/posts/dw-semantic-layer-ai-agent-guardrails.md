@@ -1,7 +1,7 @@
 ---
 title: "別再讓 AI 直接寫 Text-to-SQL：一個漏掉的 grp_mask，怎麼讓營收灌水 32 倍？"
 date: 2026-12-12T14:35:00+08:00
-draft: false
+draft: true
 description: "Cube 物化視圖少鎖一個 grp_mask，SUM 出來的營收就是真值的 32 倍；單月單區也能灌成 4 倍，而且看起來很合理。實測 PostgreSQL 19 與 Oracle 26ai：語意 View、唯讀角色與 4 個 MCP 工具，PG／Oracle 輸出逐字相同，5 類攻擊全擋下。虛構示範資料，單次實測。"
 tags: ["Text-to-SQL", "AI Agent", "語意層", "MCP", "PostgreSQL 19", "Oracle 26ai", "資料倉儲", "一對一教學"]
 ShowToc: true

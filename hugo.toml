@@ -54,7 +54,7 @@ paginate = 10
 用真實資料與實測數據說話：PostgreSQL、Oracle 26ai、PostGIS、資料倉儲、AI Agent 安全落地與一對一實戰教學。先做、先量，再談結論。
 
 - **路線一｜台灣空間資料與 3D 地理資訊**：[一對一實戰課（7 階段 42 單元）](/courses/) · [3D 互動展示站](https://bunko666-cloud.github.io/twgeo-demo/)
-- **路線二｜Oracle 26ai × PG19 × R × DW × AI Agent**：[課程大綱（5 模組 21 章）](/courses/#dw-ai-series) · [首篇：漏鎖 grp_mask 營收灌水 32 倍](/posts/dw-semantic-layer-ai-agent-guardrails/) · [開源與作品總覽](/projects/)
+- **路線二｜Oracle 26ai × PG19 × R × DW × AI Agent**：[課程大綱（5 模組 21 章）](/courses/#dw-ai-series) · [開源與作品總覽](/projects/)
 """
 
   [[params.socialIcons]]

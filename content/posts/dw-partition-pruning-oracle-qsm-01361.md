@@ -1,7 +1,7 @@
 ---
 title: "百萬列資料倉儲雙庫實測：範圍分區剪枝與 Oracle QSM-01361 物化視圖改寫排障"
 date: 2026-12-12T14:39:00+08:00
-draft: false
+draft: true
 description: "同一份 100 萬列銷售事實表載入 PostgreSQL 19 與 Oracle 26ai Free，總額都是 489,084,808。實測範圍分區剪枝：PG 8.154 ms 對 66.573 ms、Oracle 948 對 8,178 buffers；再還原 QSM-01361 讓物化視圖改寫失效的排障，8,214 降到 60 buffers，以及 Analytic View 的 3 個 DDL 錯誤。虛構示範資料，單次實測。"
 tags: ["資料倉儲", "分區剪枝", "Oracle 26ai", "PostgreSQL 19", "物化視圖", "Query Rewrite", "QSM-01361", "Analytic View", "一對一教學"]
 ShowToc: true

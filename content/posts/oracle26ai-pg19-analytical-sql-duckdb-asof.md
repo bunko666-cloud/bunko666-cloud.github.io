@@ -1,7 +1,7 @@
 ---
 title: "Oracle 26ai vs PostgreSQL 19 進階分析 SQL 實戰：MATCH_RECOGNIZE、MODEL 與 DuckDB ASOF JOIN"
 date: 2026-12-12T14:37:00+08:00
-draft: false
+draft: true
 description: "雙 11 爆單 4.53 倍、冷鏈連續超溫 6 個 critical 排除 5 個誘餌、8,400 列補貨試算雙庫 SHA-256 相同、14,060 站時序對齊 DuckDB 26 ms 對 Oracle 超過 2 分鐘。實測 MATCH_RECOGNIZE、MODEL 與 ASOF JOIN 何時好用、何時該把資料交給 DuckDB。虛構示範資料，單次實測。"
 tags: ["Oracle 26ai", "PostgreSQL 19", "MATCH_RECOGNIZE", "MODEL", "DuckDB", "ASOF JOIN", "時間序列", "窗口函數", "一對一教學"]
 ShowToc: true

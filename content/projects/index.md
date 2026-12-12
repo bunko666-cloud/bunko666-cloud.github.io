@@ -31,10 +31,3 @@ PostgreSQL 擴充。原始碼：
 以統一的「台灣智慧零售 × 冷鏈物流」虛構示範資料模型（`tw_supply_dw`，百萬列 `fact_sales`）貫穿 **5 大模組、21 章、19 支終端機實測影片**，在 PostgreSQL 19.0 與 Oracle AI Database 26ai Free 雙資料庫上同題實跑，涵蓋分區剪枝、物化視圖改寫、`MATCH_RECOGNIZE`／`MODEL`／DuckDB `ASOF JOIN`、`PL/R` vs `PL/Python`、`SQL/PGQ`＋Vector GraphRAG、唯讀 MCP Agent 契約與輕量戰情室。
 
 - 完整課程大綱：[一對一實戰課・旗艦系列二（5 模組 21 章）](/courses/#dw-ai-series)
-- 實戰文章（6 篇全系列）：
-  - [別再讓 AI 直接寫 Text-to-SQL：一個漏掉的 grp_mask，怎麼讓營收灌水 32 倍？](/posts/dw-semantic-layer-ai-agent-guardrails/)
-  - [PostgreSQL 19 庫內分析選 R 還是 Python？PL/R vs PL/Python 同題實測與 untrusted 安全邊界](/posts/pg19-plr-vs-plpython-indb-analytics/)
-  - [Oracle 26ai vs PostgreSQL 19 進階分析 SQL 實戰：MATCH_RECOGNIZE、MODEL 與 DuckDB ASOF JOIN](/posts/oracle26ai-pg19-analytical-sql-duckdb-asof/)
-  - [備援表看起來都在，為什麼主倉一倒 100 家門市還是斷了 94 家？SQL/PGQ＋Vector GraphRAG 實戰](/posts/sql-pgq-vector-graphrag-supply-chain/)
-  - [百萬列資料倉儲雙庫實測：範圍分區剪枝與 Oracle QSM-01361 物化視圖改寫排障](/posts/dw-partition-pruning-oracle-qsm-01361/)
-  - [不養笨重 BI 伺服器：Quarto、R Shiny、Harlequin、VisiData 與 Textual TUI 輕量戰情室實戰](/posts/lightweight-dw-warroom-quarto-shiny-textual/)

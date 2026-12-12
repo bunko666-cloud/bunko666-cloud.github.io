@@ -1,7 +1,7 @@
 ---
 title: "PostgreSQL 19 庫內分析選 R 還是 Python？PL/R vs PL/Python 同題實測與 untrusted 安全邊界"
 date: 2026-12-12T14:36:00+08:00
-draft: false
+draft: true
 description: "同一個資料庫、同樣兩題：4 萬筆冷鏈 MAD 異常偵測逐列差 0，7 日銷售預測 MAPE 同為 2.56%。PL/R 約 3 行、7.7 ms，PL/Python 手寫 62 行、47.5 ms；但向量批次與 scikit-learn 是 Python 主場。另拆解 untrusted 語言的 42501 權限陷阱與 UnboundLocalError 踩坑。虛構示範資料，單次實測。"
 tags: ["PostgreSQL 19", "PL/R", "PL/Python", "資料庫內分析", "pgvector", "scikit-learn", "安全", "一對一教學"]
 ShowToc: true

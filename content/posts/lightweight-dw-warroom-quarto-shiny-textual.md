@@ -1,7 +1,7 @@
 ---
 title: "不養笨重 BI 伺服器：Quarto、R Shiny、Harlequin、VisiData 與 Textual TUI 輕量戰情室實戰"
 date: 2026-12-12T14:40:00+08:00
-draft: false
+draft: true
 description: "同一份唯讀證據包、同一個 DuckDB 快照，四種輕量前端各吃各的場景：Quarto 單檔 1.2 MB 管理層簡報零伺服器、R Shiny 互動儀表板實啟 HTTP 200、Harlequin 與 VisiData 半夜 SSH 分診、Textual TUI 戰情室可用 run_test() 自動測。附 Evidence.dev 的真實驗證邊界與各工具的限制。虛構示範資料，單次實測。"
 tags: ["Quarto", "R Shiny", "Harlequin", "VisiData", "Textual", "DuckDB", "Evidence.dev", "BI", "輕量戰情室", "一對一教學"]
 ShowToc: true

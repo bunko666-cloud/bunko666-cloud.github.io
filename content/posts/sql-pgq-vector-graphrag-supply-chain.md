@@ -1,7 +1,7 @@
 ---
 title: "備援表看起來都在，為什麼主倉一倒 100 家門市還是斷了 94 家？SQL/PGQ＋Vector GraphRAG 實戰"
 date: 2026-12-12T14:38:00+08:00
-draft: false
+draft: true
 description: "帳面上 100 家門市都有備援倉，WH-N01 一停擺，從源頭算只有 6 家撐得住、94 家斷鏈，日均營收風險 229,694.61 元（31.09%）。用 Oracle 26ai SQL/PGQ 屬性圖加向量檢索做 GraphRAG，PG 19 遞迴 CTE 結果一致，pgvector 與 Oracle VECTOR 40/40 名次相同。虛構示範資料，單次實測。"
 tags: ["SQL/PGQ", "屬性圖", "GraphRAG", "pgvector", "Oracle 26ai", "PostgreSQL 19", "供應鏈", "向量檢索", "一對一教學"]
 ShowToc: true
