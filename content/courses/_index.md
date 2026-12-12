@@ -27,6 +27,7 @@ hideMeta: true
 | **[系列一｜台灣 3D 地理資訊服務](/courses/twgeo-3d-gis/)** | `L1 → L2` | 7 階段 42 單元＋QGIS 選修 | 會基本 SQL 即可 | 可單選階段（清洗／PostGIS／效能／3D 部署）[看完整課綱 →](/courses/twgeo-3d-gis/) |
 | **[系列二｜Oracle 26ai × PG19 × R × DW × AI Agent](/courses/dw-oracle-pg-ai/)** | `L2 → L3` | 5 模組 21 章＋19 支示範影片 | 熟悉 SQL 與基本 Linux 操作 | 完整課程一次貫穿（基本 BI → 雙庫對照 → 庫內分析 → AI 戰情室）[看完整課綱 →](/courses/dw-oracle-pg-ai/) |
 | **[系列三｜Oracle 26ai × PG19 銷售分析實戰](/courses/sales-analytics-oracle-pg/)** | `L2 → L3` | 5 模組 20 章（雙庫全量實跑） | 熟悉 SQL 與基本資料分析經驗 | 完整課程一次貫穿（口徑對帳 → RoaringBitmap 58× → 開源戰情室 → AI 歸因）[看完整課綱 →](/courses/sales-analytics-oracle-pg/) |
+| **[系列四｜PG 19 + DuckDB 2.0 + Iceberg 冷熱分層 Lakehouse](/courses/pg19-duckdb-iceberg-lakehouse/)** | `L2 → L3` | 5 模組 15 章（200 萬筆四引擎實測） | 熟悉 SQL 與基本 Linux 操作 | 完整課程一次貫穿（PG 19 熱表 → Iceberg 歸檔 → 語意層 AI 護欄 → DuckLake 1.1 對決）[看完整課綱 →](/courses/pg19-duckdb-iceberg-lakehouse/) |
 
 ## 共通上課邊界
 
