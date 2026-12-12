@@ -106,7 +106,7 @@ MapLibre GL JS 2D／3D 一鍵切換、村里立體柱塊、陽明山真實地形
 
 QGIS 為 GPLv2+ 自由軟體，分析、教學、出圖給客戶皆可免費使用。實測細節見 [實戰文章：QGIS 3.40 直連 PostGIS＋Martin 向量圖磚實戰](/posts/qgis-postgis-martin-workflow/)。
 
-## 旗艦系列二：Oracle 26ai Free × PostgreSQL 19 × R × Data Warehouse × AI Agent
+## 旗艦系列二：Oracle 26ai Free × PostgreSQL 19 × R × Data Warehouse × AI Agent {#dw-ai-series}
 
 除了地理資訊服務之外，另一條旗艦實戰路線瞄準企業資料倉儲與 AI 落地：以同一套「台灣智慧零售 × 冷鏈物流」資料模型（`tw_supply_dw`，百萬列 `fact_sales` 虛構示範資料）貫穿 **5 大模組、21 章、19 支終端機實測示範影片**，在 **PostgreSQL 19.0 與 Oracle AI Database 26ai Free 雙資料庫**上同題實跑，從資料倉儲核心一路串到語意層護欄、Hybrid RAG、GraphRAG 與唯讀 AI Agent 戰情室。
 
