@@ -1,6 +1,6 @@
 ---
 title: "一對一實戰課"
-description: "謙哥一對一實戰教學：預錄操作示範教材＋一對一線上現場陪跑。雙北 3D 地理資訊服務，七階段 42 個實戰單元。"
+description: "謙哥一對一實戰教學：預錄操作示範教材＋一對一線上現場陪跑。涵蓋「雙北 3D 地理資訊服務（7 階段 42 單元）」與「Oracle 26ai × PG19 × R × DW × AI Agent（5 模組 21 章）」。"
 layout: "single"
 ShowToc: true
 TocOpen: false
@@ -106,11 +106,54 @@ MapLibre GL JS 2D／3D 一鍵切換、村里立體柱塊、陽明山真實地形
 
 QGIS 為 GPLv2+ 自由軟體，分析、教學、出圖給客戶皆可免費使用。實測細節見 [實戰文章：QGIS 3.40 直連 PostGIS＋Martin 向量圖磚實戰](/posts/qgis-postgis-martin-workflow/)。
 
+## 旗艦系列二：Oracle 26ai Free × PostgreSQL 19 × R × Data Warehouse × AI Agent
+
+除了地理資訊服務之外，另一條旗艦實戰路線瞄準企業資料倉儲與 AI 落地：以同一套「台灣智慧零售 × 冷鏈物流」資料模型（`tw_supply_dw`，百萬列 `fact_sales` 虛構示範資料）貫穿 **5 大模組、21 章、19 支終端機實測示範影片**，在 **PostgreSQL 19.0 與 Oracle AI Database 26ai Free 雙資料庫**上同題實跑，從資料倉儲核心一路串到語意層護欄、Hybrid RAG、GraphRAG 與唯讀 AI Agent 戰情室。
+
+所有章節秉持「先實跑、再寫講義」原則，雙庫執行計畫、誤差核對與踩坑紀錄皆保留逐字驗證 log，可單選模組或完整陪跑：
+
+### 模組一｜資料倉儲核心與語意層（4 章）
+
+1. 星狀模型與物流雙事實表建模（PG 19／Oracle 26ai 同源確定性載入，百萬列金額逐分一致）
+2. 範圍分區與分區剪枝實戰（PG `8.15 ms` vs `66.57 ms`；Oracle `948` vs `8,178` buffers）
+3. Cube 物化視圖、`GROUPING` 位元遮罩、Oracle `QSM-01361` 查詢改寫排障與 Analytic View
+4. 語意 View 接口與唯讀角色安全邊界（底表讀取與寫入雙層攔截）
+
+### 模組二｜進階分析 SQL 與時序處理（4 章）
+
+1. 台灣假日曆與時間序列缺日補齊（雙 11 暴增 `4.53×` 列數／`5.61×` 金額）
+2. 冷鏈超溫與 OTIF 連跌偵測（Oracle `MATCH_RECOGNIZE` vs PG Window 函式，抓出 `N01-A1-CH` 連跌 6 天 `0.9500 → 0.2000`）
+3. 補貨試算與 BOM 斷料衝擊（Oracle `MODEL` vs 遞迴 CTE，8,400 列跨庫逐列一致）
+4. 感測器與出貨時序對齊（DuckDB `ASOF JOIN` `26 ms` vs PG `LATERAL` `193 ms`，14,060 站點完全一致）
+
+### 模組三｜資料庫內分析（PL/R、PL/Python、OML4SQL）與配送路網（5 章）
+
+1. PG 19 `PL/R` 資料庫內統計與冷鏈異常偵測（40,368 車時 MAD 抓出 28 異常時段、7 天銷量預測 MAPE `2.56%`）
+2. Oracle 26ai `OML4SQL` 庫內建模（指數平滑 MAPE `3.5%`、One-Class SVM）與外部 R SQL-first 協作架構
+3. PG 19 PostGIS 與 `pgRouting` 物流配送路徑規劃（14 門市 TSP 路線 `217.66 km → 80.77 km`）
+4. Oracle 26ai `SQL/PGQ` 屬性圖供應鏈網路與斷鏈繞道（主倉 `WH-N01` 斷線，100 家主配門市中 94 家斷鏈、僅 6 家可經中倉繞道）
+5. PG 19 `PL/Python`（`plpython3u`）資料庫內分析與 `PL/R` 橫向對比（MAD 與預測逐列對齊、`untrusted` 安全邊界實測、`pgvector` 批次餘弦與 `scikit-learn` IsolationForest）
+
+### 模組四｜語意層護欄與混合檢索（Hybrid RAG / GraphRAG，4 章）
+
+1. 語意層與「View 即接口」對抗失控 Text-to-SQL（實測未鎖 `grp_mask` 直接加總 Cube MV 會讓營收灌水 **32.00 倍**）
+2. PG 19 `pgvector` HNSW ＋ `pg_trgm` 繁中 Hybrid RAG（RRF 融合與 SQL 前置過濾）
+3. Oracle 26ai 原生 `VECTOR` HNSW AI Vector Search（2,000 支 FLOAT32 向量逐位元一致，40/40 Top-10 精確餘弦跨庫吻合）
+4. GraphRAG：`SQL/PGQ` ＋ 向量檢索多跳根因追溯（精算斷鏈日均衝擊 `229,694.61` 元＝`31.09%`）
+
+### 模組五｜AI Agent 唯讀工具契約與多前端戰情室（Capstone，4 章）
+
+1. AI Agent 唯讀工具契約與 MCP 安全架構（4 支工具 PG／Oracle 輸出逐字一致，5 類寫入／越權攻擊全數攔截）
+2. Quarto 單檔管理層簡報與 R Shiny 互動式戰情儀表板
+3. Harlequin 與 VisiData 終端機 SQL／CSV 現場排查工作流
+4. Evidence.dev SQL 報表與 Python Textual TUI 戰情室
+
 ## 適合對象
 
 - **後端／資料工程師**：會寫基本 SQL，但碰到真實髒資料、PostGIS 或百萬筆效能就卡關，想少走彎路。
 - **資料分析師／BI 人員**：想把地址、門市、客群或政府開放資料整理成可分析、可畫圖的乾淨資料庫，不再靠 Excel 手工苦撐。
 - **技術主管／接案開發者**：公司有地址定位、選址、派工或自建地圖需求，不想長期付費受制於商業地理 API。
+- **資料倉儲／DBA／AI 應用工程師**：要在 PostgreSQL 與 Oracle 之間做架構選型、建置語意層護欄、或把 RAG 與唯讀 AI Agent 真正安全接上企業資料庫。
 
 ## 上課邊界
 
