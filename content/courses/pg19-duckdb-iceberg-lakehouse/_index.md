@@ -10,6 +10,8 @@ hideMeta: true
 
 本系列專為中小團隊工程師、DBA 與資料架構師設計：**全部採用 2026 年底最新開源零授權元件，在單台 Linux 主機上落地「近 90 天熱資料留 PostgreSQL 19、5 年歷史冷資料進地端 S3（Apache Iceberg / DuckLake 1.1）、一條語意層 View 統一對外」的完整冷熱分層 Lakehouse。** 全課 5 大模組、15 章節，每一組數字皆於實機真跑、0.00 誤差對帳。
 
+
+![系列四｜PG 19 + DuckDB 2.0 + Iceberg 冷熱分層 Lakehouse 實測總覽](/images/posts/series-overviews/series4-lakehouse-overview.png)
 ## 實機驗證亮點（200 萬筆 5 年電商訂單）
 
 - **磁碟體積直省 90.7%**：PG 19 原生熱表（Heap + B-Tree 索引）佔用 `230.9 MiB`；歸檔至 `pg_lake 3.8` Iceberg Parquet 後僅 **`21.4 MiB`**（壓縮比 **`10.79×`**），`DuckLake 1.1` 亦僅 **`21.7 MiB`**（**`10.64×`**）。

@@ -14,6 +14,8 @@ hideMeta: true
 
 {{< youtube id="eLrwNDHpR5E" title="雙北 3D 地理資訊服務 60 秒精華預告" >}}
 
+
+![系列一｜台灣 3D 地理資訊服務實測總覽](/images/posts/series-overviews/series1-twgeo-overview.png)
 ## 不用被商業地圖 API 綁住：從零自建台灣 3D 地理資訊服務
 
 在實務開發裡，只要系統碰到門牌定位、周邊設施搜尋、向量圖磚或 3D 地形渲染，這樣的地理服務往往都需要付費——不是綁定商業地圖 API 按量計費，就是定期支付圖資授權與託管費用。流量一上來，長期開銷相當可觀，資料主導權與查詢彈性也受制於外部平台。

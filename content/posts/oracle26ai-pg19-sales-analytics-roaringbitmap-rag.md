@@ -14,6 +14,8 @@ TocOpen: false
 
 在[系列三｜Oracle 26ai × PG19 銷售分析實戰](/courses/sales-analytics-oracle-pg/)裡，我們用虛構品牌「台味選物 OmniSales TW」（官網／App／24 家實體門市／B2B 通路）的確定性資料集 `tw_sales_dw`（`1,200,756` 筆訂單明細、淨營收 `11.48 億`、毛利 `4.60 億`），在 **PostgreSQL 19.0** 與 **Oracle AI Database 26ai Free** 兩套最新版資料庫上同步真機實跑、逐分對帳 **0.00 誤差**，把銷售分析最痛的四道關卡一次拆穿。
 
+
+![系列三｜Oracle 26ai × PG 19 銷售分析實戰總覽](/images/posts/series-overviews/series3-sales-overview.png)
 ## 一、別再被「表面營收」騙了：三個最常見的銷售口徑陷阱
 
 在模組一（Ch01–Ch04），我們刻意在資料裡埋了真實零售業每季都在發生的三個陷阱，用雙庫 SQL 逐筆對帳：

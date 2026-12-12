@@ -14,6 +14,8 @@ hideMeta: true
 
 {{< youtube id="1uejf_PETnk" title="系列三｜Oracle 26ai × PostgreSQL 19 銷售分析實戰 60 秒預告" >}}
 
+
+![系列三｜Oracle 26ai × PG 19 銷售分析實戰總覽](/images/posts/series-overviews/series3-sales-overview.png)
 ## 不只是畫圖表：把銷售分析的口徑、效能與 AI 歸因一次做到可稽核
 
 多數公司的銷售報表看起來很熱鬧，但只要財務、營運、電商主管坐在一起對數字，立刻就卡關：**退貨到底認在退貨月還是原訂單月？新開門市算不算同店成長？大檔促銷業績衝高了，扣除毛利侵蝕跟檔後透支到底有沒有賺？**

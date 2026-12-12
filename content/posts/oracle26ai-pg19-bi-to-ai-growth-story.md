@@ -16,6 +16,8 @@ TocOpen: false
 
 這套[系列二實戰課](/courses/dw-oracle-pg-ai/)，我想講的是一個**跟著公司一起長大的故事**：以一家虛構的台灣智慧零售與冷鏈物流公司（`tw_supply_dw` 示範資料）為背景，**同時使用最新版的 Oracle AI Database 26ai 與 PostgreSQL 19**，搭配一整套好用、輕量、零授權費的**開源工具**，從最基本的公司 BI 一步一步往上蓋，最後長成能預測、會查因、安全落地的 AI 戰情室。
 
+
+![系列二｜Oracle 26ai × PG 19 × R × DW × AI Agent 實測總覽](/images/posts/series-overviews/series2-dw-ai-overview.png)
 ## 第一階段：先把公司的基本 BI 站穩，終結「數字對不攏」
 
 一家公司的資料能力，第一步永遠不是 AI，而是**全公司看同一份對的數字**。

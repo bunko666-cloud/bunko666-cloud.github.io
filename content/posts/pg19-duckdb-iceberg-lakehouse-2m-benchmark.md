@@ -16,6 +16,8 @@ TocOpen: false
 
 在最新完工的[系列四｜PostgreSQL 19 + DuckDB 2.0 + Iceberg 冷熱分層 Lakehouse 實戰](/courses/pg19-duckdb-iceberg-lakehouse/)裡，我們直接用 **100% 零授權開源元件**——**PostgreSQL 19.0**、**SeaweedFS 4.57**（取代已封存官方免費二進位的 MinIO，單檔內建 S3 Gateway 與 Iceberg REST Catalog）、**`pg_lake 3.8`**、**`pg_duckdb 1.2.2`** 與 **DuckDB 2.0.1 / `DuckLake 1.1`**——在單台 6 vCPU / 7.5 GiB RAM 的 Rocky Linux 10.3 主機上跑完 200 萬筆 5 年電商訂單實機對決，這篇直接把最關鍵的實測數據攤開來看。
 
+
+![系列四｜PG 19 + DuckDB 2.0 + Iceberg 冷熱分層 Lakehouse 實測總覽](/images/posts/series-overviews/series4-lakehouse-overview.png)
 ## 一、磁碟空間壓縮比：搬進冷層直接省下 90.7%
 
 我們建立了一組 **2,000,000 筆**橫跨 2022–2026 年的確定性電商訂單，分別存進 PG 19 原生熱表（含主鍵與 `(order_date, category)` 複合索引並執行 `ANALYZE`）、`pg_lake 3.8` Iceberg 冷表與 `DuckLake 1.1`（PG 19 Catalog），三份資料先做全量對帳，筆數與總淨額 **`10,300,537,258.00`** 完全 **0.00 誤差**。

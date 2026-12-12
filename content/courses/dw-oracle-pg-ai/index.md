@@ -14,6 +14,8 @@ hideMeta: true
 
 {{< youtube id="8wn1xg5cUbY" title="Oracle 26ai × PostgreSQL 19 × R × 資料倉儲 × AI Agent 戰情室 60 秒實戰預告" >}}
 
+
+![系列二｜Oracle 26ai × PG 19 × R × DW × AI Agent 實測總覽](/images/posts/series-overviews/series2-dw-ai-overview.png)
 ## 從公司基本 BI 一路長到 AI：最新版雙庫 × 開源工具整合
 
 這是一門**非常深入的完整實戰課程，相當於一位資深顧問直接帶著你做一整套系統**——不是只講突發救火或單點語法，而是一段跟著公司資料能力一起長大的完整實戰路線。
