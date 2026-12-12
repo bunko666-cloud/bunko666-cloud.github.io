@@ -1,3 +1,89 @@
+/* =========================================================
+   日系清爽技術專刊風格（Qiita Editorial Style）
+   ========================================================= */
+:root {
+  --jp-blue: #3B66F5;
+  --jp-coral: #EA6A47;
+  --jp-teal: #1A9E7D;
+  --jp-violet: #7C3AED;
+  --jp-surface: #FFFFFF;
+  --jp-soft-bg: #F8FAFF;
+  --jp-border: #E2E8F0;
+  --jp-muted: #475569;
+}
+
+.dark {
+  --jp-surface: #1E2028;
+  --jp-soft-bg: #232734;
+  --jp-border: #333A4A;
+  --jp-muted: #94A3B8;
+}
+
+/* 頁頂 4px 漸層細色帶 */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--jp-blue) 0%, #2563EB 50%, var(--jp-teal) 100%);
+  z-index: 9999;
+}
+
+/* 文章段落與標題呼吸感 */
+.post-content {
+  line-height: 1.8;
+}
+.post-content h2 {
+  margin-top: 2.2rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--jp-border);
+}
+
+/* 內嵌簡報圖／截圖框線與柔和陰影 */
+.post-content img {
+  border-radius: 12px;
+  border: 1px solid var(--jp-border);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  margin: 1.25rem 0;
+}
+
+/* 清爽日系引言提示框 */
+.post-content blockquote {
+  border-inline-start: 4px solid var(--jp-blue);
+  background: var(--jp-soft-bg);
+  border-radius: 0 10px 10px 0;
+  padding: 0.9rem 1.2rem;
+  margin: 1.25rem 0;
+  color: var(--primary);
+}
+
+/* 表格質感優化與小螢幕橫向捲動 */
+.post-content table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--jp-border);
+  border-radius: 10px;
+  margin: 1.25rem 0;
+}
+.post-content table thead th {
+  background: var(--jp-soft-bg);
+  border-bottom: 2px solid var(--jp-border);
+  font-weight: 700;
+  padding: 0.65rem 0.9rem;
+}
+.post-content table tbody td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--jp-border);
+}
+.post-content table tbody tr:last-child td {
+  border-bottom: none;
+}
+
 /* 響應式 YouTube 嵌入（16:9） */
 .video-embed {
   position: relative;
@@ -5,8 +91,9 @@
   aspect-ratio: 16 / 9;
   margin: 1.25rem 0;
   background: #000;
-  border-radius: 8px;
+  border-radius: 12px;
   overflow: hidden;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
 }
 .video-embed iframe {
   position: absolute;
@@ -16,31 +103,111 @@
   border: 0;
 }
 
-/* 表格在小螢幕可橫向捲動 */
-.post-content table {
-  display: block;
-  overflow-x: auto;
-  max-width: 100%;
+/* 頂部色條課程卡片網格（/courses/） */
+.jp-course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.15rem;
+  margin: 1.4rem 0 1.8rem;
 }
+.jp-course-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--jp-surface);
+  border: 1px solid var(--jp-border);
+  border-top: 5px solid var(--jp-blue);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem 1.1rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.jp-course-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+.jp-course-card.accent-teal   { border-top-color: var(--jp-teal); }
+.jp-course-card.accent-blue   { border-top-color: var(--jp-blue); }
+.jp-course-card.accent-coral  { border-top-color: var(--jp-coral); }
+.jp-course-card.accent-violet { border-top-color: var(--jp-violet); }
+
+.jp-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.jp-pill {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--jp-soft-bg);
+  border: 1px solid var(--jp-border);
+  color: var(--jp-blue);
+}
+.accent-teal .jp-pill   { color: var(--jp-teal); }
+.accent-coral .jp-pill  { color: var(--jp-coral); }
+.accent-violet .jp-pill { color: var(--jp-violet); }
+
+.jp-scale {
+  color: var(--jp-muted);
+  font-weight: 600;
+}
+.jp-card-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.4;
+  margin: 0 0 0.55rem;
+}
+.jp-card-title a {
+  text-decoration: none;
+  box-shadow: none !important;
+  color: var(--primary);
+}
+.jp-card-title a:hover {
+  color: var(--jp-blue);
+}
+.jp-card-desc {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--jp-muted);
+  margin: 0 0 0.9rem;
+  flex: 1;
+}
+.jp-card-link {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--jp-blue) !important;
+  text-decoration: none;
+  box-shadow: none !important;
+  align-self: flex-start;
+}
+.accent-teal .jp-card-link   { color: var(--jp-teal) !important; }
+.accent-coral .jp-card-link  { color: var(--jp-coral) !important; }
+.accent-violet .jp-card-link { color: var(--jp-violet) !important; }
 
 /* 行動呼籲區塊 */
 .cta-box {
-  margin: 1.5rem 0;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--entry);
+  margin: 1.75rem 0;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--jp-border);
+  border-top: 4px solid var(--jp-blue);
+  border-radius: 12px;
+  background: var(--jp-soft-bg);
 }
 .cta-box a.cta-button {
   display: inline-block;
   margin-top: 0.5rem;
-  padding: 0.55rem 1.1rem;
-  border-radius: 6px;
-  background: var(--primary);
-  color: var(--theme);
-  font-weight: 600;
+  padding: 0.6rem 1.25rem;
+  border-radius: 8px;
+  background: var(--jp-blue);
+  color: #FFFFFF !important;
+  font-weight: 700;
   text-decoration: none;
+  box-shadow: none !important;
 }
 .cta-box a.cta-button:hover {
-  opacity: 0.85;
+  opacity: 0.9;
 }

@@ -52,3 +52,12 @@ PostgreSQL 擴充。原始碼：
 - 完整課程大綱：[系列四｜PostgreSQL 19 + DuckDB 2.0 + Iceberg 冷熱分層 Lakehouse 實戰（5 模組 15 章）](/courses/pg19-duckdb-iceberg-lakehouse/)
 
 {{< youtube id="heMaJQQZRmw" title="系列四｜PG 19 + DuckDB 2.0 + Iceberg 冷熱分層 Lakehouse 實戰 60 秒預告" >}}
+
+## PostgreSQL 19 生產級高可用、備份還原與零停機升級實戰系列（pgBackRest × Patroni × etcd × HAProxy × PgBouncer）
+
+半夜主機掛掉、誤刪核心表、大版本不敢升？從業務的 RPO／RTO 分級出發，以 PostgreSQL 19.0、`pgBackRest 2.60.1`、`Patroni 4.1.5`、`etcd 3.7.4`、`HAProxy 3.0.5`、`PgBouncer 1.26.1` 貫穿 **5 大模組、15 章**，在 Rocky Linux 10.3 上全實機演練：PG 19 原生增量備份不含 WAL 僅占 18.7%（`9.32 MB` vs `49.75 MB`）、`DROP TABLE orders` 後 pgBackRest `0.909 s` 還原救回 `110,500` 筆（0.00 誤差）、3 節點 Switchover 中斷 `2.417 s` 與 `kill -9` RTO `17.350 s`（雙雙 RPO = 0）、PG 18.7 → 19.0 零停機升級凍結僅 `0.334 s`。
+
+- 導讀文章：[主機掛了、表刪了、版本要升：PostgreSQL 19 高可用、秒級 PITR 與 0.334 秒零停機升級實機演練](/posts/pg19-ha-pitr-zero-downtime-upgrade-lab/)
+- 完整課程大綱：[系列五｜PostgreSQL 19 生產級高可用、備份還原與零停機升級實戰（5 模組 15 章）](/courses/pg19-ha-pitr-zero-downtime/)
+
+{{< youtube id="_fvOPpwnE2k" title="系列五｜PostgreSQL 19 生產級高可用、備份還原與零停機升級實戰（60 秒實機數據精華）" >}}
