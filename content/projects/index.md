@@ -61,3 +61,14 @@ PostgreSQL 擴充。原始碼：
 - 完整課程大綱：[系列五｜PostgreSQL 19 生產級高可用、備份還原與零停機升級實戰（5 模組 15 章）](/courses/pg19-ha-pitr-zero-downtime/)
 
 {{< youtube id="_fvOPpwnE2k" title="系列五｜PostgreSQL 19 生產級高可用、備份還原與零停機升級實戰（60 秒實機數據精華）" >}}
+
+
+## PostgreSQL 19 實證派效能診斷、鎖競爭與 SQL 調校實戰系列（EXPLAIN × HOT × lock_timeout × PgBouncer）
+
+不背參數口訣：以 PostgreSQL 19.0 與 PgBouncer 1.26.1 在 Rocky Linux 10.3 上貫穿 **5 大模組、15 章、16 份原始實測 Log**，實機驗證延伸統計修正 4.22×→1.1% 誤差、Keyset 深分頁快 1,270×、部分覆蓋索引快 1,299× 且體積小 44×、PG 19 B-Tree Skip Scan 快 50×、HOT 73.57% vs 0% 膨脹對決、`lock_timeout` 解除排隊雪崩快 5,257×，以及 PgBouncer 短連線 6.11× 加速與持久微查詢代理上限。
+
+- 導讀文章：[不背參數口訣：用 200 萬筆資料與 16 份實機 Log 拆穿 PostgreSQL 19 效能、鎖競爭與 PgBouncer 的 8 個盲點](/posts/pg19-perf-tuning-lock-sql-lab/)
+- 完整課程大綱：[系列六｜PostgreSQL 19 實證派效能診斷、鎖競爭與 SQL 調校實戰（5 模組 15 章）](/courses/pg19-perf-tuning-lock-sql/)
+- 60 秒精華預告：[https://youtu.be/MsJA-vOLkq0](https://youtu.be/MsJA-vOLkq0)
+
+{{< youtube id="MsJA-vOLkq0" title="系列六｜PostgreSQL 19 實證派效能診斷、鎖競爭與 SQL 調校實戰（60 秒實機數據精華）" >}}
