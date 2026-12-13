@@ -1,0 +1,68 @@
+---
+title: "公益免費｜經典 SQL 一百題（不受限 ANSI 版｜PostgreSQL 19 × Oracle 26ai 實戰對照）"
+description: "完全免費公益開源！100 題業務實戰，每題同時給出 PostgreSQL 19.0 與 Oracle AI Database 26ai Free 的原生最佳解：rocky2 實機驗證、131/131 比對區塊逐列一致，4 套共用 Schema（25 表 371 列），附 10 支分章實戰影片與 60 秒宣傳片，不收費、無付費牆。"
+date: 2026-12-13T19:30:00+08:00
+hideMeta: true
+---
+
+> **🆓 完全免費公益開源・不收費、無付費牆**：全部 100 題題解、雙引擎腳本、實機輸出與比對紀錄，全數公開在 GitHub，歡迎自由學習、轉載與改作（請註明出處）。
+
+多數 SQL 題庫只用 ANSI 的最小公約數，好讓答案「哪裡都能跑」。但真實的開發與 DBA 現場，寫得更短、跑得更快、併發下也安全的解法，往往來自各引擎的**原生語法**。《經典 SQL 一百題》刻意打破這個限制：100 題業務實戰，每題同時給出 **PostgreSQL 19.0** 與 **Oracle AI Database 26ai Free** 的原生最佳解。
+
+{{< youtube id="QMUhEdYn2TU" title="系列十｜PostgreSQL 19 × GraphRAG 企業實戰：pggql + pgvector 打造可解釋知識圖譜（60 秒實機數據精華）" >}}
+
+![《經典 SQL 一百題》不受限 ANSI 版：公益免費開源、100 題實機驗證、131/131 逐列一致、10 支分章實戰影片](/images/courses/classic-sql-100/hero.png)
+
+{{< cta href="https://github.com/bunko666-cloud/classic-sql-100" label="前往 GitHub 免費取得全部 100 題" note="完全免費公益開源：10 章題解、4 套 Schema 建表腳本、雙引擎章節腳本與實機輸出，全部公開。" >}}
+
+## 這套題庫有什麼
+
+- **100 / 100 題在實機上跑過**：rocky2 測試機（PG 19.0 + Oracle 26ai Free），輸出逐字收錄，沒有任何手寫或捏造的結果。
+- **雙引擎逐列比對**：每章的共同結果用 CSV 依 `### 標籤` 逐列比對，共 **131 個比對區塊全部 MATCH**、0 錯誤。
+- **每題四段式**：① 業務情境與目標 → ② ANSI／直覺寫法的痛點 → ③ 雙引擎原生最佳解 → ④ 原理解析（附實機輸出與執行計畫）。
+- **4 套共用 Schema**：電商交易（shop）、排程訂房（booking）、組織／BOM／轉帳圖（hierarchy）、半結構化事件（events），共 25 張表、371 列確定性 Seed。
+- **10 支分章實戰影片＋60 秒宣傳片**：每章 1 支約 2 分鐘的 1080p 無配音影片，3 道旗艦題的雙引擎原生解並排＋rocky2 實機輸出。
+
+![PostgreSQL 19 × Oracle 26ai 各自的原生必殺技：DISTINCT ON、range_agg、EXCLUDE USING gist、MERGE NOT MATCHED BY SOURCE vs KEEP、MATCH_RECOGNIZE、GRAPH_TABLE、LNNVL](/images/courses/classic-sql-100/dual-engine-showdown.png)
+
+## 10 章目錄
+
+| 章 | 主題 | 題號 | 影片精選旗艦題 |
+|---|---|---|---|
+| [第 1 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch01-dedup-latest-topn.md) | 去重、最新一筆與 Top-N | Q01–Q10 | Q01 DISTINCT ON vs KEEP、Q03 LATERAL + WITH TIES、Q07 NOT EXISTS 避開 NOT IN 的 NULL 陷阱 |
+| [第 2 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch02-conditional-agg-pivot-rollup.md) | 條件聚合、樞紐與多維報表 | Q11–Q20 | Q11 FILTER vs CASE、Q12 PIVOT 與 Oracle UTC 月份陷阱、Q19 generate_series 補零日 |
+| [第 3 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch03-window-timeseries.md) | 進階視窗函式與時間序列 | Q21–Q30 | Q21 ROWS vs RANGE、Q23 PG 19 新支援 IGNORE NULLS、Q30 MATCH_RECOGNIZE 切 Session |
+| [第 4 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch04-gaps-islands-pattern-matching.md) | 連續區間、斷點與模式比對 | Q31–Q40 | Q31 Gaps & Islands、Q34 range_agg vs MATCH_RECOGNIZE、Q35 連續上漲波段 |
+| [第 5 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch05-ranges-scheduling-temporal.md) | 時間區間重疊、排程與歷史快照 | Q41–Q50 | Q42 EXCLUDE USING gist（23P01）、Q44 跨季計價、Q45 SCD Type 2 As-Of |
+| [第 6 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch06-hierarchy-bom-graph.md) | 樹狀階層、BOM 與圖查詢 | Q51–Q60 | Q51 SEARCH DEPTH FIRST vs CONNECT BY、Q54 BOM 連乘、Q57 GRAPH_TABLE 三角循環 |
+| [第 7 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch07-json-arrays-semistructured.md) | JSON、陣列與半結構化資料 | Q61–Q70 | Q61 @> 與 JSON_EXISTS、Q65 jsonb_set vs JSON_TRANSFORM、Q67 標籤陣列 |
+| [第 8 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch08-dml-upsert-atomic.md) | 資料異動、UPSERT 與原子操作 | Q71–Q80 | Q71 冪等 Upsert、Q72 RETURNING OLD/NEW、Q77 MERGE NOT MATCHED BY SOURCE |
+| [第 9 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch09-concurrency-locking-antipatterns.md) | 高併發、鎖定與效能防坑 | Q81–Q90 | Q81 SKIP LOCKED 雙連線實測、Q83 Keyset 分頁、Q88 OR 展開與 LNNVL |
+| [第 10 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch10-capstone-boss-battles.md) | 綜合實戰魔王題 | Q91–Q100 | Q93 FIFO 核銷、Q99 Buffers 225 → 1、Q100 單句 JSON 儀表板 |
+
+![10 章學習路線圖與 4 套共用 Schema](/images/courses/classic-sql-100/10-chapters-roadmap.png)
+
+## 原生語法對決精選
+
+| 題目 | PostgreSQL 19 | Oracle 26ai | 實機看到的重點 |
+|---|---|---|---|
+| Q01 每組最新一筆 | `DISTINCT ON (...)` | `KEEP (DENSE_RANK LAST ...)`、`QUALIFY` | Oracle 26ai 支援 `QUALIFY`，PG 19 仍沒有 |
+| Q11 條件聚合 | 聚合 `FILTER (WHERE ...)` | `CASE WHEN` ／ `PIVOT` | Oracle 不支援聚合 `FILTER` |
+| Q23 向前填補 | `LAST_VALUE(x) IGNORE NULLS OVER w` | `LAST_VALUE(x IGNORE NULLS) OVER w` | PG 19 新支援 `IGNORE NULLS`，寫在括號外 |
+| Q34 合併區間 | `range_agg(daterange)` | `MATCH_RECOGNIZE` | PG 19 仍無 `MATCH_RECOGNIZE` |
+| Q42 防止重複訂房 | `EXCLUDE USING gist (... WITH &&)` | 父列 `FOR UPDATE` 序列化 | PG 實機拒絕重疊（23P01） |
+| Q57 循環轉帳 | 遞迴 CTE | `CREATE PROPERTY GRAPH` + `GRAPH_TABLE` | 兩個三角循環雙引擎一致 |
+| Q72 異動前後值 | `RETURNING old.*, new.*` | `RETURNING OLD ... NEW ... INTO` | 80 → 77，delta −3 |
+| Q77 批次同步 | `MERGE ... WHEN NOT MATCHED BY SOURCE` | `MERGE` + USING 端 FULL OUTER JOIN | Oracle 也能一句完成 |
+| Q88 OR 條件 | BitmapOr ／ `IS DISTINCT FROM` | `USE_CONCAT` → `LNNVL` | NULL 安全的排重條件 |
+| Q99 慢查詢重寫 | CTE + `RANK() OVER` | 同左 | 排名部分 Buffers 從 225 降到 1 |
+
+## 適合誰
+
+- 已會基本 SQL，想學「真實專案裡更短、更快、更安全」原生寫法的開發者與 DBA。
+- 工作上同時面對 PostgreSQL 與 Oracle，想一次看懂兩邊原生武器與移植陷阱的工程師。
+- 剛讀完《[一個月午餐時間學好 SQL](/courses/sql-in-a-month-of-lunches/)》、想往進階題型邁進的自學者。
+
+## 免費取得
+
+{{< cta href="https://github.com/bunko666-cloud/classic-sql-100" label="GitHub：bunko666-cloud/classic-sql-100" note="完全免費公益開源，不收費、無付費牆。快速開始請見 README.md。" >}}
