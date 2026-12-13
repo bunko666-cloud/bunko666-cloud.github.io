@@ -72,3 +72,13 @@ PostgreSQL 擴充。原始碼：
 - 60 秒精華預告：[https://youtu.be/MsJA-vOLkq0](https://youtu.be/MsJA-vOLkq0)
 
 {{< youtube id="MsJA-vOLkq0" title="系列六｜PostgreSQL 19 實證派效能診斷、鎖競爭與 SQL 調校實戰（60 秒實機數據精華）" >}}
+
+## Oracle 26ai → PostgreSQL 19 實證派遷移實戰系列（oracle_fdw × oracledb COPY × orafce × 對帳閘門 × Cutover）
+
+搬得過去 ≠ 搬得正確：以 Oracle AI Database 26ai Free 23.26.4 為來源、PostgreSQL 19.0 為目標，在 Rocky Linux 10.3 上貫穿 **5 大模組、15 章、4 組實機 Lab**，實測 `double` 金額 SUM 差 `2.79`、`DATE`→`date` 遺失 21/40 列時分秒、交易中一句失敗 `25P02` 整筆中止、`dblink` 自治交易替代，以及 1,200,756 列全量搬遷（`oracle_fdw` `3.913 s` vs `oracledb`+`COPY` `13.057 s`）四層 `0.00` 誤差對帳、12/12 查詢結果一致與 `0.807 s` 凍結窗 Cutover＋刻意失敗零損回退。
+
+- 導讀文章：[搬得過去 ≠ 搬得正確：用 1,200,756 列實機對帳拆解 Oracle 26ai → PostgreSQL 19 遷移的 8 個地雷](/posts/pg19-oracle-migration-lab/)
+- 完整課程大綱：[系列七｜Oracle 26ai → PostgreSQL 19 實證派遷移實戰（5 模組 15 章）](/courses/pg19-oracle-migration/)
+- 60 秒精華預告：[https://youtu.be/z2PjLeKZJbc](https://youtu.be/z2PjLeKZJbc)
+
+{{< youtube id="z2PjLeKZJbc" title="系列七｜Oracle 26ai → PostgreSQL 19 實證派遷移實戰（60 秒實機數據精華）" >}}
