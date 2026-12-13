@@ -475,13 +475,13 @@ Hant-Hans（大寫）   | 壹貳參肆伍陸柒捌玖拾佰仟萬億圓 → 壹�
 | M3 | 沒寫年號與民國的邊界、1582 年前的儒略曆 | ICU 的公曆在 1582-10-15 前用儒略曆：PG 的 `1582-10-14` 被 ICU 寫成 `1582-10-04`，`1234-01-01` 寫成 `1233-12-25`。**古代日期不要用 ICU 格式化來顯示 PG 的日期** |
 | M4 | ICU 有兩位數年視窗，但 icu_ext 沒說也沒包裝 | 民國 10～35 年被推後 100 年；用 `Gyyy` 解決 |
 | M5 | 舊文章 `pg_collation.colliculocale` | PG 19 是 `colllocale`（舊欄位報 does not exist） |
-| M6 | `icu_transforms_list()` 應回傳 transform ID | 共 756 筆，其中部分名稱被**破壞**（例如 `Hant-Hansja`、`Kannada-Bengalitin`）；見下方「新發現」 |
+| M6 | `icu_transforms_list()` 應回傳 transform ID | 共 756 筆，其中部分名稱被**破壞**（例如 `Hant-Hansja`、`Kannada-Bengalitin`）；見下方「新發現」（已回報 upstream） |
 | M7 | Oracle 文件沒寫 ROC／日本曆的日期範圍 | ROC 1912-01-01 起、日本曆 1873-01-01 起，更早 ORA-01863（12-06 驗證，這次沒重跑） |
 
 **這次重跑與 12 月 6 日相比的新發現**（誠實列出，沒有的就是沒有）：
 
 - **`icu_default_locale()` 因機器而異**：rocky2 是 `zh_TW`，12-06 的機器是 `en_US_POSIX`。所有呼叫都明確傳 locale 就沒事。
-- **`icu_transforms_list()` 的名稱破壞數量不固定**：12-06 我們記錄 756 筆中 7 筆名稱異常；這次用「不符合 `A-B` 形式」的簡單規則式篩，找到 15 筆（如 `Bopomofo-Latin:i`、`sat_Olck-sat_FONIPAMetsehaf`），名稱尾端多了雜訊字元。數量會變，看起來像字串緩衝區沒有正確結尾，但我們**沒有追原始碼**，只當作「這個函式的結果先不要信」來處理，需要 transform 清單請查 ICU 文件。
+- **`icu_transforms_list()` 的名稱破壞數量不固定，原因已追到（2026-12-14 補記）**：12-06 我們記錄 756 筆中 7 筆名稱異常，這次的篩選找到 15 筆（如 `Bopomofo-Latin:i`、`sat_Olck-sat_FONIPAMetsehaf`）。追原始碼後確認：icu_ext 的 `icu_transform.c` 呼叫 `uenum_next(en, NULL, &status)` 丟掉了 ICU 回傳的長度，再用 `cstring_to_text()` 靠 NUL 結尾取字串；而 ICU 74.2 的 `utrans_openIDs()` 列出的 756 個 ID 中有 63 個後面沒有 NUL，若下一個位元組剛好是可列印的 ASCII，`strlen()` 就讀進緩衝區裡上一個較長名稱的尾巴（例如 `Any-Armenian` 變成 `Any-Armeniantin`），數量隨記憶體內容而變。修正只要 3 行：保留長度並改用 `cstring_to_text_with_len()`。在 rocky2（PG 19.0 + ICU 74.2）原版每次 9 筆殘缺、修正版 0 筆，與 ICU 直接列出的 756 筆完全一致；PG 18.6 + ICU 76.1 也重現並修正。我們已經回報給作者：[issue #23](https://github.com/dverite/icu_ext/issues/23)、[PR #24](https://github.com/dverite/icu_ext/pull/24)。在合併之前，`icu_transforms_list()` 的結果請先不要直接信。
 - **1～20,000 之中 ICU 原樣與臺灣大寫只差 10～19 這 10 個數字**：這是 12-06 沒有量化過的精確數字。
 - **農曆 icu_interval 加一個月與公曆差一天**（臘月6＝2027-01-13，vs 公曆 2027-01-14）：12-06 講過原理，這次用 2026-12-14 另外算了一次。
 
