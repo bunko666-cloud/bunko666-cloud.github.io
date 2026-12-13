@@ -9,7 +9,7 @@ hideMeta: true
 
 多數 SQL 題庫只用 ANSI 的最小公約數，好讓答案「哪裡都能跑」。但真實的開發與 DBA 現場，寫得更短、跑得更快、併發下也安全的解法，往往來自各引擎的**原生語法**。《經典 SQL 一百題》刻意打破這個限制：100 題業務實戰，每題同時給出 **PostgreSQL 19.0** 與 **Oracle AI Database 26ai Free** 的原生最佳解。
 
-{{< youtube id="QMUhEdYn2TU" title="系列十｜PostgreSQL 19 × GraphRAG 企業實戰：pggql + pgvector 打造可解釋知識圖譜（60 秒實機數據精華）" >}}
+{{< youtube id="QMUhEdYn2TU" title="經典 SQL 一百題（不受限 ANSI 版）｜PostgreSQL 19 × Oracle 26ai 實戰對照｜公益開源 60 秒預告" >}}
 
 ![《經典 SQL 一百題》不受限 ANSI 版：公益免費開源、100 題實機驗證、131/131 逐列一致、10 支分章實戰影片](/images/courses/classic-sql-100/hero.png)
 
