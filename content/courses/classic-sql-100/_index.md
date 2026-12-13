@@ -9,6 +9,8 @@ hideMeta: true
 
 多數 SQL 題庫只用 ANSI 的最小公約數，好讓答案「哪裡都能跑」。但真實的開發與 DBA 現場，寫得更短、跑得更快、併發下也安全的解法，往往來自各引擎的**原生語法**。《經典 SQL 一百題》刻意打破這個限制：100 題業務實戰，每題同時給出 **PostgreSQL 19.0** 與 **Oracle AI Database 26ai Free** 的原生最佳解。
 
+> **兩種學習方式任選**：你可以直接在本站線上逐章翻閱完整 100 題與影片，或直接 [一鍵打包下載全套 ZIP（含 10 章題解＋雙引擎 SQL 腳本＋實機輸出）](https://github.com/bunko666-cloud/classic-sql-100/archive/refs/heads/main.zip) ／前往 [GitHub 公益開源倉庫](https://github.com/bunko666-cloud/classic-sql-100) `git clone` 實機重現。
+
 {{< youtube id="QMUhEdYn2TU" title="經典 SQL 一百題（不受限 ANSI 版）｜PostgreSQL 19 × Oracle 26ai 實戰對照｜公益開源 60 秒預告" >}}
 
 ![《經典 SQL 一百題》不受限 ANSI 版：公益免費開源、100 題實機驗證、131/131 逐列一致、10 支分章實戰影片](/images/courses/classic-sql-100/hero.png)
@@ -27,18 +29,29 @@ hideMeta: true
 
 ## 10 章目錄
 
-| 章 | 主題 | 題號 | 影片精選旗艦題 |
-|---|---|---|---|
-| [第 1 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch01-dedup-latest-topn.md) | 去重、最新一筆與 Top-N | Q01–Q10 | Q01 DISTINCT ON vs KEEP、Q03 LATERAL + WITH TIES、Q07 NOT EXISTS 避開 NOT IN 的 NULL 陷阱 |
-| [第 2 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch02-conditional-agg-pivot-rollup.md) | 條件聚合、樞紐與多維報表 | Q11–Q20 | Q11 FILTER vs CASE、Q12 PIVOT 與 Oracle UTC 月份陷阱、Q19 generate_series 補零日 |
-| [第 3 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch03-window-timeseries.md) | 進階視窗函式與時間序列 | Q21–Q30 | Q21 ROWS vs RANGE、Q23 PG 19 新支援 IGNORE NULLS、Q30 MATCH_RECOGNIZE 切 Session |
-| [第 4 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch04-gaps-islands-pattern-matching.md) | 連續區間、斷點與模式比對 | Q31–Q40 | Q31 Gaps & Islands、Q34 range_agg vs MATCH_RECOGNIZE、Q35 連續上漲波段 |
-| [第 5 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch05-ranges-scheduling-temporal.md) | 時間區間重疊、排程與歷史快照 | Q41–Q50 | Q42 EXCLUDE USING gist（23P01）、Q44 跨季計價、Q45 SCD Type 2 As-Of |
-| [第 6 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch06-hierarchy-bom-graph.md) | 樹狀階層、BOM 與圖查詢 | Q51–Q60 | Q51 SEARCH DEPTH FIRST vs CONNECT BY、Q54 BOM 連乘、Q57 GRAPH_TABLE 三角循環 |
-| [第 7 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch07-json-arrays-semistructured.md) | JSON、陣列與半結構化資料 | Q61–Q70 | Q61 @> 與 JSON_EXISTS、Q65 jsonb_set vs JSON_TRANSFORM、Q67 標籤陣列 |
-| [第 8 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch08-dml-upsert-atomic.md) | 資料異動、UPSERT 與原子操作 | Q71–Q80 | Q71 冪等 Upsert、Q72 RETURNING OLD/NEW、Q77 MERGE NOT MATCHED BY SOURCE |
-| [第 9 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch09-concurrency-locking-antipatterns.md) | 高併發、鎖定與效能防坑 | Q81–Q90 | Q81 SKIP LOCKED 雙連線實測、Q83 Keyset 分頁、Q88 OR 展開與 LNNVL |
-| [第 10 章](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch10-capstone-boss-battles.md) | 綜合實戰魔王題 | Q91–Q100 | Q93 FIFO 核銷、Q99 Buffers 225 → 1、Q100 單句 JSON 儀表板 |
+每一章都可以直接在本站閱讀全文（含雙引擎 SQL、實機輸出與原理解析）。開始前建議先看 [環境與共用 Schema 快速上手](/courses/classic-sql-100/schema-setup/)（4 套 Schema、25 表、371 列）。想下載腳本實跑，請到 [GitHub 儲存庫](https://github.com/bunko666-cloud/classic-sql-100)。
+
+> **🛠 環境準備**：[環境與共用 Schema 快速上手](/courses/classic-sql-100/schema-setup/)｜**📦 下載全部腳本**：[GitHub：bunko666-cloud/classic-sql-100](https://github.com/bunko666-cloud/classic-sql-100)
+
+| 章（部落格全文） | 主題 | 題號 | 影片精選旗艦題 | GitHub 原稿 |
+|---|---|---|---|---|
+| [第 1 章](/courses/classic-sql-100/ch01/) | 去重、最新一筆與 Top-N | Q01–Q10 | Q01 DISTINCT ON vs KEEP、Q03 LATERAL + WITH TIES、Q07 NOT EXISTS 避開 NOT IN 的 NULL 陷阱 | [GitHub](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch01-dedup-latest-topn.md) |
+| [第 2 章](/courses/classic-sql-100/ch02/) | 條件聚合、樞紐與多維報表 | Q11–Q20 | Q11 FILTER vs CASE、Q12 PIVOT 與 Oracle UTC 月份陷阱、Q19 generate_series 補零日 | [GitHub](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch02-conditional-agg-pivot-rollup.md) |
+| [第 3 章](/courses/classic-sql-100/ch03/) | 進階視窗函式與時間序列 | Q21–Q30 | Q21 ROWS vs RANGE、Q23 PG 19 新支援 IGNORE NULLS、Q30 MATCH_RECOGNIZE 切 Session | [GitHub](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch03-window-timeseries.md) |
+| [第 4 章](/courses/classic-sql-100/ch04/) | 連續區間、斷點與模式比對 | Q31–Q40 | Q31 Gaps & Islands、Q34 range_agg vs MATCH_RECOGNIZE、Q35 連續上漲波段 | [GitHub](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch04-gaps-islands-pattern-matching.md) |
+| [第 5 章](/courses/classic-sql-100/ch05/) | 時間區間重疊、排程與歷史快照 | Q41–Q50 | Q42 EXCLUDE USING gist（23P01）、Q44 跨季計價、Q45 SCD Type 2 As-Of | [GitHub](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch05-ranges-scheduling-temporal.md) |
+| [第 6 章](/courses/classic-sql-100/ch06/) | 樹狀階層、BOM 與圖查詢 | Q51–Q60 | Q51 SEARCH DEPTH FIRST vs CONNECT BY、Q54 BOM 連乘、Q57 GRAPH_TABLE 三角循環 | [GitHub](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch06-hierarchy-bom-graph.md) |
+| [第 7 章](/courses/classic-sql-100/ch07/) | JSON、陣列與半結構化資料 | Q61–Q70 | Q61 @> 與 JSON_EXISTS、Q65 jsonb_set vs JSON_TRANSFORM、Q67 標籤陣列 | [GitHub](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch07-json-arrays-semistructured.md) |
+| [第 8 章](/courses/classic-sql-100/ch08/) | 資料異動、UPSERT 與原子操作 | Q71–Q80 | Q71 冪等 Upsert、Q72 RETURNING OLD/NEW、Q77 MERGE NOT MATCHED BY SOURCE | [GitHub](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch08-dml-upsert-atomic.md) |
+| [第 9 章](/courses/classic-sql-100/ch09/) | 高併發、鎖定與效能防坑 | Q81–Q90 | Q81 SKIP LOCKED 雙連線實測、Q83 Keyset 分頁、Q88 OR 展開與 LNNVL | [GitHub](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch09-concurrency-locking-antipatterns.md) |
+| [第 10 章](/courses/classic-sql-100/ch10/) | 綜合實戰魔王題 | Q91–Q100 | Q93 FIFO 核銷、Q99 Buffers 225 → 1、Q100 單句 JSON 儀表板 | [GitHub](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch10-capstone-boss-battles.md) |
+
+## 10 支分章實戰精華影片
+
+- **完整播放清單**：[經典 SQL 一百題｜PostgreSQL 19 × Oracle 26ai 實戰對照（YouTube）](https://www.youtube.com/playlist?list=PLTPeoWjOiv-M)
+- [第 1 章：去重、最新一筆與 Top-N（Q01–Q10）](https://youtu.be/AU90IqlKkW0)（已公開，亦內嵌於 [第 1 章全文](/courses/classic-sql-100/ch01/)）
+- [第 2 章：條件聚合、樞紐與多維報表（Q11–Q20）](https://youtu.be/QGJMnKJA2eA)（已公開，亦內嵌於 [第 2 章全文](/courses/classic-sql-100/ch02/)）
+- 第 3～10 章影片（`ch03`～`ch10`）：已製作完成並備份，正待 YouTube 每日上傳額度解鎖後依序補齊。
 
 ![10 章學習路線圖與 4 套共用 Schema](/images/courses/classic-sql-100/10-chapters-roadmap.png)
 
