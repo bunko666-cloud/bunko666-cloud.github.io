@@ -1,6 +1,6 @@
 ---
 title: "PostgreSQL 19 一庫三模深度實測：pggql 1.0.0-rc1 × Oracle 26ai SQL/PGQ × Recursive CTE × pgvector GraphRAG"
-date: 2026-12-13T14:05:00+08:00
+date: 2026-12-13T14:00:00+08:00
 draft: false
 tags: ["PostgreSQL 19", "ISO GQL", "pggql", "SQL/PGQ", "Oracle 26ai", "GraphRAG", "pgvector", "RLS", "實機實測"]
 categories: ["資料庫實戰"]
