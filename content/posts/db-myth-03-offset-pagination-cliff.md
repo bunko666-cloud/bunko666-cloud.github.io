@@ -8,13 +8,18 @@ series: ["資料庫迷思破解"]
 summary: "OFFSET 必須先算出再丟掉前 N 列：100 萬列 orders 在位置 900,000 時 OFFSET 要 60.396 ms、讀 128,231 個 buffer，Keyset 游標只要 0.038 ms、6 個 buffer；4 連線吞吐 54 對 106,692 tps。但 OR 展開式少了一個範圍條件，Keyset 也會慢回 62.6 ms。"
 ---
 
-> **《資料庫迷思破解》公益系列｜5 篇導覽**
+> **《資料庫迷思破解》公益系列｜10 篇導覽**
 >
 > - [迷思一：索引加越多，查詢就越快？](/posts/db-myth-01-more-indexes-faster/)
 > - [迷思二：NOT IN 和 NOT EXISTS 結果都一樣？](/posts/db-myth-02-not-in-vs-not-exists/)
 > - **迷思三：分頁用 OFFSET 最簡單，資料多了再說？**（本篇）
-> - [迷思四：做圖查詢或 GraphRAG，一定要另外架圖庫與向量庫？](/posts/db-myth-04-need-separate-graph-vector-db/)
-> - [迷思五：把 shared_buffers 調大，資料庫就會飛起來？](/posts/db-myth-05-bigger-shared-buffers-faster/)
+> - [迷思四：一定要另外架圖庫與向量庫？](/posts/db-myth-04-need-separate-graph-vector-db/)
+> - [迷思五：shared_buffers 調大就會飛？](/posts/db-myth-05-bigger-shared-buffers-faster/)
+> - [迷思六：不要用 VIEW？](/posts/db-myth-06-dont-use-views/)
+> - [迷思七：不要建外鍵？](/posts/db-myth-07-dont-use-foreign-keys/)
+> - [迷思八：COUNT(1) 比 COUNT(*) 快？](/posts/db-myth-08-count-star-vs-count-1/)
+> - [迷思九：JOIN 要拆到程式裡跑迴圈？](/posts/db-myth-09-join-vs-app-loop-n-plus-1/)
+> - [迷思十：SELECT * 只是多打幾個字？](/posts/db-myth-10-select-star-harmless/)
 >
 > 剛入門 SQL？先看免費公益課程：[《一個月午餐時間學好 SQL》](/courses/sql-in-a-month-of-lunches/)（PostgreSQL 19 × Oracle 26ai Free，30 節＋60 支操作影片）
 
@@ -80,6 +85,11 @@ ORDER BY ordered_at DESC, order_id DESC LIMIT 20;
 - [迷思二：NOT IN 和 NOT EXISTS 結果都一樣？](/posts/db-myth-02-not-in-vs-not-exists/)
 - [迷思四：一定要另外架圖庫與向量庫？](/posts/db-myth-04-need-separate-graph-vector-db/)
 - [迷思五：shared_buffers 調大就會飛？](/posts/db-myth-05-bigger-shared-buffers-faster/)
+- [迷思六：不要用 VIEW？](/posts/db-myth-06-dont-use-views/)
+- [迷思七：不要建外鍵？](/posts/db-myth-07-dont-use-foreign-keys/)
+- [迷思八：COUNT(1) 比 COUNT(*) 快？](/posts/db-myth-08-count-star-vs-count-1/)
+- [迷思九：JOIN 要拆到程式裡跑迴圈？](/posts/db-myth-09-join-vs-app-loop-n-plus-1/)
+- [迷思十：SELECT * 只是多打幾個字？](/posts/db-myth-10-select-star-harmless/)
 
 延伸深度文：[PostgreSQL 19 效能、鎖競爭與 PgBouncer 的 8 個盲點](/posts/pg19-perf-tuning-lock-sql-lab/)（含 200 萬列 Keyset 對照）。參考：Markus Winand〈No Offset〉與 PostgreSQL 手冊 `queries-limit` 也都說明了 OFFSET 必須先算出被跳過的列。
 

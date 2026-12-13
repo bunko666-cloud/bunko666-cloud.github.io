@@ -8,13 +8,18 @@ series: ["資料庫迷思破解"]
 summary: "索引讀得快是真的，但它也有帳要付：部分覆蓋索引把 38.968 ms 壓到 0.030 ms、體積只有全覆蓋索引的 2,400 kB 對 105 MB；在常被更新的欄位上多建一條索引，HOT 比例從 73.57% 掉到 0.00%、表＋索引從 22 MB 膨脹到 42 MB。"
 ---
 
-> **《資料庫迷思破解》公益系列｜5 篇導覽**
+> **《資料庫迷思破解》公益系列｜10 篇導覽**
 >
 > - **迷思一：索引加越多，查詢就越快？**（本篇）
 > - [迷思二：NOT IN 和 NOT EXISTS 結果都一樣？](/posts/db-myth-02-not-in-vs-not-exists/)
-> - [迷思三：分頁用 OFFSET 最簡單，資料多了再說？](/posts/db-myth-03-offset-pagination-cliff/)
-> - [迷思四：做圖查詢或 GraphRAG，一定要另外架圖庫與向量庫？](/posts/db-myth-04-need-separate-graph-vector-db/)
-> - [迷思五：把 shared_buffers 調大，資料庫就會飛起來？](/posts/db-myth-05-bigger-shared-buffers-faster/)
+> - [迷思三：分頁用 OFFSET 最簡單？](/posts/db-myth-03-offset-pagination-cliff/)
+> - [迷思四：一定要另外架圖庫與向量庫？](/posts/db-myth-04-need-separate-graph-vector-db/)
+> - [迷思五：shared_buffers 調大就會飛？](/posts/db-myth-05-bigger-shared-buffers-faster/)
+> - [迷思六：不要用 VIEW？](/posts/db-myth-06-dont-use-views/)
+> - [迷思七：不要建外鍵？](/posts/db-myth-07-dont-use-foreign-keys/)
+> - [迷思八：COUNT(1) 比 COUNT(*) 快？](/posts/db-myth-08-count-star-vs-count-1/)
+> - [迷思九：JOIN 要拆到程式裡跑迴圈？](/posts/db-myth-09-join-vs-app-loop-n-plus-1/)
+> - [迷思十：SELECT * 只是多打幾個字？](/posts/db-myth-10-select-star-harmless/)
 >
 > 剛入門 SQL？先看免費公益課程：[《一個月午餐時間學好 SQL》](/courses/sql-in-a-month-of-lunches/)（PostgreSQL 19 × Oracle 26ai Free，30 節＋60 支操作影片）
 
@@ -74,6 +79,11 @@ summary: "索引讀得快是真的，但它也有帳要付：部分覆蓋索引�
 - [迷思三：分頁用 OFFSET 最簡單？](/posts/db-myth-03-offset-pagination-cliff/)
 - [迷思四：一定要另外架圖庫與向量庫？](/posts/db-myth-04-need-separate-graph-vector-db/)
 - [迷思五：shared_buffers 調大就會飛？](/posts/db-myth-05-bigger-shared-buffers-faster/)
+- [迷思六：不要用 VIEW？](/posts/db-myth-06-dont-use-views/)
+- [迷思七：不要建外鍵？](/posts/db-myth-07-dont-use-foreign-keys/)
+- [迷思八：COUNT(1) 比 COUNT(*) 快？](/posts/db-myth-08-count-star-vs-count-1/)
+- [迷思九：JOIN 要拆到程式裡跑迴圈？](/posts/db-myth-09-join-vs-app-loop-n-plus-1/)
+- [迷思十：SELECT * 只是多打幾個字？](/posts/db-myth-10-select-star-harmless/)
 
 延伸深度文：[不背參數口訣：用 200 萬筆資料與 16 份實機 Log 拆穿 PostgreSQL 19 效能、鎖競爭與 PgBouncer 的 8 個盲點](/posts/pg19-perf-tuning-lock-sql-lab/)、[系列六完整課綱](/courses/pg19-perf-tuning-lock-sql/)。
 

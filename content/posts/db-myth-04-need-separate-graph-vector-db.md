@@ -8,13 +8,18 @@ series: ["資料庫迷思破解"]
 summary: "同一顆 PostgreSQL 19 裡：1–2 跳點查留給關聯表（0.26 ms），單跳語意 FAQ 用 pgvector（10/10、0.356 ms），多跳最短路徑交給 pggql（4.30 ms，CTE 33.70–38.45 ms），2–4 跳因果問答用 Hybrid GraphRAG（召回 0/10 → 9/10、1.664 ms、只多 2 個 buffer）。也誠實列出 pggql rc1 的邊界。"
 ---
 
-> **《資料庫迷思破解》公益系列｜5 篇導覽**
+> **《資料庫迷思破解》公益系列｜10 篇導覽**
 >
 > - [迷思一：索引加越多，查詢就越快？](/posts/db-myth-01-more-indexes-faster/)
 > - [迷思二：NOT IN 和 NOT EXISTS 結果都一樣？](/posts/db-myth-02-not-in-vs-not-exists/)
-> - [迷思三：分頁用 OFFSET 最簡單，資料多了再說？](/posts/db-myth-03-offset-pagination-cliff/)
+> - [迷思三：分頁用 OFFSET 最簡單？](/posts/db-myth-03-offset-pagination-cliff/)
 > - **迷思四：做圖查詢或 GraphRAG，一定要另外架圖庫與向量庫？**（本篇）
-> - [迷思五：把 shared_buffers 調大，資料庫就會飛起來？](/posts/db-myth-05-bigger-shared-buffers-faster/)
+> - [迷思五：shared_buffers 調大就會飛？](/posts/db-myth-05-bigger-shared-buffers-faster/)
+> - [迷思六：不要用 VIEW？](/posts/db-myth-06-dont-use-views/)
+> - [迷思七：不要建外鍵？](/posts/db-myth-07-dont-use-foreign-keys/)
+> - [迷思八：COUNT(1) 比 COUNT(*) 快？](/posts/db-myth-08-count-star-vs-count-1/)
+> - [迷思九：JOIN 要拆到程式裡跑迴圈？](/posts/db-myth-09-join-vs-app-loop-n-plus-1/)
+> - [迷思十：SELECT * 只是多打幾個字？](/posts/db-myth-10-select-star-harmless/)
 >
 > 剛入門 SQL？先看免費公益課程：[《一個月午餐時間學好 SQL》](/courses/sql-in-a-month-of-lunches/)（PostgreSQL 19 × Oracle 26ai Free，30 節＋60 支操作影片）
 
@@ -69,6 +74,11 @@ summary: "同一顆 PostgreSQL 19 裡：1–2 跳點查留給關聯表（0.26 ms
 - [迷思二：NOT IN 和 NOT EXISTS 結果都一樣？](/posts/db-myth-02-not-in-vs-not-exists/)
 - [迷思三：分頁用 OFFSET 最簡單？](/posts/db-myth-03-offset-pagination-cliff/)
 - [迷思五：shared_buffers 調大就會飛？](/posts/db-myth-05-bigger-shared-buffers-faster/)
+- [迷思六：不要用 VIEW？](/posts/db-myth-06-dont-use-views/)
+- [迷思七：不要建外鍵？](/posts/db-myth-07-dont-use-foreign-keys/)
+- [迷思八：COUNT(1) 比 COUNT(*) 快？](/posts/db-myth-08-count-star-vs-count-1/)
+- [迷思九：JOIN 要拆到程式裡跑迴圈？](/posts/db-myth-09-join-vs-app-loop-n-plus-1/)
+- [迷思十：SELECT * 只是多打幾個字？](/posts/db-myth-10-select-star-harmless/)
 
 延伸深度文：[PostgreSQL 19 一庫三模深度實測：pggql 1.0.0-rc1 × Oracle 26ai SQL/PGQ × Recursive CTE × pgvector GraphRAG](/posts/pg19-pggql-rc1-oracle26ai-cte-benchmark/)、[系列十：PostgreSQL × GraphRAG 實戰](/courses/pg19-graphrag/)。
 
