@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
-"""permuteseq 專文 3 張 1600x900 日系白底編輯風圖卡。所有數字取自 rocky2 2026-12-14 實機執行紀錄
-（/rustboy/permuteseq-blog/logs/permuteseq-demo-20261214-073556.log）；散點圖資料為同次執行匯出的
-tank_results.csv（k=20，各 300 次）。"""
+"""permuteseq 專文 4 張 1600x900 日系白底編輯風圖卡（發行版）。所有數字取自 2026-12-14 實機執行；
+散點圖資料為同次執行匯出的 k=20、各 300 次估計值；story 圖的訂單號為示意。"""
 import os, sys, json, random
 sys.path.insert(0, "/home/box/rustboy/課程/sql-in-a-month-of-lunches/scripts")
 from PIL import Image, ImageDraw
@@ -12,7 +11,7 @@ OUT = "/home/box/rustboy/blog/static/images/posts/pg19-permuteseq-german-tank-pr
 DATA = "/workspace/permuteseq-blog/data/tank_k20_estimates.json"
 os.makedirs(OUT, exist_ok=True)
 BGS = {BLUE: BLUE_BG, RED: RED_BG, TEAL: TEAL_BG, VIOLET: VIOLET_BG, INK: SLATE_BG}
-FOOT = "rocky2 · PG 19.0 · permuteseq 1.2 · 2026-12-14 實機驗證"
+FOOT = "Rocky Linux 10.3 · PG 19.0 · permuteseq 1.2 · 2026-12-14 實機驗證"
 
 def base(name, tag, tagcol, title, sub, tsize=44):
     CUR["n"] = name
@@ -43,7 +42,7 @@ def card4(x, c, glyph, label, l1, big, l2, note):
     T(d, (x + 24, y2 - 52), note, F(18), c, maxw=cw - 48, maxlines=1)
 card4(xs[0], BLUE, "坦", "德國坦克問題", "抽 k 個編號，最大值 m，估計總數＝", "m + m/k − 1", "二戰盟軍用序號估出坦克月產量，比情報準", "估計式只需要「編號連續」")
 card4(xs[1], RED, "漏", "循序 ID 的洩漏", "連號訂單 50,000 筆，隨機看到 10 個", "估計 49,242", "真實總數 50,000，誤差 1.5%；k=20 平均誤差 3.7%", "k=100 平均誤差 0.7%")
-card4(xs[2], TEAL, "排", "排列後的 ID", "同一批訂單，編號改用 permute_nextval（範圍 1～1,000,000）", "估計 1,049,549", "估到的是範圍上限，不是 50,000", "300 次平均 1,001,062")
+card4(xs[2], TEAL, "排", "排列後的 ID", "同一批訂單，編號改用 permuteseq 排列（範圍 1～1,000,000）", "估計 1,049,549", "估到的是範圍上限，不是 50,000", "300 次平均 1,001,062")
 card4(xs[3], VIOLET, "鍵", "四個函式", "permute_nextval\nreverse_permute\nrange_encrypt_element\nrange_decrypt_element", "Feistel × 9 輪", "加上 cycle-walking，輸出保證落在原範圍", "不是密碼學級保證")
 card(d, 72, 686, 1528, 760, fill=SLATE_BG, border=SLATE_BG, radius=12)
 T(d, (98, 706), "10,000 個值 → 10,000 個不重複輸出、解回原值 0 筆錯誤、README 範例逐字相同；同一把金鑰＝同一個排列，金鑰要當密碼管", F(21, True), INK, maxw=1410, maxlines=1)
@@ -133,4 +132,37 @@ for i, (big, lab) in enumerate(vs):
     T(d, (x + 16, 666), lab, F(18), MUTED, maxw=vw - 28, maxlines=1)
 T(d, (sx, 722), "換一把金鑰（K2）：同樣 10,000 個值，只有 2 個位置碰巧相同——這是隨機排列的預期", F(19), MUTED, maxw=sw, maxlines=2, spacing=6)
 img.save(f"{OUT}/permuteseq-range-mapping.png"); print("saved map")
+# ===== 0. story: two receipts =====
+img, d = base("story", "一個生活場景 · 示意圖", RED, "網購下兩次單，訂單號差 37：對手就知道你半小時賣了 37 筆",
+              "連號訂單會洩漏總量；把編號「洗牌」之後，兩張收據之間就看不出關係（編號為示意）", tsize=42)
+def receipt(x, y, w, h, c, head, time_, no, note):
+    card(d, x, y, x + w, y + h, accent=c, radius=14)
+    T(d, (x + 24, y + 30), head, F(22, True), c, maxw=w - 48, maxlines=1)
+    T(d, (x + 24, y + 66), time_, F(19), MUTED, maxw=w - 48, maxlines=1)
+    d.line([(x + 24, y + 104), (x + w - 24, y + 104)], fill=BORDER, width=2)
+    T(d, (x + 24, y + 118), "訂單編號", F(18), MUTED, maxw=w - 48, maxlines=1)
+    T(d, (x + 24, y + 148), no, FM(46, True), INK, maxw=w - 48, maxlines=1)
+    T(d, (x + 24, y + h - 46), note, F(18), c, maxw=w - 48, maxlines=1)
+# left half: sequential
+T(d, (72, 220), "連號：看得出你賣了多少", F(26, True), BLUE, maxw=680, maxlines=1)
+receipt(72, 268, 320, 272, BLUE, "第一次下單", "10:00", "1043", "訂單 #1043")
+receipt(432, 268, 320, 272, BLUE, "第二次下單", "10:30", "1080", "訂單 #1080")
+d.polygon([(402, 390), (402, 420), (426, 405)], fill=LIGHT)
+card(d, 72, 568, 752, 706, fill=BLUE_BG, border=BLUE_BG, radius=12)
+T(d, (98, 584), "1080 − 1043 = 37", F(40, True), BLUE, maxw=620, maxlines=1)
+T(d, (98, 644), "半小時賣出 37 筆；一天、一個月的量也能推出來", F(21), INK, maxw=630, maxlines=2, spacing=6)
+# divider
+d.line([(800, 224), (800, 700)], fill=BORDER, width=2)
+# right half: permuted
+T(d, (848, 220), "permuteseq 洗牌後：看不出關係", F(26, True), TEAL, maxw=680, maxlines=1)
+receipt(848, 268, 320, 272, TEAL, "第一次下單", "10:00", "4191", "訂單 #4191")
+receipt(1208, 268, 320, 272, TEAL, "第二次下單", "10:30", "7298", "訂單 #7298")
+d.polygon([(1178, 390), (1178, 420), (1202, 405)], fill=LIGHT)
+card(d, 848, 568, 1528, 706, fill=TEAL_BG, border=TEAL_BG, radius=12)
+T(d, (874, 584), "7298 − 4191 = 3107？", F(40, True), TEAL, maxw=620, maxlines=1)
+T(d, (874, 644), "這個差值沒有意義：編號只是「洗過牌」的結果", F(21), INK, maxw=630, maxlines=2, spacing=6)
+card(d, 72, 740, 1528, 806, fill=SLATE_BG, border=SLATE_BG, radius=12)
+T(d, (98, 758), "二戰盟軍就是這樣：從坦克序號估出德國每月的產量——這叫「德國坦克問題」", F(21, True), INK, maxw=1410, maxlines=1)
+img.save(f"{OUT}/permuteseq-story.png"); print("saved story")
+
 print("WARN:", WARN)
