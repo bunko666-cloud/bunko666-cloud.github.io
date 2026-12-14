@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""icu_ext 專文 3 張 1600x900 日系白底編輯風圖卡。所有輸出字串取自 rocky2 2026-12-14 實機執行紀錄
-（/rustboy/icu-ext-blog/logs/run-official-20261214-064756.log），不另行編造。"""
+"""icu_ext 專文 4 張 1600x900 日系白底編輯風圖卡（發行版）。所有輸出字串取自 2026-12-14 實機驗證；
+story 圖的支票樣式為示意。"""
 import os, sys
 sys.path.insert(0, "/home/box/rustboy/課程/sql-in-a-month-of-lunches/scripts")
 from PIL import Image, ImageDraw
@@ -10,7 +10,7 @@ W, H = 1600, 900
 OUT = "/home/box/rustboy/blog/static/images/posts/pg19-icu-ext-roc-era-chinese-numerals"
 os.makedirs(OUT, exist_ok=True)
 BGS = {BLUE: BLUE_BG, RED: RED_BG, TEAL: TEAL_BG, VIOLET: VIOLET_BG, INK: SLATE_BG}
-FOOT = "rocky2 · PG 19.0 · ICU 74.2 · 2026-12-14 實機驗證"
+FOOT = "Rocky Linux 10.3 · PG 19.0 · ICU 74.2 · icu_ext 1.11 · 2026-12-14 實機驗證"
 
 def base(name, tag, tagcol, title, sub, tsize=46):
     CUR["n"] = name
@@ -36,7 +36,7 @@ def feat_card(d, x1, y1, x2, y2, c, glyph, label, code_line, out_line, note):
 # ===== 1. hero =====
 img, d = base("hero", "PG extension spotlight · icu_ext 1.11 × icu_rbnf0 0.1", BLUE,
               "把 ICU 請進 PostgreSQL：民國年、和暦、國字大寫金額、筆畫排序",
-              "一個 SQL 函式就能輸出臺灣與日本的報表格式——附坑點清單與 rocky2 實機輸出", tsize=44)
+              "一個 SQL 函式就能輸出臺灣與日本的報表格式——附坑點清單與實機輸出", tsize=44)
 cw, gap, y1, y2 = 340, 24, 236, 640
 xs = [72 + i * (cw + gap) for i in range(4)]
 feat_card(d, xs[0], y1, xs[0] + cw, y2, BLUE, "民", "民國曆報表", "icu_format_date(d, fmt,\n 'zh_TW@calendar=roc')", "民國115年12月14日", "沒有「元年」，要自己補")
@@ -107,4 +107,37 @@ for i, (n, a, b) in enumerate(rows):
     T(d, (cx[2] + 14, y + 3), b, F(23, True), TEAL, maxw=620, maxlines=1)
 T(d, (72, 802), "交叉檢查：另寫一個不用 ICU、逐位數掃描的版本，對 1～20,000 與 5,000 筆隨機數（0～1e16），不一致 0 筆", F(19), MUTED, maxw=1456, maxlines=1)
 img.save(f"{OUT}/icu-ext-twd-upper-flow.png"); print("saved twd")
+# ===== 0. story: cheque + forms =====
+img, d = base("story", "一個生活場景 · 示意圖", RED, "資料庫存的是 101000，支票上卻要寫「新臺幣壹拾萬零壹仟圓整」",
+              "報表、表單、單據要的寫法和資料庫存的不一樣；icu_ext 讓 PostgreSQL 直接輸出這些在地格式", tsize=40)
+# left: database values
+card(d, 72, 232, 560, 720, accent=BLUE, radius=14)
+T(d, (96, 258), "資料庫裡存的", F(24, True), BLUE, maxw=440, maxlines=1)
+db = [("金額", "101000"), ("日期", "2026-12-14"), ("姓名", "陳 林 丁 王 …")]
+for i, (k, v) in enumerate(db):
+    y = 316 + i * 124
+    T(d, (96, y), k, F(19), MUTED, maxw=400, maxlines=1)
+    code(d, 96, y + 30, 536, y + 86, v, BLUE, size=26, pad=16)
+d.polygon([(572, 462), (572, 492), (604, 477)], fill=LIGHT)
+# right top: cheque
+card(d, 620, 232, 1528, 470, accent=RED, radius=14)
+T(d, (644, 256), "支票", F(24, True), RED, maxw=300, maxlines=1)
+T(d, (644, 300), "新臺幣", F(26), INK, maxw=200, maxlines=1)
+T(d, (760, 292), "壹拾萬零壹仟圓整", F(40, True), RED, maxw=740, maxlines=1)
+d.line([(760, 352), (1300, 352)], fill=RED, width=2)
+T(d, (644, 380), "日期：民國壹佰壹拾伍年拾貳月拾肆日", F(22), INK, maxw=840, maxlines=1)
+T(d, (644, 424), "金額要寫成不易塗改的大寫字", F(19), MUTED, maxw=840, maxlines=1)
+# right bottom: three small cards
+sm = [(BLUE, "政府／銀行表單", "民國115年12月14日"), (TEAL, "日本客戶請款單", "令和8年12月14日"), (VIOLET, "姓名清冊", "丁 王 吳 李 林 …")]
+sw = 286
+for i, (c, lab, out) in enumerate(sm):
+    x = 620 + i * (sw + 25)
+    card(d, x, 494, x + sw, 720, accent=c, radius=14)
+    T(d, (x + 22, 518), lab, F(23, True), c, maxw=sw - 44, maxlines=1)
+    T(d, (x + 22, 580), out, F(25, True), INK, maxw=sw - 44, maxlines=2, spacing=8)
+    T(d, (x + 22, 676), ["民國年", "日本年號", "依筆畫排序"][i], F(19), MUTED, maxw=sw - 44, maxlines=1)
+card(d, 72, 748, 1528, 812, fill=SLATE_BG, border=SLATE_BG, radius=12)
+T(d, (98, 764), "icu_ext 把 ICU 的日期格式、數字拼讀與字元轉換，做成 PostgreSQL 的 SQL 函式", F(21, True), INK, maxw=1410, maxlines=1)
+img.save(f"{OUT}/icu-ext-story.png"); print("saved story")
+
 print("WARN:", WARN)
