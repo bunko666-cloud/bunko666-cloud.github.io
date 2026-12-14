@@ -146,8 +146,6 @@ ORDER BY id, year DESC;
   4 |   97 | B         | A
 ```
 
-![誰換了單位](/images/posts/ptt05-pg19-lag-change-detection/ptt05-hero.png)
-
 ## NULL：<> 看不見，IS DISTINCT FROM 又要小心第一列
 
 單位欄位有可能是 NULL（例如這一年的單位還沒登錄）。我們另外準備了一張 `emp_null`：
@@ -411,7 +409,7 @@ s1 的結果：
 | 寫法 | 結果 |
 |---|---|
 | `lag(val) IGNORE NULLS OVER (...)`、`lead(val) IGNORE NULLS OVER (...)` | 可用 |
-| `lag(val, 2, -1) IGNORE NULLS OVER (...)`（有 offset 與 default） | 可用（s1：前 3 列沒有「前兩個有值」，回 `-1`；08:04 與 08:05 回 20.5） |
+| `lag(val, 2, -1) IGNORE NULLS OVER (...)`（有 offset 與 default） | 可用（s1：前 4 列沒有「前兩個有值」，回 `-1`；08:04 與 08:05 回 20.5） |
 | `first_value`、`last_value`、`nth_value` 加 `IGNORE NULLS` | 可用；`last_value(val) IGNORE NULLS OVER (PARTITION BY sensor ORDER BY ts)` 就是「向前填補」（08:01、08:02 填 20.5） |
 | `RESPECT NULLS` 明寫 | 可用，等於預設行為 |
 | `row_number() IGNORE NULLS OVER (...)`、`rank() IGNORE NULLS ...` | `ERROR: 0A000: function row_number does not allow RESPECT/IGNORE NULLS`（rank 同理） |
