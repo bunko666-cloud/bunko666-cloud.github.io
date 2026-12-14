@@ -51,7 +51,14 @@ hideMeta: true
 - **完整播放清單**：[經典 SQL 一百題｜PostgreSQL 19 × Oracle 26ai 實戰對照（YouTube）](https://www.youtube.com/playlist?list=PLTPeoWjOiv-M)
 - [第 1 章：去重、最新一筆與 Top-N（Q01–Q10）](https://youtu.be/AU90IqlKkW0)（已公開，亦內嵌於 [第 1 章全文](/courses/classic-sql-100/ch01/)）
 - [第 2 章：條件聚合、樞紐與多維報表（Q11–Q20）](https://youtu.be/QGJMnKJA2eA)（已公開，亦內嵌於 [第 2 章全文](/courses/classic-sql-100/ch02/)）
-- 第 3～10 章影片（`ch03`～`ch10`）：已製作完成並備份，正待 YouTube 每日上傳額度解鎖後依序補齊。
+- [第 3 章：進階視窗函式與時間序列（Q21–Q30）](https://youtu.be/AiZM3rmOAJQ)（已公開，亦內嵌於 [第 3 章全文](/courses/classic-sql-100/ch03/)）
+- [第 4 章：連續區間、斷點與模式比對（Q31–Q40）](https://youtu.be/-vC2mT3A43k)（已公開，亦內嵌於 [第 4 章全文](/courses/classic-sql-100/ch04/)）
+- [第 5 章：時間區間重疊、排程與歷史快照（Q41–Q50）](https://youtu.be/cT04q77xTDk)（已公開，亦內嵌於 [第 5 章全文](/courses/classic-sql-100/ch05/)）
+- [第 6 章：樹狀階層、BOM 與圖查詢（Q51–Q60）](https://youtu.be/LR9Bi05ya0s)（已公開，亦內嵌於 [第 6 章全文](/courses/classic-sql-100/ch06/)）
+- [第 7 章：JSON、陣列與半結構化資料（Q61–Q70）](https://youtu.be/-Q8INa48UFo)（已公開，亦內嵌於 [第 7 章全文](/courses/classic-sql-100/ch07/)）
+- [第 8 章：資料異動、UPSERT 與原子操作（Q71–Q80）](https://youtu.be/K30Sfbx9iBw)（已公開，亦內嵌於 [第 8 章全文](/courses/classic-sql-100/ch08/)）
+- [第 9 章：高併發、鎖定與效能防坑（Q81–Q90）](https://youtu.be/3Zmr8Iog1To)（已公開，亦內嵌於 [第 9 章全文](/courses/classic-sql-100/ch09/)）
+- [第 10 章：綜合實戰魔王題（Q91–Q100）](https://youtu.be/w7kZ723WDjk)（已公開，亦內嵌於 [第 10 章全文](/courses/classic-sql-100/ch10/)）
 
 ![10 章學習路線圖與 4 套共用 Schema](/images/courses/classic-sql-100/10-chapters-roadmap.png)
 
