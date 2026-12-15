@@ -1,6 +1,6 @@
 ---
-title: "公益免費｜經典 SQL 一百題（不受限 ANSI 版｜PostgreSQL 19 × Oracle 26ai 實戰對照）"
-description: "完全免費公益開源！100 題業務實戰，每題同時給出 PostgreSQL 19.0 與 Oracle AI Database 26ai Free 的原生最佳解：rocky2 實機驗證、131/131 比對區塊逐列一致，4 套共用 Schema（25 表 371 列），附 10 支分章實戰影片與 60 秒宣傳片，不收費、無付費牆。"
+title: "公益免費｜經典 SQL 一百題（不受限 ANSI 版｜PostgreSQL 19 × Oracle 26ai × T-SQL／Babelfish 實戰對照）"
+description: "完全免費公益開源！100 題業務實戰，每題同時給出 PostgreSQL 19.0 與 Oracle AI Database 26ai Free 的原生最佳解：Rocky Linux 10.3（x86_64）實機驗證、131/131 比對區塊逐列一致，新增第三版本 T-SQL × Babelfish（Rocky Linux 10.3 aarch64／ARM64 實測，100 題逐題驗證），4 套共用 Schema（25 表 371 列），附 10 支分章實戰影片與 60 秒宣傳片，不收費、無付費牆。"
 date: 2026-12-13T19:30:00+08:00
 hideMeta: true
 ---
@@ -11,6 +11,8 @@ hideMeta: true
 
 > **兩種學習方式任選**：你可以直接在本站線上逐章翻閱完整 100 題與影片，或直接 [一鍵打包下載全套 ZIP（含 10 章題解＋雙引擎 SQL 腳本＋實機輸出）](https://github.com/bunko666-cloud/classic-sql-100/archive/refs/heads/main.zip) ／前往 [GitHub 公益開源倉庫](https://github.com/bunko666-cloud/classic-sql-100) `git clone` 實機重現。
 
+> **🆕 第三個版本上線：T-SQL × Babelfish for PostgreSQL**。同樣 100 題改寫成 T-SQL，在 **Rocky Linux 10.3（aarch64／ARM64）** 上從原始碼編譯 Babelfish 6.1.0（PostgreSQL 18.4）實機逐題驗證：**3 題原樣相同、94 題改寫後逐列相同、3 題行為有差異、0 題無法移植**，並整理 11 個新發現的相容缺口與繞法。→ [閱讀《第三版：T-SQL × Babelfish 實測》](/courses/classic-sql-100/tsql-babelfish/)｜[GitHub：TSQL_BABELFISH.md](https://github.com/bunko666-cloud/classic-sql-100/blob/main/TSQL_BABELFISH.md)
+
 {{< youtube id="QMUhEdYn2TU" title="經典 SQL 一百題（不受限 ANSI 版）｜PostgreSQL 19 × Oracle 26ai 實戰對照｜公益開源 60 秒預告" >}}
 
 ![《經典 SQL 一百題》不受限 ANSI 版：公益免費開源、100 題實機驗證、131/131 逐列一致、10 支分章實戰影片](/images/courses/classic-sql-100/hero.png)
@@ -19,13 +21,18 @@ hideMeta: true
 
 ## 這套題庫有什麼
 
-- **100 / 100 題在實機上跑過**：rocky2 測試機（PG 19.0 + Oracle 26ai Free），輸出逐字收錄，沒有任何手寫或捏造的結果。
+- **100 / 100 題在實機上跑過**：Rocky Linux 10.3（x86_64）測試機（PG 19.0 + Oracle 26ai Free），輸出逐字收錄，沒有任何手寫或捏造的結果。
+- **🆕 T-SQL 第三版本**：Rocky Linux 10.3（**aarch64／ARM64**）上的 Babelfish for PostgreSQL 6.1.0，100 題逐題與 PG 逐列比對（3 相同＋94 改寫後相同＋3 有差異＋0 無法移植），見 [第三版：T-SQL × Babelfish 實測](/courses/classic-sql-100/tsql-babelfish/)。
 - **雙引擎逐列比對**：每章的共同結果用 CSV 依 `### 標籤` 逐列比對，共 **131 個比對區塊全部 MATCH**、0 錯誤。
 - **每題四段式**：① 業務情境與目標 → ② ANSI／直覺寫法的痛點 → ③ 雙引擎原生最佳解 → ④ 原理解析（附實機輸出與執行計畫）。
 - **4 套共用 Schema**：電商交易（shop）、排程訂房（booking）、組織／BOM／轉帳圖（hierarchy）、半結構化事件（events），共 25 張表、371 列確定性 Seed。
-- **10 支分章實戰影片＋60 秒宣傳片**：每章 1 支約 2 分鐘的 1080p 無配音影片，3 道旗艦題的雙引擎原生解並排＋rocky2 實機輸出。
+- **10 支分章實戰影片＋60 秒宣傳片**：每章 1 支約 2 分鐘的 1080p 無配音影片，3 道旗艦題的雙引擎原生解並排＋實機輸出。
 
 ![PostgreSQL 19 × Oracle 26ai 各自的原生必殺技：DISTINCT ON、range_agg、EXCLUDE USING gist、MERGE NOT MATCHED BY SOURCE vs KEEP、MATCH_RECOGNIZE、GRAPH_TABLE、LNNVL](/images/courses/classic-sql-100/dual-engine-showdown.png)
+
+## 第三版本：T-SQL × Babelfish
+
+> **📘 [第三版：T-SQL × Babelfish for PostgreSQL 實測（ARM64、100 題逐題驗證）](/courses/classic-sql-100/tsql-babelfish/)**：為什麼 SQL Server 老系統的團隊會關心 Babelfish、100 題改寫成 T-SQL 的實測結果、3 題行為差異、Babelfish 缺口與繞法。T-SQL 腳本與實機輸出在 GitHub 的 [schema/tsql-babelfish/](https://github.com/bunko666-cloud/classic-sql-100/tree/main/schema/tsql-babelfish)、[chapters/chNN_tsql.sql](https://github.com/bunko666-cloud/classic-sql-100/tree/main/chapters)、[outputs/tsql/](https://github.com/bunko666-cloud/classic-sql-100/tree/main/outputs/tsql)。
 
 ## 10 章目錄
 
