@@ -10,6 +10,7 @@ tags: ["經典 SQL 一百題", "公益系列", "Babelfish", "T-SQL", "SQL Server
 
 > 《經典 SQL 一百題》第三個版本｜公益開源免費教材｜[課程目錄](/courses/classic-sql-100/)｜[GitHub 完整說明 TSQL_BABELFISH.md](https://github.com/bunko666-cloud/classic-sql-100/blob/main/TSQL_BABELFISH.md)
 > 驗證環境：Rocky Linux 10.3（**aarch64／ARM64**，Apple Silicon 上的虛擬機）× Babelfish for PostgreSQL 6.1.0（PostgreSQL 18.4）｜驗證日期：2026-12-15（臺北）
+> 補充：文末新增「真 SQL Server 2025 對照」——同一套腳本在 SQL Server 2025 17.0.5075.4（x86_64 Linux 容器）上的逐題比對（69 相同／28 差異／3 錯誤）。
 
 ## 一個很常見的老闆問題
 
@@ -151,6 +152,117 @@ usql "$BBF/classic_sql_100?encrypt=disable" -f chapters/ch01_tsql.sql
 - **整數 AVG**：T-SQL 是整數除法（Q24：PG 回 1.5、T-SQL 回 1）。
 - **時區**：date 轉 datetimeoffset 一律當 +00:00，需要明確 TODATETIMEOFFSET(x, '+08:00')。
 - **Babelfish 支援且超出預期**：交易內 CREATE INDEX／暫存表；WITH (UPDLOCK, READPAST)（對應 FOR UPDATE SKIP LOCKED）；filtered index；計算欄位上建索引（PG 對 timestamptz 的 EXTRACT 函式索引反而拒絕）；SET BABELFISH_SHOWPLAN_ALL ON 可輸出計畫；OPENJSON、巢狀 FOR JSON PATH；遞迴 CTE（需 UNION ALL 與自己加深度防呆）。
+
+## 真 SQL Server 2025 對照
+
+> 2026-12-15 補充。前面所有比較都是「Babelfish 對 PostgreSQL」；這一節補上搬家團隊最想知道的另一半：**跟真的 SQL Server 比，結果一樣嗎？**
+
+### 白話版
+
+做法很單純：用微軟官方的 SQL Server 2025 Linux 容器，把**同一套 T-SQL 腳本、同一個 usql 版本、同樣逐章執行**，再把輸出和上面已發布的 Babelfish 輸出逐題對照。
+
+| 結果 | 題數 | 白話意思 |
+|---|---|---|
+| 相同 | 69 | 真 SQL Server 與 Babelfish 的輸出逐字相同 |
+| 有差異 | 28 | 大多是「長得不一樣、意思一樣」（小數位數、JSON 排版、列順序），少數是 Babelfish 真的做不到 |
+| 在真 SQL Server 報錯 | 3 | Q33（真正的可攜性陷阱）、Q84 與 Q87（只出在 Babelfish 專屬的執行計畫指令） |
+
+用一句話說：**Babelfish 對這 100 題的答案，有接近七成（69 題）和真 SQL Server 逐字相同；剩下的差異裡，真正會讓結果算錯的很少，多半是格式與錯誤訊息。** 反過來也要小心：有一題（Q33）在 Babelfish 上跑得好好的，搬到真 SQL Server 會直接報錯——所以「在 Babelfish 上能跑」不等於「寫的是標準 T-SQL」。
+
+### 驗證一：對照環境
+
+| 項目 | 真 SQL Server 這一方 | Babelfish 這一方（上文） |
+|---|---|---|
+| 引擎 | Microsoft SQL Server 2025 (RTM-CU11-GDR) (KB5133577) **17.0.5075.4** (X64)，Developer Edition，Linux 容器（映像 2025-CU11-GDR1-ubuntu-24.04） | Babelfish for PostgreSQL 6.1.0（PostgreSQL 18.4） |
+| 主機架構 | Ubuntu 24.04.5 LTS，**x86_64** | Rocky Linux 10.3，**aarch64／ARM64** |
+| 資料庫 | 相容性層級（compatibility level）**170**；定序 SQL_Latin1_General_CP1_CI_AS | bbf_unicode_cp1_ci_as |
+| 用戶端 | usql 0.21.6（linux-amd64） | usql 0.21.6（linux-arm64） |
+
+兩邊的 CPU 架構不同（x86_64 對 ARM64），但這是功能與結果驗證，不涉及效能。一樣沒有做任何效能或空間量測。
+
+### 驗證二：差異從哪裡來
+
+195 個題目標籤中，153 個輸出逐字相同。差異歸成幾類：
+
+| 差異類型 | 題 |
+|---|---|
+| Babelfish 缺口：原生 T-SQL 寫法在真 SQL Server 可正常執行（見驗證三） | Q3、Q8、Q14、Q17、Q19、Q23、Q64、Q72、Q75、Q77、Q89 |
+| 數值相同，只有小數位數不同（Babelfish 的 decimal SUM／LAG 結果是 scale 8；SQL Server 保留原本的 scale） | Q12、Q16、Q20、Q21、Q22、Q23、Q25、Q36、Q59、Q99 |
+| JSON 文字排版不同（Babelfish 會重排鍵的順序並加空白），語意相同 | Q64、Q65、Q69、Q100 |
+| JSON 值的型別不同（真正的行為差異） | Q65 |
+| IDENTITY 序號不同（本來就不比對 id） | Q72、Q80 |
+| 沒有 ORDER BY，列的順序不同，集合相同 | Q78 |
+| 系統目錄的值不同：`sys.partitions.rows` 在真 SQL Server 是實際列數 31，Babelfish 未 ANALYZE 時是 0 | Q89 |
+| 兩邊都報錯，但錯誤號與訊息不同 | Q42、Q78、Q85、Q98 |
+
+### 驗證三：前面點名的幾題，真 SQL Server 怎麼說
+
+- **Q05（DISTINCT 計數 12 對 13）**：真 SQL Server 與 Babelfish **完全相同**。加上 `COLLATE Latin1_General_BIN2` 回 14、13、12；用預設不分大小寫定序回 14、12、12。所以 12 對 13 來自「不分大小寫定序」對上 PG 的 C 定序，不是 Babelfish 的缺陷，真 SQL Server 行為一致。
+- **Q24（整數 AVG）**：真 SQL Server 回 `1`，與 Babelfish 相同（PG 回 1.5）。整數除法是 T-SQL 本身的語意。
+- **Q85（隱性型別轉換）**：兩邊都報錯，但真 SQL Server 的是 `245: Conversion failed when converting the nvarchar value 'SKU-3C-001' to data type int.`，Babelfish 是 PostgreSQL 的 `33557097: invalid input syntax for type integer`。**錯誤號 245 在這次第一次由真機證實。**
+- **Q65（JSON_MODIFY）**：主查詢相同。差在 Babelfish：裸數字 6 被寫成字串 `"6"`（真 SQL Server 寫成數字 `6`）；寫入 bit 值時，真 SQL Server 寫成 JSON `true`，Babelfish 變成 `1`。這兩點是 Babelfish 的缺口。另外真 SQL Server 會保留原本的鍵順序、不加空白，Babelfish 會重排並加空白，只是排版差異。
+- **Q84**：Q84 與「計算欄位 + 索引」（`Q84-fbi-pg`）和 Babelfish 相同，真 SQL Server 也接受對 YEAR(datetimeoffset) 建計算欄位索引。只有 `SET babelfish_showplan_all` 在真 SQL Server 回 `195: 'babelfish_showplan_all' is not a recognized SET option`，這是 Babelfish 專屬指令，預期之中。
+
+### 驗證四：11 個 Babelfish 缺口，在真 SQL Server 全部原生可執行
+
+| # | 缺口寫法 | 真 SQL Server 2025 結果 |
+|---|---|---|
+| 1 | `GROUPING_ID(city, tier)` | 可用 |
+| 2 | `IS [NOT] DISTINCT FROM` | 可用（NULL 也被算進去：11，而 `<>` 只算到 10） |
+| 3 | `CONVERT(varchar, varbinary, 1／2)` | style 有效（0x… 與無前綴兩種） |
+| 4 | `CONVERT(varchar, datetimeoffset, 108)` | style 有效（回 `12:34:56`） |
+| 5 | decimal 的 SUM／LAG 小數位數 | 保持 scale 2，後續相除不溢位 |
+| 6 | 相關子查詢引用外層 GROUP BY 運算式 | 可用 |
+| 7 | `LAST_VALUE(...) IGNORE NULLS OVER` | 可用（compatibility level 170） |
+| 8 | `UPDATE ... FROM ... JOIN ... OUTPUT` | 可用 |
+| 9 | `UPDATE shop.products ... OUTPUT deleted.*`（schema 限定目標） | 可用 |
+| 10 | `UPDATE STATISTICS ... WITH FULLSCAN` | 可用 |
+| 11 | `CREATE FULLTEXT CATALOG` | 容器沒有安裝全文檢索元件（`FULLTEXTSERVICEPROPERTY('IsFullTextInstalled')` 為 0），但在交易外建立目錄的中繼資料會成功；在交易內建立回 `574`。沒有測 `CREATE FULLTEXT INDEX` 與 `CONTAINS` |
+
+另外，章節裡其他「原生寫法」的標籤（`TOP WITH TIES` 放在 APPLY 內、`PERCENTILE_CONT ... OVER ()`、`GENERATE_SERIES`、`IGNORE NULLS`、`JSON_OBJECT`、`MERGE`、可寫入 CTE 的 `DELETE`）在真 SQL Server 也都能跑。
+
+### 驗證五：Q33 是真正的可攜性陷阱（Babelfish 接受，真 SQL Server 拒絕）
+
+Q33 的「列出所有缺號」用遞迴 CTE 產生完整序列，再 EXCEPT 掉實際存在的編號。遞迴成員裡原本寫了一個聚合子查詢當終點：
+
+```sql
+-- 原寫法（Babelfish 6.1.0 可執行；真 SQL Server 2025 回 467）
+WITH r AS (SELECT MIN(event_id) AS n FROM events.app_events
+           UNION ALL SELECT n + 1 FROM r WHERE n < (SELECT MAX(event_id) FROM events.app_events))
+SELECT n AS missing_id FROM r
+EXCEPT SELECT event_id FROM events.app_events
+ORDER BY 1;
+```
+
+真 SQL Server 的錯誤是：`467: GROUP BY, HAVING, or aggregate functions are not allowed in the recursive part of a recursive common table expression 'r'.` 規則是「遞迴成員內不能有聚合」，而 Babelfish 沒有擋。解法是把 MIN／MAX 先算在一個**非遞迴**的 CTE，遞迴成員只去連它：
+
+```sql
+-- 真 SQL Server 2025 可執行的寫法（Babelfish 端待補驗）
+WITH b AS (SELECT MIN(event_id) AS lo, MAX(event_id) AS hi FROM events.app_events),
+r AS (SELECT lo AS n FROM b
+      UNION ALL SELECT r.n + 1 FROM r CROSS JOIN b WHERE r.n < b.hi)
+SELECT n AS missing_id FROM r
+EXCEPT SELECT event_id FROM events.app_events
+ORDER BY 1;
+```
+
+在 SQL Server 2025 上回 17、24、29、30，與上文已發布的 Babelfish 輸出相同（遞迴深度由 `n < hi` 保護）。**這個改寫版目前只在真 SQL Server 驗證過，Babelfish 端待補驗**；原寫法則維持不動，繼續對應已發布的 Babelfish 輸出。要提醒的是：如果你的目標是「將來也要能回到真 SQL Server」，用 Babelfish 測試通過並不保證語法合規。
+
+### 驗證六：相容性層級與「2014」版本字串
+
+把整套題目在相容性層級 **120**（SQL Server 2014）的全新資料庫上重跑一次：
+
+- 原本有差異的題，差異**全部照舊**，與相容性層級無關。
+- 多出來的錯誤全都是「功能需要較新的層級」：`OPENJSON`（Q63、Q66、Q67、Q69、Q70、Q97）與 `STRING_SPLIT`（Q68、Q86）需要 130 以上；Q62 的 `OPENJSON ... WITH` 路徑語法在 120 也會錯；`GENERATE_SERIES`（Q19）需要 160 以上。
+- 所以這 100 題的 T-SQL 腳本，實際需要 **相容性層級 130 以上**（用到 GENERATE_SERIES 則要 160 以上）。
+- Babelfish 的 `@@VERSION` 回報的是 12.0（SQL Server 2014 的版本字串），卻接受 OPENJSON、STRING_SPLIT 這些在真 SQL Server 的 120 層級下會失敗的語法。**別把 Babelfish 的版本字串當成它的語法能力**。
+
+### 驗證七：腳本修正與重現
+
+- `schema/tsql-babelfish/01_ddl.sql` 的第一個批次是 `select 1 as _m where 1=0` 接著 `create schema shop`，真 SQL Server 回 `111: 'CREATE SCHEMA' must be the first statement in a query batch`。現在已在兩者之間加了批次分隔（usql 的 `\g`），Babelfish 與真 SQL Server 都能照同一份腳本載入。
+- `chapters/ch09_tsql.sql` 先前少了 Q86 的查詢、Q87 與 Q87-plan-pg 共 14 行，和已發布輸出對不上，現已補回；補回後在真 SQL Server 重跑，Q86／Q87 輸出與已發布的 Babelfish 輸出逐字相同。
+- 真 SQL Server 的原始輸出與逐題對照表放在 GitHub：[outputs/tsql-sqlserver2025/](https://github.com/bunko666-cloud/classic-sql-100/tree/main/outputs/tsql-sqlserver2025)；Q33 的改寫版在 [chapters/ch04_q33_sqlserver.sql](https://github.com/bunko666-cloud/classic-sql-100/blob/main/chapters/ch04_q33_sqlserver.sql)。
+- 限制：第 9 章的鎖定題只在單一連線上驗證到「語句可執行」，與 Babelfish 版相同，沒有驗證真正的雙連線行為。
 
 ## 結語
 
