@@ -19,6 +19,15 @@ hideMeta: true
 
 {{< cta href="https://github.com/bunko666-cloud/classic-sql-100" label="前往 GitHub 免費取得全部 100 題" note="完全免費公益開源：10 章題解、4 套 Schema 建表腳本、雙引擎章節腳本與實機輸出，全部公開。" >}}
 
+## 測試環境正式規格
+
+| 代稱 | 正式規格 | 用於 |
+|---|---|---|
+| rocky2 | Rocky Linux 10.3（x86_64）測試虛擬機 | PostgreSQL 19.0 與 Oracle AI Database 26ai Free 兩版（第 1～10 章） |
+| — | Rocky Linux 10.3（Red Quartz，aarch64／ARM64，Apple Silicon 上的虛擬機） | T-SQL 第三版（Babelfish for PostgreSQL 6.1.0，PostgreSQL 18.4） |
+
+> 以下各章與實機輸出中提到的 **rocky2**，都是指上表這台 Rocky Linux 10.3（x86_64）測試機的代稱。
+
 ## 這套題庫有什麼
 
 - **100 / 100 題在實機上跑過**：Rocky Linux 10.3（x86_64）測試機（PG 19.0 + Oracle 26ai Free），輸出逐字收錄，沒有任何手寫或捏造的結果。
