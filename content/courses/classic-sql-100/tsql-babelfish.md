@@ -1,6 +1,6 @@
 ---
 title: "經典 SQL 一百題｜第三版：T-SQL × Babelfish for PostgreSQL 實測（ARM64、100 題逐題驗證）"
-date: 2026-12-15T13:00:00+08:00
+date: 2026-12-15T12:40:00+08:00
 weight: 11
 description: "《經典 SQL 一百題》第三個版本：把 100 題搬到 T-SQL，在 Rocky Linux 10.3（aarch64／ARM64）上從原始碼編譯 Babelfish for PostgreSQL 6.1.0 實機驗證——3 題原樣相同、94 題改寫後逐列相同、3 題行為有差異、0 題無法移植，另整理 11 個新發現的相容缺口與繞法。公益免費。"
 ShowToc: true
