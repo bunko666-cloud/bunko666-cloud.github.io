@@ -11,7 +11,7 @@ hideMeta: true
 
 > **兩種學習方式任選**：你可以直接在本站線上逐章翻閱完整 100 題與影片，或直接 [一鍵打包下載全套 ZIP（含 10 章題解＋雙引擎 SQL 腳本＋實機輸出）](https://github.com/bunko666-cloud/classic-sql-100/archive/refs/heads/main.zip) ／前往 [GitHub 公益開源倉庫](https://github.com/bunko666-cloud/classic-sql-100) `git clone` 實機重現。
 
-> **🆕 第三個版本上線：T-SQL × Babelfish for PostgreSQL**。同樣 100 題改寫成 T-SQL，在 **Rocky Linux 10.3（aarch64／ARM64）** 上從原始碼編譯 Babelfish 6.1.0（PostgreSQL 18.4）實機逐題驗證：**3 題原樣相同、94 題改寫後逐列相同、3 題行為有差異、0 題無法移植**，並整理 11 個新發現的相容缺口與繞法；另補上與真 SQL Server 2025（17.0.5075.4）的逐題對照（69 相同／28 差異／3 錯誤）。→ [閱讀《第三版：T-SQL × Babelfish 實測》](/courses/classic-sql-100/tsql-babelfish/)｜[GitHub：TSQL_BABELFISH.md](https://github.com/bunko666-cloud/classic-sql-100/blob/main/TSQL_BABELFISH.md)
+> **🆕 第三個版本上線：T-SQL × Babelfish for PostgreSQL**。同樣 100 題改寫成 T-SQL，在 **Rocky Linux 10.3（aarch64／ARM64）** 上從原始碼編譯 Babelfish 6.1.0（PostgreSQL 18.4）實機逐題驗證：**3 題原樣相同、94 題改寫後逐列相同、3 題行為有差異、0 題無法移植**，並整理 9 個新發現的相容缺口與繞法；另補上與真 SQL Server 2025（17.0.5075.4）的逐題對照（69 相同／28 差異／3 錯誤）。→ [閱讀《第三版：T-SQL × Babelfish 實測》](/courses/classic-sql-100/tsql-babelfish/)｜[GitHub：TSQL_BABELFISH.md](https://github.com/bunko666-cloud/classic-sql-100/blob/main/TSQL_BABELFISH.md)
 
 {{< youtube id="QMUhEdYn2TU" title="經典 SQL 一百題（不受限 ANSI 版）｜PostgreSQL 19 × Oracle 26ai 實戰對照｜公益開源 60 秒預告" >}}
 
