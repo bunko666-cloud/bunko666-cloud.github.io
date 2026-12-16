@@ -237,7 +237,7 @@ ORDER BY 1;
 真 SQL Server 的錯誤是：`467: GROUP BY, HAVING, or aggregate functions are not allowed in the recursive part of a recursive common table expression 'r'.` 規則是「遞迴成員內不能有聚合」，而 Babelfish 沒有擋。解法是把 MIN／MAX 先算在一個**非遞迴**的 CTE，遞迴成員只去連它：
 
 ```sql
--- 真 SQL Server 2025 可執行的寫法（Babelfish 端待補驗）
+-- 真 SQL Server 2025 可執行的寫法（Babelfish 6.1.0 已補驗，結果相同（2026-12-16））
 WITH b AS (SELECT MIN(event_id) AS lo, MAX(event_id) AS hi FROM events.app_events),
 r AS (SELECT lo AS n FROM b
       UNION ALL SELECT r.n + 1 FROM r CROSS JOIN b WHERE r.n < b.hi)
@@ -246,7 +246,7 @@ EXCEPT SELECT event_id FROM events.app_events
 ORDER BY 1;
 ```
 
-在 SQL Server 2025 上回 17、24、29、30，與上文已發布的 Babelfish 輸出相同（遞迴深度由 `n < hi` 保護）。**這個改寫版目前只在真 SQL Server 驗證過，Babelfish 端待補驗**；原寫法則維持不動，繼續對應已發布的 Babelfish 輸出。要提醒的是：如果你的目標是「將來也要能回到真 SQL Server」，用 Babelfish 測試通過並不保證語法合規。
+在 SQL Server 2025 上回 17、24、29、30，與上文已發布的 Babelfish 輸出相同（遞迴深度由 `n < hi` 保護）。**這個改寫版先前只在真 SQL Server 驗證過；2026-12-16 已在 Babelfish 6.1.0 補驗，結果相同**；原寫法則維持不動，繼續對應已發布的 Babelfish 輸出。要提醒的是：如果你的目標是「將來也要能回到真 SQL Server」，用 Babelfish 測試通過並不保證語法合規。
 
 ### 驗證六：相容性層級與「2014」版本字串
 
