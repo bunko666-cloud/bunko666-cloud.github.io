@@ -203,7 +203,7 @@ usql "$BBF/classic_sql_100?encrypt=disable" -f chapters/ch01_tsql.sql
 - **Q65（JSON_MODIFY）**：主查詢相同。差在 Babelfish：裸數字 6 被寫成字串 `"6"`（真 SQL Server 寫成數字 `6`）；寫入 bit 值時，真 SQL Server 寫成 JSON `true`，Babelfish 變成 `1`。這兩點是 Babelfish 的缺口。另外真 SQL Server 會保留原本的鍵順序、不加空白，Babelfish 會重排並加空白，只是排版差異。
 - **Q84**：Q84 與「計算欄位 + 索引」（`Q84-fbi-pg`）和 Babelfish 相同，真 SQL Server 也接受對 YEAR(datetimeoffset) 建計算欄位索引。只有 `SET babelfish_showplan_all` 在真 SQL Server 回 `195: 'babelfish_showplan_all' is not a recognized SET option`，這是 Babelfish 專屬指令，預期之中。
 
-### 驗證四：11 個 Babelfish 缺口，在真 SQL Server 全部原生可執行
+### 驗證四：11 個 Babelfish 不支援的語法，在真 SQL Server 全部原生可執行
 
 | # | 缺口寫法 | 真 SQL Server 2025 結果 |
 |---|---|---|
