@@ -13,7 +13,7 @@ hideMeta: true
 
 圖的左邊是查詢，右邊是在 PostgreSQL 19.0 實際跑出來的結果。
 
-這一套只練習查詢。不包含建立資料表以外的資料定義、修改資料、權限、視窗函數和執行計畫。已經會基本 SQL、想看進階寫法的人，可以接著看《[經典 SQL 一百題](/courses/classic-sql-100/)》。
+這一套只練習查詢。不包含建立資料表以外的資料定義、修改資料、權限、視窗函數和執行計畫。學完這一套，想按天把 SQL 從零走一遍，可以接著看《[一個月午餐時間學好 SQL](/courses/sql-in-a-month-of-lunches/)》。已經會基本 SQL、想看進階寫法的人，再看《[經典 SQL 一百題](/courses/classic-sql-100/)》。
 
 
 ![這一套用的書店：分類、書籍、訂單三張表](/images/courses/simple-sql-100/ch01-00-三張表.png)
