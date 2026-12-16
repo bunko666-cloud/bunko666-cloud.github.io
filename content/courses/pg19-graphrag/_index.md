@@ -1,12 +1,12 @@
 ---
 title: "系列十｜PostgreSQL × GraphRAG 實戰：用 pggql + pgvector 打造可解釋企業知識圖譜"
-description: "圖查詢三部曲・系列 C 收官作！用一顆 PostgreSQL 19.0 同時跑通 pgvector 1.0 + pg_trgm 1.6 + pggql 1.0.0-rc1：實機對照單跳 10/10 vs 4 跳純向量 0/10 → Hybrid GraphRAG 9/10（僅 1.664 ms、只多讀 2 個 shared buffer）、雙層原生 RLS（doc_chunks 4→0 + kg_main.nodes 2→3 跳）與 pg_dump -Fc 單快照零誤差還原。"
+description: "圖查詢三部曲・系列 C 收官作！用一顆 PostgreSQL 19.0 同時跑通 pgvector 1.0 + pg_trgm 1.6 + pggql 1.0.0：實機對照單跳 10/10 vs 4 跳純向量 0/10 → Hybrid GraphRAG 9/10（僅 1.664 ms、只多讀 2 個 shared buffer）、雙層原生 RLS（doc_chunks 4→0 + kg_main.nodes 2→3 跳）與 pg_dump -Fc 單快照零誤差還原。"
 hideMeta: true
 ---
 
 導入企業級 AI 知識庫（RAG）時，工程團隊最常掉進兩個極端：要嘛迷信「純向量 RAG 萬能」，結果遇到多跳因果問題直接斷鏈胡扯；要嘛盲目堆疊「向量庫＋獨立圖庫＋關聯庫」三套系統，換來雙寫延遲、權限漏洞與備份對不齊。
 
-本系列是「圖查詢三部曲」的 **系列 C（收官作）**，貫徹實證派、不神話 GraphRAG 的立場：全課 **5 大模組、15 章節（15,805 字）**，所有召回率、執行耗時、雙層 RLS 與災難復原數據，全數在 rocky2（Rocky Linux 10.3）的 **PostgreSQL 19.0（Port `55701`）＋ `pg_gql 1.0.0`（`pggql 1.0.0-rc1`）＋ `vector 1.0.0`（`pgvector 1.0.0`）＋ `pg_trgm 1.6`** 實機驗證。
+本系列是「圖查詢三部曲」的 **系列 C（收官作）**，貫徹實證派、不神話 GraphRAG 的立場：全課 **5 大模組、15 章節（15,805 字）**，所有召回率、執行耗時、雙層 RLS 與災難復原數據，全數在 rocky2（Rocky Linux 10.3）的 **PostgreSQL 19.0（Port `55701`）＋ `pg_gql 1.0.0`（`pggql 1.0.0-rc1`）＋ `vector 1.0.0`（`pgvector 1.0.0`）＋ `pg_trgm 1.6`** 實機驗證。pggql 已於 2026-12-16 發布正式版 `1.0.0`（tag `pggql-1.0.0`）；本頁數據仍是 `1.0.0-rc1` 時期的實測結果，未在 1.0.0 重新量測。
 
 {{< youtube id="3PGVQRixf4k" title="系列十｜PostgreSQL 19 × GraphRAG 企業實戰：pggql + pgvector 打造可解釋知識圖譜（60 秒實機數據精華）" >}}
 

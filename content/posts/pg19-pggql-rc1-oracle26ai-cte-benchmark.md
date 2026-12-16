@@ -28,7 +28,7 @@ make -f Makefile.pgxs PG_CONFIG=/usr/pgsql-19/bin/pg_config -j6
 sudo make -f Makefile.pgxs PG_CONFIG=/usr/pgsql-19/bin/pg_config install
 ```
 
-執行 `CREATE EXTENSION pg_gql;`（`29 ms`）後，`pg_am` 會註冊兩個原生 Table AM：`graph_node_am` 與 `graph_edge_am`。建立一張屬性圖時（注意 `1.0.0-rc1` 開放圖必須明確寫 `CREATE GRAPH <name> ANY`），`pggql` 會在該圖的專屬 schema 下建立 6 張表：
+執行 `CREATE EXTENSION pg_gql;`（`29 ms`）後，`pg_am` 會註冊兩個原生 Table AM：`graph_node_am` 與 `graph_edge_am`。建立一張屬性圖時（注意開放圖必須明確寫 `CREATE GRAPH <name> ANY`），`pggql` 會在該圖的專屬 schema 下建立 6 張表：
 
 - `nodes`（`graph_node_am`）：存放 `id`、`properties`（`jsonb`）、`labels`（`text[]`）、`kind`。
 - `edges`（`graph_edge_am`）：存放邊與兩條 B-tree 索引（`outgoing`、`incoming`）。
@@ -68,7 +68,7 @@ sudo make -f Makefile.pgxs PG_CONFIG=/usr/pgsql-19/bin/pg_config install
 - **`pggql`**：`Execution Time: 4.312 ms`、`Buffers: shared hit=1,570`、**`temp = 0`**。
 - **PG 19 `Recursive CTE + CYCLE`**：即使已經走到 `Index Only Scan`（`Heap Fetches: 0`），仍展開了 `34,137` 條中繼路徑，耗時 `38.450 ms`、`Buffers: shared hit=13,680`，並且出現 **`temp read=914 written=2,022`（`WorkTable` 溢寫 `8.8 MiB` 磁碟）**。
 
-至於 Q1／Q2 在 `pggql` 上為什麼有約 `~4 ms` 的起手成本？我們在 `aml_5k.nodes` 手動加建了 B-tree 表達式索引 `((properties->>'acct_id')::int)` 與 GIN 索引 `properties` 再測一次，Q1 耗時幾乎不變（`5.07 ms → 4.96 ms`）。這證實 `pggql 1.0.0-rc1` 的 `WHERE a.acct_id = 1` 目前直接掃描 `graph_node_am`，**尚未下推至使用者自建的 `jsonb` 屬性索引**——因此在單純 1–2 跳點查上，留給原生關聯表＋複合 B-tree 反而快上 20 倍！
+至於 Q1／Q2 在 `pggql` 上為什麼有約 `~4 ms` 的起手成本？我們在 `aml_5k.nodes` 手動加建了 B-tree 表達式索引 `((properties->>'acct_id')::int)` 與 GIN 索引 `properties` 再測一次，Q1 耗時幾乎不變（`5.07 ms → 4.96 ms`）。這證實 `pggql`（`1.0.0-rc1` 時期實測）的 `WHERE a.acct_id = 1` 目前直接掃描 `graph_node_am`，**尚未下推至使用者自建的 `jsonb` 屬性索引**——因此在單純 1–2 跳點查上，留給原生關聯表＋複合 B-tree 反而快上 20 倍！
 
 ### 2.2 台灣供應鏈網路 `TW_SUPPLY_DW`（346 節點 / 690 邊）：`pggql` vs Oracle 26ai SQL/PGQ
 
@@ -141,21 +141,21 @@ sudo make -f Makefile.pgxs PG_CONFIG=/usr/pgsql-19/bin/pg_config install
 
 ---
 
-## 6. `pggql 1.0.0-rc1` 實測踩出的 5 個規格邊界
+## 6. `pggql` 實測踩出的 5 個規格邊界（`1.0.0-rc1` 時期實測）
 
-為了避免上線前踩坑，這五個在 `1.0.0-rc1` 實測到的限制值得先記在手邊：
+為了避免上線前踩坑，這五個在 `1.0.0-rc1` 實測到的限制值得先記在手邊（2026-12-16 在正式版 `1.0.0` 上逐項重做功能檢查，五項行為與錯誤碼皆相同）：
 
 1. **讀寫嚴格分離且皆為 SRF**：`gql.query()` 唯讀；所有 `INSERT`／`SET`／`REMOVE`／`DETACH DELETE` 必須寫成 `SELECT * FROM gql.execute(...) AS t(...)`。
 2. **`SHORTEST` 與寫入 `MATCH` 禁用行內屬性映射**：寫 `(p:Person {姓名: '三郎'})` 會報錯，需改寫為 `(p:Person WHERE p.姓名 = '三郎')`。
 3. **開放圖（`ANY`）屬性皆為 `jsonb`**：建圖必須寫 `CREATE GRAPH <name> ANY`；對數值屬性做 `SUM(p.分數)` 需轉數值（如 `SUM(p.分數 + 0)`）或改用封閉圖型別；全表聚合需寫明 `GROUP BY ()`。
 4. **單句 `INSERT` 上限 4 個 pattern**（超過報 `54000`）：大量匯入請走 SQL `gql.create_node()` / `gql.create_edge()` 批次介面。
-5. **無自訂 `pg_settings` GUC**：查詢防呆透過函式參數 `p_max_rows`、`p_max_states`、`p_max_mutations`（預設各 `100,000`）控制，搭配 `SET LOCAL statement_timeout`。
+5. **查詢上限不靠自訂 GUC**：擴充載入後有 11 個 `pg_gql.*` 設定，多半是規劃器或語法開關，其中 3 個標示 Deprecated。查詢防呆仍透過函式參數 `p_max_rows`、`p_max_states`、`p_max_mutations`（預設各 `100,000`）控制，搭配 `SET LOCAL statement_timeout`。
 
 ---
 
 ## 結語與完整三部曲實戰課綱
 
-`pggql` 目前仍在 `1.0.0-rc1`，屬性索引下推等效能優化還有成長空間，但它已經證明了一件改變企業架構思維的事：**在 PostgreSQL 19 裡，我們不必為了圖路徑查詢或企業級 GraphRAG 就額外多養兩套獨立資料庫。**
+`pggql` 已於 2026 年 12 月 16 日發布正式版 `1.0.0`；屬性索引下推等效能優化仍有成長空間，但它已經證明了一件改變企業架構思維的事：**在 PostgreSQL 19 裡，我們不必為了圖路徑查詢或企業級 GraphRAG 就額外多養兩套獨立資料庫。**
 
 如果你想把這篇文章裡的所有實驗腳本、SQL 範本、雙庫對帳方法與生產維運手冊一步步搬回團隊落地，歡迎接著看我們剛全數上線的「**圖查詢三部曲**」實戰課綱：
 

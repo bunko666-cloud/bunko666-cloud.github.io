@@ -5,7 +5,7 @@ draft: false
 tags: ["資料庫迷思破解", "公益系列", "PostgreSQL 19", "一庫多模", "pggql", "pgvector", "GraphRAG", "Recursive CTE", "實機實測"]
 categories: ["資料庫實戰"]
 series: ["資料庫迷思破解"]
-summary: "同一顆 PostgreSQL 19 裡：1–2 跳點查留給關聯表（0.26 ms），單跳語意 FAQ 用 pgvector（10/10、0.356 ms），多跳最短路徑交給 pggql（4.30 ms，CTE 33.70–38.45 ms），2–4 跳因果問答用 Hybrid GraphRAG（召回 0/10 → 9/10、1.664 ms、只多 2 個 buffer）。也誠實列出 pggql rc1 的邊界。"
+summary: "同一顆 PostgreSQL 19 裡：1–2 跳點查留給關聯表（0.26 ms），單跳語意 FAQ 用 pgvector（10/10、0.356 ms），多跳最短路徑交給 pggql（4.30 ms，CTE 33.70–38.45 ms），2–4 跳因果問答用 Hybrid GraphRAG（召回 0/10 → 9/10、1.664 ms、只多 2 個 buffer）。也誠實列出 pggql 的邊界。"
 ---
 
 > **《資料庫迷思破解》公益系列｜10 篇導覽**
@@ -33,7 +33,7 @@ summary: "同一顆 PostgreSQL 19 裡：1–2 跳點查留給關聯表（0.26 ms
 
 ## 2. 實機實測：數字與執行計畫說話
 
-> **環境說明**：`rocky2`（Rocky Linux 10.3、6 vCPU、7.5 GiB RAM）PostgreSQL 19.0，擴充 `pg_gql 1.0.0`（pggql 1.0.0-rc1）、`vector 1.0.0`、`pg_trgm 1.6`。圖資料 `aml_5k`：5,000 節點／25,000 邊；GraphRAG 資料 `graphrag_lab`：305 實體、564 邊、1,000 筆 `vector(128)` 切塊。同機熱快取相對量測。
+> **環境說明**：`rocky2`（Rocky Linux 10.3、6 vCPU、7.5 GiB RAM）PostgreSQL 19.0，擴充 `pg_gql 1.0.0`（pggql 1.0.0-rc1；pggql 現行正式版為 1.0.0，本文數據未在 1.0.0 重測）、`vector 1.0.0`、`pg_trgm 1.6`。圖資料 `aml_5k`：5,000 節點／25,000 邊；GraphRAG 資料 `graphrag_lab`：305 實體、564 邊、1,000 筆 `vector(128)` 切塊。同機熱快取相對量測。
 
 ### 四種題型，四個答案
 
@@ -50,9 +50,9 @@ summary: "同一顆 PostgreSQL 19 裡：1–2 跳點查留給關聯表（0.26 ms
 
 ### 誠實的邊界
 
-- pggql 1.0.0-rc1 的屬性條件**尚未下推到自建 jsonb 索引**：加了 B-tree 與 GIN 後 Q1 只從 5.07 ms 到 4.96 ms，所以淺層點查留給關聯表快約 20 倍。
+- pggql（1.0.0-rc1 時期實測，1.0.0 仍相同）的屬性條件**尚未下推到自建 jsonb 索引**：加了 B-tree 與 GIN 後 Q1 只從 5.07 ms 到 4.96 ms，所以淺層點查留給關聯表快約 20 倍。
 - 空間：壓縮後圖儲存 **11,112 KiB**，約為原生關聯表 **2,936 KiB** 的 3.8 倍。
-- 單句 `INSERT` 上限 4 個 pattern，大量匯入要走 `gql.create_node()`／`gql.create_edge()`；而且它**仍是 rc 版**。
+- 單句 `INSERT` 上限 4 個 pattern，大量匯入要走 `gql.create_node()`／`gql.create_edge()`。
 - 純向量在多跳題召回 0/10 不代表向量沒用，而是題型不對；Hybrid 的 1/10 漏網，源自只取 Top-1 單種子。
 
 ## 3. 視覺化對照圖

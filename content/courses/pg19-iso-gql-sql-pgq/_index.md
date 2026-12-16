@@ -1,12 +1,12 @@
 ---
 title: "系列八｜ISO GQL × SQL/PGQ 雙引擎實戰：從關聯思維到圖查詢"
-description: "圖查詢三部曲・系列 A！不背語法手冊，在 Rocky Linux 10.3 上用 PostgreSQL 19.0（pggql 1.0.0-rc1）與 Oracle AI Database 26ai Free（23.26.4）雙引擎實機對照：ANY SHORTEST 4 跳最短路徑快 PG Recursive CTE 8–9 倍且 0 B 磁碟溢寫、TW_SUPPLY_DW 5/5 跨庫 0-diff 對帳、gql.compact(65536) 壓縮省 28.4% 空間，並附手建 jsonb 索引下推實證與四路選型決策樹。"
+description: "圖查詢三部曲・系列 A！不背語法手冊，在 Rocky Linux 10.3 上用 PostgreSQL 19.0（pggql 1.0.0）與 Oracle AI Database 26ai Free（23.26.4）雙引擎實機對照：ANY SHORTEST 4 跳最短路徑快 PG Recursive CTE 8–9 倍且 0 B 磁碟溢寫、TW_SUPPLY_DW 5/5 跨庫 0-diff 對帳、gql.compact(65536) 壓縮省 28.4% 空間，並附手建 jsonb 索引下推實證與四路選型決策樹。"
 hideMeta: true
 ---
 
 一提到「圖查詢」，很多團隊第一反應是「要不要再多買一套獨立圖資料庫？」但實務上真正該先問的是：**在什麼跳數與題型下，關聯表根本已經贏了？什麼題型會把 Recursive CTE 打到溢寫磁碟？國際標準 ISO/IEC 9075-16（SQL/PGQ）與 ISO/IEC 39075（ISO GQL）各自能做到哪裡？**
 
-本系列是「圖查詢三部曲」的 **系列 A**，延續「先做、實測、對帳、不猜」的實證派風格：全課 **5 大模組、15 章節（58,572 字）**，全數在 rocky2（Rocky Linux 10.3、6 vCPU、7.5 GiB RAM）上以 **PostgreSQL 19.0（Port `55701` + `pggql 1.0.0-rc1`）** 與 **Oracle AI Database 26ai Free（`23.26.4.0.0`）** 雙引擎實機真跑，保留完整 `EXPLAIN (ANALYZE, BUFFERS)`、錯誤碼與 0-diff 對帳數據。
+本系列是「圖查詢三部曲」的 **系列 A**，延續「先做、實測、對帳、不猜」的實證派風格：全課 **5 大模組、15 章節（58,572 字）**，全數在 rocky2（Rocky Linux 10.3、6 vCPU、7.5 GiB RAM）上以 **PostgreSQL 19.0（Port `55701` + `pggql 1.0.0-rc1`）** 與 **Oracle AI Database 26ai Free（`23.26.4.0.0`）** 雙引擎實機真跑，保留完整 `EXPLAIN (ANALYZE, BUFFERS)`、錯誤碼與 0-diff 對帳數據。pggql 已於 2026-12-16 發布正式版 `1.0.0`（tag `pggql-1.0.0`）；本頁數據仍是 `1.0.0-rc1` 時期的實測結果，未在 1.0.0 重新量測。
 
 {{< youtube id="VHmT-CzZK2M" title="系列八｜ISO GQL × SQL/PGQ 雙引擎實戰：PG 19 pggql × Oracle 26ai Free（60 秒實機數據精華）" >}}
 
@@ -25,7 +25,7 @@ hideMeta: true
   - 同一份資料在 PG 19 `pggql` 全數通過：`ANY SHORTEST`（`1.22 ms`）、`ALL SHORTEST`（`0.90 ms`）、`SHORTEST 5`（`1.39 ms`）、`ACYCLIC ->+` 3 條（`2.36 ms`）vs `TRAIL ->+` 24 條（`14.76 ms`）。
 - **底層儲存解剖、`gql.compact()` 與實機排雷**：
   - 拆解 `pggql` 6 張內部表（`nodes`、`edges`、`_adj_delta`、`_adj_base`、`_ids`、`_graph`）；執行 `gql.compact('aml_5k', 65536)`＋`VACUUM FULL` 後空間 **`15,528 KiB → 11,112 KiB`（-28.4%）**、Q3 延遲再降 `9.7%`。
-  - 實證在 `aml_5k.nodes` 手建 `jsonb` B-tree 表達式與 GIN 索引對 Q1 幾乎無感（`5.07 → 4.96 ms`），證明 `rc1` 尚未下推至使用者索引。
+  - 實證在 `aml_5k.nodes` 手建 `jsonb` B-tree 表達式與 GIN 索引對 Q1 幾乎無感（`5.07 → 4.96 ms`），證明當時的 `rc1` 尚未下推至使用者索引（2026-12-16 在 `1.0.0` 檢查內部計畫，仍未使用手建索引）。
   - 完整收錄 `gql.query` 唯讀 vs `FROM gql.execute` 寫入、`GROUP BY ()` 全表聚合、單一 `INSERT` 4 pattern 上限（`54000`）與 `p_max_rows`/`p_max_states` 防呆護欄。
 
 ![aml_5k 四題耗時對照與 Q3 EXPLAIN BUFFERS 鐵證](/images/posts/pg19-iso-gql-sql-pgq/series8-benchmark-buffers.png)

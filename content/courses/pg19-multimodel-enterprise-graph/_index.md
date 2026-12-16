@@ -1,12 +1,12 @@
 ---
 title: "系列九｜PostgreSQL 一庫多模企業實戰：金融反洗錢、台灣供應鏈斷鏈分析與 RLS 權限治理"
-description: "圖查詢三部曲・系列 B！不靠獨立圖資料庫，一顆 PostgreSQL 19.0（pggql 1.0.0-rc1）貫穿金融反洗錢（AML 8–9× 加速且 0 B 溢寫）、台灣供應鏈斷鏈分析（TW_SUPPLY_DW 5/5 跨庫 0-diff、1.37 ms 不可達判定）、PG 原生每跳 RLS（隱藏 SecretHub 自動由 2 跳繞 3 跳）、SERIALIZABLE SSI（40001）與 pg_dump -Fc 零誤差還原。"
+description: "圖查詢三部曲・系列 B！不靠獨立圖資料庫，一顆 PostgreSQL 19.0（pggql 1.0.0）貫穿金融反洗錢（AML 8–9× 加速且 0 B 溢寫）、台灣供應鏈斷鏈分析（TW_SUPPLY_DW 5/5 跨庫 0-diff、1.37 ms 不可達判定）、PG 原生每跳 RLS（隱藏 SecretHub 自動由 2 跳繞 3 跳）、SERIALIZABLE SSI（40001）與 pg_dump -Fc 零誤差還原。"
 hideMeta: true
 ---
 
 當團隊驗證過圖查詢的價值後，真正卡住企業導入的往往不是語法，而是**架構與治理**：要不要再多養一套獨立圖資料庫、忍受 ETL 同步延遲與雙庫備份對不齊？如果圖裡有敏感中繼節點，怎麼防止分析師從「最短跳數」反推機密？
 
-本系列是「圖查詢三部曲」的 **系列 B**，延續「先做、實測、對帳、不猜」的實證派風格：全課 **5 大模組、15 章節（24,664 字）**，所有數據、RLS 繞路、SSI `40001` 與 `pg_dump`/`pg_restore` 演練全數在 rocky2（Rocky Linux 10.3、6 vCPU、7.5 GiB RAM）的 **PostgreSQL 19.0（Port `55701` + `pggql 1.0.0-rc1`）× Oracle AI Database 26ai Free（`23.26.4.0.0`）** 實機驗證。
+本系列是「圖查詢三部曲」的 **系列 B**，延續「先做、實測、對帳、不猜」的實證派風格：全課 **5 大模組、15 章節（24,664 字）**，所有數據、RLS 繞路、SSI `40001` 與 `pg_dump`/`pg_restore` 演練全數在 rocky2（Rocky Linux 10.3、6 vCPU、7.5 GiB RAM）的 **PostgreSQL 19.0（Port `55701` + `pggql 1.0.0-rc1`）× Oracle AI Database 26ai Free（`23.26.4.0.0`）** 實機驗證。pggql 已於 2026-12-16 發布正式版 `1.0.0`（tag `pggql-1.0.0`）；本頁數據仍是 `1.0.0-rc1` 時期的實測結果，未在 1.0.0 重新量測。
 
 {{< youtube id="x2tUnNRyGF4" title="系列九｜PostgreSQL 一庫多模企業實戰：金融反洗錢、台灣供應鏈斷鏈分析與每跳 RLS（60 秒實機數據精華）" >}}
 
