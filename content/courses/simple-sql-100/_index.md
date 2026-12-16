@@ -30,7 +30,7 @@ hideMeta: true
 
 ## 開始之前
 
-先建立書店範例資料：[書店範例資料](/courses/simple-sql-100/schema-setup/)。三張表分別是分類 `categories` 5 列、書籍 `books` 12 列、訂單 `orders` 14 列。有幾格故意留成空值，後面的題目會用到。
+先建立書店範例資料：[書店範例資料](/courses/simple-sql-100/schema-setup/)。三張表分別是分類 `categories` 5 列、書籍 `books` 12 列、訂單 `orders` 14 列。有幾格故意留成空值，後面的題目會用到。這裡也可以不用建立。每一題都有線上可以直接看的例子：打開答案下面的 db<>fiddle 連結，這一題已經執行好，結果就在頁面上。
 
 ## 10 章目錄
 
