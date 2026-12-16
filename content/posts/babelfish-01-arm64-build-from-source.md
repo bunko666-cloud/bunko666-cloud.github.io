@@ -336,7 +336,7 @@ errnum  msg
 ## 系列導覽
 
 - **第 1 篇：不改程式，資料庫換得成嗎？在 ARM64 上從原始碼裝起 Babelfish**（本篇）
-- 第 2 篇：230 項 T-SQL 體檢：哪些能直接用，哪些要改（待發布）
+- [第 2 篇：230 項 T-SQL 體檢：哪些能直接用，哪些要改](/posts/babelfish-02-tsql-230-checkup/)
 - 第 3 篇：不報錯才可怕：五個會悄悄不同的地方（待發布）
 - 第 4 篇：中文排序：Babelfish 沒有 Chinese_Taiwan（待發布）
 - 第 5 篇：一百題搬到 T-SQL：三方對照（PG、Babelfish、真 SQL Server 2025）（待發布）
