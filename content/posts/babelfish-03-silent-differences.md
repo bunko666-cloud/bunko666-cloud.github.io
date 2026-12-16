@@ -304,6 +304,6 @@ Babelfish：
 - [第 1 篇：不改程式，資料庫換得成嗎？在 ARM64 上從原始碼裝起 Babelfish](/posts/babelfish-01-arm64-build-from-source/)
 - [第 2 篇：230 項 T-SQL 體檢：哪些能直接用，哪些要改](/posts/babelfish-02-tsql-230-checkup/)
 - **第 3 篇：不報錯才可怕：五個會悄悄不同的地方**（本篇）
-- 第 4 篇：中文排序：Babelfish 沒有 Chinese_Taiwan（待發布）
-- 第 5 篇：一百題搬到 T-SQL：三方對照（PG、Babelfish、真 SQL Server 2025）（待發布）
-- 第 6 篇：搬完之後：從 PG 那一側看 Babelfish，加上搬遷檢查表（待發布）
+- [第 4 篇：中文排序：Babelfish 沒有 Chinese_Taiwan](/posts/babelfish-04-chinese-taiwan-collation/)
+- [第 5 篇：一百題搬到 T-SQL：三方對照（PG、Babelfish、真 SQL Server 2025）](/posts/babelfish-05-classic-sql-100-three-way/)
+- [第 6 篇：搬完之後：從 PG 那一側看 Babelfish，加上搬遷檢查表](/posts/babelfish-06-pg-side-migration-checklist/)（系列完）
