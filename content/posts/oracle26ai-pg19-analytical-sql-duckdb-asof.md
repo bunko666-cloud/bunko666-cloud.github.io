@@ -116,7 +116,7 @@ FROM stops s ASOF LEFT JOIN rd r ON s.vehicle_id = r.vehicle_id AND s.arr_ts >= 
 | 試算表式補貨 | `MODEL` 好寫 | `WITH RECURSIVE` 標準 | 8,400 列 SHA-256 相同 |
 | 時序對齊 | 沒調校會爆 | `LATERAL` 夠快 | DuckDB 最快 |
 
-延伸閱讀：[資料倉儲分區剪枝與 QSM-01361 排障](/posts/dw-partition-pruning-oracle-qsm-01361/)、[PL/R 與 PL/Python 庫內分析對照](/posts/pg19-plr-vs-plpython-indb-analytics/)。
+延伸閱讀：[資料倉儲分區剪枝與 QSM-01361 排障](/posts/dw-partition-pruning-oracle-qsm-01361/)、[PL/R 與 PL/Python 庫內分析對照](/posts/pg19-plr-vs-plpython-indb-analytics/)、[用雲豹（yunbao）改寫 PostgreSQL ASOF JOIN：冷鏈車隊停靠站時序對齊的新選擇](/posts/yunbao-pg19-asof-join-cold-chain-rewrite/)。
 
 {{< cta href="/courses/" label="看一對一實戰課：旗艦系列二（Oracle 26ai × PostgreSQL 19 × R × DW × AI Agent）" note="5 模組 21 章、19 支終端機示範影片，全部實測、逐字留 log。" >}}
 

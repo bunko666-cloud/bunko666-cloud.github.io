@@ -580,5 +580,6 @@ FROM (SELECT id, val,
 
 - 前五篇：[先 DELETE 再 INSERT，為什麼說「資料重複」？](/posts/ptt01-pg19-delete-insert-unique-violation/)、[LEFT JOIN 的條件放 ON 還是 WHERE？](/posts/ptt02-pg19-left-join-on-vs-where/)、[GROUP BY 之後到底拿哪一列？](/posts/ptt03-pg19-group-by-nondeterminism/)、[每個區域業績前兩名，第二名並列怎麼辦？](/posts/ptt04-pg19-top-n-per-group/)、[誰換了部門？用 LAG 看「上一列」](/posts/ptt05-pg19-lag-change-detection/)
 - PostgreSQL 官方文件：[視窗函數](https://www.postgresql.org/docs/current/functions-window.html)、[範圍型別與 multirange](https://www.postgresql.org/docs/current/rangetypes.html)、[範圍與 multirange 的函數](https://www.postgresql.org/docs/current/functions-range.html)、[聚合函數（range_agg）](https://www.postgresql.org/docs/current/functions-aggregate.html)
+- 雲豹（yunbao）新版延伸：[PostgreSQL 沒有原生 ASOF JOIN？不規則取樣與斷訊保護](/posts/yunbao02-pg19-asof-join-resample/)、[冷鏈倉儲與主機 SLO（state_episodes 斷層與孤島）](/posts/yunbao03-pg19-cold-chain-host-slo/)、[用雲豹改寫冷鏈車隊 ASOF JOIN](/posts/yunbao-pg19-asof-join-cold-chain-rewrite/)
 
 *Verified 2026-12-14 · Rocky Linux 10.3 · PostgreSQL 19.0 · 功能驗證，無效能測試。*
