@@ -142,3 +142,17 @@ PostgreSQL 擴充。原始碼：
   3. [台灣藍鵲（lanque）× PG 19 實戰（三）：SLA 工作分鐘數、午休扣除與跨時區到期時間](/posts/lanque03-pg19-sla-working-minutes/)
   4. [台灣藍鵲（lanque）× PG 19 實戰（四）：tstzrange[] 掃描線集合代數](/posts/lanque04-pg19-tstzrange-set-algebra/)
   5. [台灣藍鵲（lanque）× PG 19 實戰（五）：一行 i64::from(t) 快 10 倍與 Memoize 基準測試陷阱](/posts/lanque05-pg19-perf-memoize-and-pgrx-time/)
+
+---
+
+## 台灣梅花鹿（`meihualu`）— PostgreSQL 事件漏斗（`windowFunnel`）、Session 切分與路徑轉換擴充
+
+- **GitHub**：[bunko666-cloud/meihualu](https://github.com/bunko666-cloud/meihualu)（`v0.1.0`，Apache-2.0）
+- **定位**：零 SPI、`IMMUTABLE PARALLEL SAFE` 的 PostgreSQL 19 Rust（`pgrx 0.19.5`）擴充，提供 **14 個函式** 涵蓋 ClickHouse 風格 `windowFunnel`（文字／整數、4 種模式）、多期留存分析、逾時 Session 切分與 `tstzrange[]` 區間輸出、有向路徑轉換與序列比對。
+- **驗證與單核實測**（Rocky Linux 10.3 `x86_64` + PostgreSQL 19.0）：Python Oracle **526 / 526 全數通過**（`max_abs_err = 0.000e+00`）；2 萬使用者 × 25 事件（50 萬筆）單核 5 次中位數實測，`windowFunnel` 整數版 **21.76×**（28.09 vs 611.09 ms）、文字版 **21.53×**（32.41 vs 697.79 ms）、Session 數 **15.09×**（11.32 vs 170.92 ms）、路徑轉換 **5.25×**（47.38 vs 248.82 ms）。
+- **實戰系列文章**：
+  1. [台灣梅花鹿（meihualu）× PG 19 實戰（一）：總覽與單核效能實測](/posts/meihualu01-pg19-windowfunnel-session-path-overview/)
+  2. [台灣梅花鹿（meihualu）× PG 19 實戰（二）：windowFunnel 四種模式與多期留存分析](/posts/meihualu02-pg19-windowfunnel-and-retention/)
+  3. [台灣梅花鹿（meihualu）× PG 19 實戰（三）：Session 切分、跳出率與跨擴充聯動](/posts/meihualu03-pg19-sessionization-and-lanque-bridge/)
+  4. [台灣梅花鹿（meihualu）× PG 19 實戰（四）：路徑轉換矩陣與 sequence_match 序列比對](/posts/meihualu04-pg19-path-transitions-and-sequence-match/)
+  5. [台灣梅花鹿（meihualu）× PG 19 實戰（五）：五分鐘複製即跑的完整範例](/posts/meihualu05-pg19-five-minute-mini-example/)
