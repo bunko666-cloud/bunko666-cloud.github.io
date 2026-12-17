@@ -128,3 +128,17 @@ PostgreSQL 擴充。原始碼：
 - 60 秒精華預告：[https://youtu.be/z2PjLeKZJbc](https://youtu.be/z2PjLeKZJbc)
 
 {{< youtube id="z2PjLeKZJbc" title="系列七｜Oracle 26ai → PostgreSQL 19 實證派遷移實戰（60 秒實機數據精華）" >}}
+
+---
+
+## 台灣藍鵲（`lanque`）— PostgreSQL 營業日曆、SLA 工時與 `tstzrange[]` 集合代數擴充
+
+- **GitHub**：[bunko666-cloud/lanque](https://github.com/bunko666-cloud/lanque)（`v0.1.0`，Apache-2.0）
+- **定位**：零 SPI、`IMMUTABLE PARALLEL SAFE` 的 PostgreSQL 19 Rust（`pgrx 0.19.5`）擴充，提供 **17 個函式** 涵蓋台灣 2024–2027 國定假日與週六補班日營業日曆、含午休與多時區（固定偏移 `O(1)` 快路徑）的 SLA 工時引擎，以及 `tstzrange[]` 掃描線合併／差集／空窗／重疊秒數。
+- **驗證與單核實測**（Rocky Linux 10.3 `x86_64` + PostgreSQL 19.0）：Python Oracle **356 / 356 全數通過**（`max_abs_err = 0.000e+00`）；單核 5 次中位數實測，5 萬組營業日數 **46.22×**（18.90 vs 873.32 ms）、5 萬筆含午休 SLA 工時 **9.79×**（21.58 vs 211.24 ms）、雙區間重疊秒數 **1.47×**（39.45 vs 57.89 ms）。
+- **實戰系列文章**：
+  1. [台灣藍鵲（lanque）× PG 19 實戰（一）：總覽與五分鐘上手](/posts/lanque01-pg19-business-calendar-sla-overview/)
+  2. [台灣藍鵲（lanque）× PG 19 實戰（二）：台灣連假、週六補班日與 O(1) 營業日曆設計](/posts/lanque02-pg19-tw-business-calendar/)
+  3. [台灣藍鵲（lanque）× PG 19 實戰（三）：SLA 工作分鐘數、午休扣除與跨時區到期時間](/posts/lanque03-pg19-sla-working-minutes/)
+  4. [台灣藍鵲（lanque）× PG 19 實戰（四）：tstzrange[] 掃描線集合代數](/posts/lanque04-pg19-tstzrange-set-algebra/)
+  5. [台灣藍鵲（lanque）× PG 19 實戰（五）：一行 i64::from(t) 快 10 倍與 Memoize 基準測試陷阱](/posts/lanque05-pg19-perf-memoize-and-pgrx-time/)
