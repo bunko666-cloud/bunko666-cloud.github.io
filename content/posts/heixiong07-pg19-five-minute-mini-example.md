@@ -63,14 +63,14 @@ PostgreSQL 19.0 實跑輸出：
 1. **`pearson_r`（相關係數）**：`+1.0000` 是完美正相關（小明）、`-1.0000` 是完美負相關（小美）、`0.9899` 是高度正相關但帶點自然波動（小華）。
 2. **`slope`（斜率）**：每多讀 1 小時分數變化多少——小明 `+10.0`、小華 `+9.8`、小美 `-10.0`。記得參數順序跟 PostgreSQL 原生 `regr_slope(Y, X)` 一樣是 `(scores, hours)`！
 3. **`intercept`（截距）**：讀 0 小時的起點基準分（小明 `50.0`、小華 `50.5`、小美 `100.0`）。
-4. **`r2`（決定係數 $R^2$）**：這條直線解釋了多少比例的分數變化——小明和小美 100%（`1.0000`），小華高達 `98%`（`0.9800`）。
-5. **`pred_5h`（單點預測）**：把 `x_new = 5.0` 代入 $\text{intercept} + \text{slope} \times 5$，小明剛好 `100.00`、小華 `99.50`、小美 `50.00`，與心算 100% 吻合。
+4. **`r2`（決定係數 R²）**：這條直線解釋了多少比例的分數變化——小明和小美 100%（`1.0000`），小華高達 `98%`（`0.9800`）。
+5. **`pred_5h`（單點預測）**：把 `x_new = 5.0` 代入 `intercept + slope × 5`，小明剛好 `100.00`、小華 `99.50`、小美 `50.00`，與心算 100% 吻合。
 
 ## 看懂這 3 列，你就能無痛進階
 
 把「讀書小時 vs 考分」換成「廣告費 vs 營收」、「對照組延遲 vs 實驗組延遲」或「溫度感測窗」，全部都是同一套零展開寫法：
 
-- 想看非線性與離群值怎麼把 Pearson 炸掉 → [第 2 篇：Pearson、Spearman 與 Kendall $\tau_b$](/posts/heixiong02-pg19-correlation-pearson-spearman-kendall/)
+- 想看非線性與離群值怎麼把 Pearson 炸掉 → [第 2 篇：Pearson、Spearman 與 Kendall τb](/posts/heixiong02-pg19-correlation-pearson-spearman-kendall/)
 - 想看財務 `numeric[]` 萬進位快路徑 → [第 3 篇：OLS 線性回歸實戰](/posts/heixiong03-pg19-ols-regression-numeric-fast-path/)
-- 想看在 SQL 裡直接算 A/B Test 雙尾 $p$ 值 → [第 5 篇：Welch's t 與 Mann-Whitney U](/posts/heixiong05-pg19-ab-test-welch-mann-whitney/)
+- 想看在 SQL 裡直接算 A/B Test 雙尾 p 值 → [第 5 篇：Welch's t 與 Mann-Whitney U](/posts/heixiong05-pg19-ab-test-welch-mann-whitney/)
 - 開源原始碼與更多範例：[github.com/bunko666-cloud/heixiong](https://github.com/bunko666-cloud/heixiong)

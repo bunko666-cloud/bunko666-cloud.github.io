@@ -17,11 +17,11 @@ cover:
 
 做資料分析最常遇到的尷尬情境之一：你把業務兩組數字丟進 `corr(x, y)`，跑出來只有 `0.6244`，於是報告寫「中度相關」；結果業務把圖一畫出來，前 7 個月根本筆直往上漲，只是第 8 個月遇到系統重複入帳多打了一個零。
 
-Pearson 相關係數衡量的是「嚴格直線比例」的相關，對**非線性單調曲線**與**單點極端離群值**非常敏感。真正穩健的做法，是在同一個查詢裡把 **Pearson**、**Spearman 等級相關（$\rho$）** 與 **Kendall 等級相關（$\tau_b$）** 並排看。
+Pearson 相關係數衡量的是「嚴格直線比例」的相關，對**非線性單調曲線**與**單點極端離群值**非常敏感。真正穩健的做法，是在同一個查詢裡把 **Pearson**、**Spearman 等級相關（ρ）** 與 **Kendall 等級相關（τb）** 並排看。
 
 ## PostgreSQL 19 實跑：四種典型資料型態一次攤開
 
-用台灣黑熊的 `heixiong_covar_samp`、`heixiong_corr`、`heixiong_spearman` 與 $O(n \log n)$ 合併排序實作的 `heixiong_kendall`，一句 SQL 同時比較四種典型情境：
+用台灣黑熊的 `heixiong_covar_samp`、`heixiong_corr`、`heixiong_spearman` 與 `O(n log n)` 合併排序實作的 `heixiong_kendall`，一句 SQL 同時比較四種典型情境：
 
 ```sql
 WITH pairs(case_name, x, y) AS (
@@ -54,13 +54,13 @@ PG 19.0 實跑輸出：
 
 ## 怎麼解讀這四列實測結果？
 
-1. **單調指數曲線**：$y = 2^x$ 嚴格單調遞增，但因為不是直線，Pearson 掉到 `0.8504`；Spearman 與 Kendall 都是完美的 `1.0000`。
+1. **單調指數曲線**：`y = 2^x` 嚴格單調遞增，但因為不是直線，Pearson 掉到 `0.8504`；Spearman 與 Kendall 都是完美的 `1.0000`。
 2. **單點極端離群值**：只要最後一點從 `80` 變成 `999`，Pearson 瞬間被拉垮到 `0.6244`，而 Spearman 與 Kendall 紋風不動維持 `1.0000`。當你看到 **Spearman 很高、Pearson 卻突然偏低**，幾乎就能斷定資料裡藏了非線性或極端值。
-3. **平手排序（Ties）**：`heixiong_spearman` 採用精確平均秩（average rank），`heixiong_kendall` 採用 Knight 演算法以 $O(n \log n)$ 合併排序計數逆序對並做完整平手分母修正 $\tau_b = \frac{C - D}{\sqrt{(n_0 - n_1)(n_0 - n_2)}}$，與 Python `scipy.stats.kendalltau` 及 R `cor(..., method="kendall")` 完全一致。
+3. **平手排序（Ties）**：`heixiong_spearman` 採用精確平均秩（average rank），`heixiong_kendall` 採用 Knight 演算法以 `O(n log n)` 合併排序計數逆序對並做完整平手分母修正 `τb = (C - D) / √((n₀ - n₁)(n₀ - n₂))`，與 Python `scipy.stats.kendalltau` 及 R `cor(..., method="kendall")` 完全一致。
 
 ## 效能差距有多大？
 
-在 50,000 列 × 20 元素的單核實測中，同時計算 `heixiong_spearman(x, y) + heixiong_kendall(x, y)` 僅花 **`113.21 ms`**；而純 SQL 用 `LATERAL unnest()` 搭配兩層視窗函式**光是算 Spearman 一項**就花了 **`1399.88 ms`**——台灣黑熊直接快了 **12.37×**，還白送你一個 Kendall $\tau_b$。
+在 50,000 列 × 20 元素的單核實測中，同時計算 `heixiong_spearman(x, y) + heixiong_kendall(x, y)` 僅花 **`113.21 ms`**；而純 SQL 用 `LATERAL unnest()` 搭配兩層視窗函式**光是算 Spearman 一項**就花了 **`1399.88 ms`**——台灣黑熊直接快了 **12.37×**，還白送你一個 Kendall τb。
 
 ---
 

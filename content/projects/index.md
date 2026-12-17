@@ -29,7 +29,7 @@ ShowToc: false
 
 ## 台灣黑熊（heixiong）— PostgreSQL 19 零展開雙變量陣列統計與假設檢定擴充
 
-以 Rust（`pgrx`）撰寫的 PostgreSQL 19 零展開（Zero-Unnest）雙變量陣列統計擴充（PostgreSQL License，最新 `v0.1.0`），提供 **19 個函式家族、38 個 `IMMUTABLE PARALLEL SAFE` SQL 函式**（同時支援 `float8[]` 與直讀 `NumericShort`/`NumericLong` 萬進位快路徑的 `numeric[]`），涵蓋 Pearson／Spearman／$O(n \log n)$ Kendall $\tau_b$ 相關、OLS 線性回歸與預測、Dot／L2／L1／Cosine 向量相似度、含精確雙尾 $p$ 值的 Welch's t 與 Mann-Whitney U 雙樣本檢定，以及 Z-score／IQR／MAD 離群值偵測。在 50,000 列 × 20 元素單核基準全面領先 `LATERAL unnest()` **2.00×–12.37×**，並通過 Python（NumPy/SciPy）與 Base R 雙引擎 **751 項差分驗證（0 失敗）**。
+以 Rust（`pgrx`）撰寫的 PostgreSQL 19 零展開（Zero-Unnest）雙變量陣列統計擴充（PostgreSQL License，最新 `v0.1.0`），提供 **19 個函式家族、38 個 `IMMUTABLE PARALLEL SAFE` SQL 函式**（同時支援 `float8[]` 與直讀 `NumericShort`/`NumericLong` 萬進位快路徑的 `numeric[]`），涵蓋 Pearson／Spearman／`O(n log n)` Kendall τb 相關、OLS 線性回歸與預測、Dot／L2／L1／Cosine 向量相似度、含精確雙尾 p 值的 Welch's t 與 Mann-Whitney U 雙樣本檢定，以及 Z-score／IQR／MAD 離群值偵測。在 50,000 列 × 20 元素單核基準全面領先 `LATERAL unnest()` **2.00×–12.37×**，並通過 Python（NumPy/SciPy）與 Base R 雙引擎 **751 項差分驗證（0 失敗）**。
 
 ![台灣黑熊（heixiong）PostgreSQL 19 雙變量陣列統計擴充](/images/posts/heixiong01-pg19-bivariate-array-stats/heixiong-hero.png)
 

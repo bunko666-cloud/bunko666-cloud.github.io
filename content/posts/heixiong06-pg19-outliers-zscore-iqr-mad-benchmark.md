@@ -17,7 +17,7 @@ cover:
 
 產線溫度感測器 `FAB-TEMP-01` 的一個 10 筆量測窗裡，正常讀數都穩穩落在 `24.8–25.4°C`，只有第 9 筆突然飆到 **`68.5°C`**。
 
-如果你用傳統規則「$|z| > 3.0$ 才告警」，來看看在 PostgreSQL 19.0 裡實跑 `heixiong_zscore`、IQR 與 MAD 的差別：
+如果你用傳統規則「`|z| > 3.0` 才告警」，來看看在 PostgreSQL 19.0 裡實跑 `heixiong_zscore`、IQR 與 MAD 的差別：
 
 ```sql
 WITH sensor(device_id, readings) AS (
@@ -55,9 +55,9 @@ PG 19.0 實跑輸出：
 (2 筆資料)
 ```
 
-這就是統計學上有名的 **遮蔽效應（Masking Effect）**：在 $n = 10$ 的小視窗裡，任何單一元素理論上的最大樣本 Z-score 都不會超過 $\frac{n - 1}{\sqrt{n}} \approx 2.846$！所以 `68.5°C` 靠自己把平均值與標準差一起拉高，Z-score 停在 **`2.85`**，硬生生躲過 `|z| > 3` 的警報。
+這就是統計學上有名的 **遮蔽效應（Masking Effect）**：在 `n = 10` 的小視窗裡，任何單一元素理論上的最大樣本 Z-score 都不會超過 `(n - 1) / √n ≈ 2.846`！所以 `68.5°C` 靠自己把平均值與標準差一起拉高，Z-score 停在 **`2.85`**，硬生生躲過 `|z| > 3` 的警報。
 
-反觀以中位數與四分位距為基底的 `heixiong_outliers_iqr` 與 Iglewicz-Hoaglin 修正 Z-score（`heixiong_outliers_mad`，公式 $0.6745 \cdot (x - \text{median}) / \text{MAD}$），完全不被單點異常污染，直接回傳 1-based 索引 **`idx = 9, val = 68.5`**（MAD 修正 Z-score 高達 **`194.93`**），一槍命中！
+反觀以中位數與四分位距為基底的 `heixiong_outliers_iqr` 與 Iglewicz-Hoaglin 修正 Z-score（`heixiong_outliers_mad`，公式 `0.6745 × (x - median) / MAD`），完全不被單點異常污染，直接回傳 1-based 索引 **`idx = 9, val = 68.5`**（MAD 修正 Z-score 高達 **`194.93`**），一槍命中！
 
 ---
 
@@ -81,11 +81,11 @@ PG 19.0 實跑輸出：
 | `float8[]` / Q1 Pearson + OLS (`corr`, `slope`, `intercept`, `r2`) | 69.76 | 168.65 | **2.42×** |
 | `float8[]` / Q2 OLS 7 指標摘要（`heixiong_ols`） | 71.40 | 142.72 | **2.00×** |
 | `float8[]` / Q3 向量 Dot + L2 + Cosine | 49.72 | 178.18 | **3.58×** |
-| `float8[]` / Q4 Spearman + Kendall $\tau_b$（SQL 僅算 Spearman） | 113.21 | 1399.88 | **12.37×** |
-| `float8[]` / Q5 Welch's t 檢定（黑熊含精確 $p$ 值；SQL 僅算 t 值） | 86.21 | 189.97 | **2.20×** |
+| `float8[]` / Q4 Spearman + Kendall τb（SQL 僅算 Spearman） | 113.21 | 1399.88 | **12.37×** |
+| `float8[]` / Q5 Welch's t 檢定（黑熊含精確 p 值；SQL 僅算 t 值） | 86.21 | 189.97 | **2.20×** |
 | `numeric[]` / Q1 Pearson + OLS (`corr`, `slope`, `intercept`, `r2`) | 98.36 | 454.67 | **4.62×** |
 | `numeric[]` / Q2 向量 Dot + L2 + Cosine | 72.81 | 895.66 | **12.30×** |
-| `numeric[]` / Q3 Welch's t 檢定（黑熊含精確 $p$ 值；SQL 僅算 t 值） | 94.94 | 335.98 | **3.54×** |
+| `numeric[]` / Q3 Welch's t 檢定（黑熊含精確 p 值；SQL 僅算 t 值） | 94.94 | 335.98 | **3.54×** |
 
 ## 系列導覽與下一步
 

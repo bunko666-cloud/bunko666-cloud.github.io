@@ -15,9 +15,9 @@ cover:
 
 ## 為什麼純 SQL 做 A/B Test 總是差最後一哩路？
 
-在 PostgreSQL 裡，如果你夠有耐心，可以用 `LATERAL unnest()` 手寫出 Welch's $t$ 統計量與自由度 $\text{df}$——但做到這裡就會卡住：**PostgreSQL 沒有內建正規化不完全貝塔函式 $I_x(a, b)$**，所以你算不出精確的雙尾 $p$ 值，沒辦法直接在 SQL 裡寫 `WHERE p_value < 0.05`。
+在 PostgreSQL 裡，如果你夠有耐心，可以用 `LATERAL unnest()` 手寫出 Welch's t 統計量與自由度 `df`——但做到這裡就會卡住：**PostgreSQL 沒有內建正規化不完全貝塔函式 `I_x(a, b)`**，所以你算不出精確的雙尾 p 值，沒辦法直接在 SQL 裡寫 `WHERE p_value < 0.05`。
 
-台灣黑熊在 Rust 裡內建了 Lanczos 近似 $\ln\Gamma(z)$ 與 Lentz 連分數不完全貝塔函式（`heixiong_welch_t`），以及支援平手變異數修正的無母數檢定（`heixiong_mann_whitney`，口徑精確對齊 `scipy.stats.mannwhitneyu(..., method='asymptotic', use_continuity=False)` 與 R `wilcox.test(..., exact=FALSE, correct=FALSE)`），讓你在 SQL 裡一次拿到完整的檢定報表。
+台灣黑熊在 Rust 裡內建了 Lanczos 近似 `ln Γ(z)` 與 Lentz 連分數不完全貝塔函式（`heixiong_welch_t`），以及支援平手變異數修正的無母數檢定（`heixiong_mann_whitney`，口徑精確對齊 `scipy.stats.mannwhitneyu(..., method='asymptotic', use_continuity=False)` 與 R `wilcox.test(..., exact=FALSE, correct=FALSE)`），讓你在 SQL 裡一次拿到完整的檢定報表。
 
 ## PostgreSQL 19 實跑：三個 A/B 實驗現場
 
@@ -67,7 +67,7 @@ PG 19.0 實跑輸出：
 - 可是因為那單獨一筆 `2500 ms` 把對照組的樣本變異數撐爆，**Welch's t 檢定竟然算出 `t = 1.0473, p = 0.322259`**——如果你只看 Welch's t，就會誤把一個真實有效的優化判成「不顯著」直接退回！
 - 而改看基於排序的無母數 **Mann-Whitney U**，它完全不受單筆 `2500 ms` 的極端量級干擾，穩穩給出 **`u_stat = 100.00, p = 0.000153`**，精準抓出顯著改善。
 
-這也是為什麼我們堅持在台灣黑熊 v0.1.0 就同時交付 `heixiong_welch_t` 與 `heixiong_mann_whitney`：API 延遲、電商客單價這類天生帶長尾的真實指標，永遠值得兩個檢定一起看。而且效能上，50,000 列 × 20 元素的 `heixiong_welch_t` 連同精確 $p$ 值只要 **`86.21 ms`**（`float8[]` **2.20×**、`numeric[]` **3.54×**）。
+這也是為什麼我們堅持在台灣黑熊 v0.1.0 就同時交付 `heixiong_welch_t` 與 `heixiong_mann_whitney`：API 延遲、電商客單價這類天生帶長尾的真實指標，永遠值得兩個檢定一起看。而且效能上，50,000 列 × 20 元素的 `heixiong_welch_t` 連同精確 p 值只要 **`86.21 ms`**（`float8[]` **2.20×**、`numeric[]` **3.54×**）。
 
 ---
 

@@ -17,8 +17,8 @@ cover:
 
 行銷部門把三個廣告通路過去 6 週的預算 `spend_k`（萬元）與帶回來的營收 `revenue_k`（萬元）存成精確金額欄位 `numeric[]`。主管問三個很實際的問題：
 
-1. 每個通路的邊際回報（每多投 1 萬塊能增加幾萬營收，也就是斜率 $\hat{\beta}_1$）是多少？
-2. 這條回歸線可不可靠（$R^2$、斜率標準誤 `std_err_slope`、殘差標準差 `residual_stddev`）？
+1. 每個通路的邊際回報（每多投 1 萬塊能增加幾萬營收，也就是斜率 斜率 β₁）是多少？
+2. 這條回歸線可不可靠（R²、斜率標準誤 `std_err_slope`、殘差標準差 `residual_stddev`）？
 3. 如果下週把預算拉到 80 萬元，模型預測營收會落在哪裡？
 
 ## 參數順序設計：完全對齊 PostgreSQL 原生 `regr_*(Y, X)`
@@ -69,5 +69,5 @@ PG 19.0 實跑輸出：
 
 ---
 
-- 上一篇：[台灣黑熊 × PG 19（二）：Pearson、Spearman 與 Kendall $\tau_b$ 實戰](/posts/heixiong02-pg19-correlation-pearson-spearman-kendall/)
+- 上一篇：[台灣黑熊 × PG 19（二）：Pearson、Spearman 與 Kendall τb 實戰](/posts/heixiong02-pg19-correlation-pearson-spearman-kendall/)
 - 下一篇：[台灣黑熊 × PG 19（四）：不裝 pgvector 也能做輕量特徵比對——Dot、L2、L1 與 Cosine 實戰](/posts/heixiong04-pg19-vector-similarity-no-pgvector/)

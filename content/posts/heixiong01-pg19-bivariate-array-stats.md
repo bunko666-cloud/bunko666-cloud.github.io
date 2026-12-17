@@ -21,10 +21,10 @@ cover:
 
 - 行銷團隊想看每個通路的「每週廣告費陣列 `spend[]`」與「每週營收陣列 `revenue[]`」：相關係數多少？多投一萬塊能多賺幾萬（斜率）？
 - 推薦與檢索系統想把商品的輕量特徵向量 `float8[]` 跟使用者偏好向量算 Cosine 相似度與歐氏距離，卻不想為 20 維小向量硬上整套索引系統。
-- 工程團隊做 A/B Test，一列存對照組延遲陣列 `ctrl_ms[]`、另一列存實驗組延遲陣列 `treat_ms[]`：平均差 30 ms 是運氣還是真的變快？**雙尾 $p$ 值是多少？**
+- 工程團隊做 A/B Test，一列存對照組延遲陣列 `ctrl_ms[]`、另一列存實驗組延遲陣列 `treat_ms[]`：平均差 30 ms 是運氣還是真的變快？**雙尾 p 值是多少？**
 - 產線感測窗一分鐘打包 10 筆溫度，哪一個位置（`idx`）突然飆高？
 
-在純 SQL 裡，這些問題要不是得寫多層 `LATERAL unnest(x, y)` 炸出百萬列暫存 tuple，就是 PostgreSQL 原生根本沒有內建（例如精確雙尾 $p$ 值、$O(n \log n)$ Kendall $\tau_b$、抗干擾 MAD 離群值偵測），最後只好把整張表拉出資料庫交給 Python 或 R 算。
+在純 SQL 裡，這些問題要不是得寫多層 `LATERAL unnest(x, y)` 炸出百萬列暫存 tuple，就是 PostgreSQL 原生根本沒有內建（例如精確雙尾 p 值、`O(n log n)` Kendall τb、抗干擾 MAD 離群值偵測），最後只好把整張表拉出資料庫交給 Python 或 R 算。
 
 ## 台灣黑熊（`heixiong`）的五大核心能力
 
@@ -33,9 +33,9 @@ cover:
 | 類別 | 函式家族 | 解決的現場問題 |
 |---|---|---|
 | **相關與共變異數** | `heixiong_covar_samp`、`heixiong_covar_pop`、`heixiong_corr`、`heixiong_spearman`、`heixiong_kendall` | 線性與單調非線性相關、平手排序、抗離群值排序相關 |
-| **OLS 線性回歸** | `heixiong_ols`（7 欄位）、`heixiong_ols_slope`、`heixiong_ols_intercept`、`heixiong_ols_r2`、`heixiong_ols_predict` | 斜率、截距、$R^2$、斜率標準誤、殘差標準差與單點預測（參數順序 `(y, x)` 對齊 PG `regr_*`） |
+| **OLS 線性回歸** | `heixiong_ols`（7 欄位）、`heixiong_ols_slope`、`heixiong_ols_intercept`、`heixiong_ols_r2`、`heixiong_ols_predict` | 斜率、截距、R²、斜率標準誤、殘差標準差與單點預測（參數順序 `(y, x)` 對齊 PG `regr_*`） |
 | **向量相似度與距離** | `heixiong_dot`、`heixiong_l2_distance`、`heixiong_l1_distance`、`heixiong_cosine_sim` | 輕量特徵比對、方向 vs 距離同時判斷 |
-| **雙樣本假設檢定** | `heixiong_welch_t`、`heixiong_mann_whitney` | A/B Test 精確雙尾 $p$ 值（含不規則 Incomplete Beta 與無母數 tie-corrected 檢定） |
+| **雙樣本假設檢定** | `heixiong_welch_t`、`heixiong_mann_whitney` | A/B Test 精確雙尾 p 值（含不規則 Incomplete Beta 與無母數 tie-corrected 檢定） |
 | **標準化與離群值偵測** | `heixiong_zscore`、`heixiong_outliers_iqr`、`heixiong_outliers_mad` | 保留 NULL 位置的 Z-score 轉換、1-based 異常索引定位 |
 
 ## 實機數據先看重點：2.00× 到 12.37× 單核加速 + 751 項雙引擎 0 誤差
@@ -44,7 +44,7 @@ cover:
 
 - `float8[]` Pearson + OLS 4 指標：`69.76 ms` vs `168.65 ms`（**2.42×**）
 - `float8[]` 向量 Dot + L2 + Cosine：`49.72 ms` vs `178.18 ms`（**3.58×**）
-- `float8[]` Spearman + Kendall $\tau_b$：`113.21 ms` vs `1399.88 ms`（**12.37×**，且 SQL 對照組只算 Spearman 尚未算 Kendall）
+- `float8[]` Spearman + Kendall τb：`113.21 ms` vs `1399.88 ms`（**12.37×**，且 SQL 對照組只算 Spearman 尚未算 Kendall）
 - `numeric[]` 向量 Dot + L2 + Cosine：`72.81 ms` vs `895.66 ms`（**12.30×**）
 
 同時所有 38 個 SQL 函式皆通過 **Python（NumPy 2.5.5 + SciPy 1.18.1）與 Base R（4.6.2）雙引擎 751 項差分驗證，0 失敗**（對 Python 最大相對誤差 `1.640e-12`，對 R 最大相對誤差 `9.179e-12`）。
@@ -53,5 +53,5 @@ cover:
 
 ---
 
-- 下一篇：[台灣黑熊 × PG 19（二）：Pearson、Spearman 與 Kendall $\tau_b$ 實戰——為什麼一顆離群值就能把相關係數炸掉？](/posts/heixiong02-pg19-correlation-pearson-spearman-kendall/)
+- 下一篇：[台灣黑熊 × PG 19（二）：Pearson、Spearman 與 Kendall τb 實戰——為什麼一顆離群值就能把相關係數炸掉？](/posts/heixiong02-pg19-correlation-pearson-spearman-kendall/)
 - 開源專案：[github.com/bunko666-cloud/heixiong](https://github.com/bunko666-cloud/heixiong)
