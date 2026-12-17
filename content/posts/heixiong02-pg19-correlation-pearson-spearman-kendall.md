@@ -1,6 +1,6 @@
 ---
 title: "台灣黑熊 × PG 19（二）：Pearson、Spearman 與 Kendall τb 實戰——為什麼一顆離群值就能把相關係數炸掉？"
-date: 2026-12-18T07:10:00+08:00
+date: 2026-12-18T06:42:00+08:00
 draft: false
 categories: ["資料庫實戰"]
 tags: ["PostgreSQL", "PostgreSQL 19", "heixiong", "台灣黑熊", "Pearson", "Spearman", "Kendall", "相關係數"]

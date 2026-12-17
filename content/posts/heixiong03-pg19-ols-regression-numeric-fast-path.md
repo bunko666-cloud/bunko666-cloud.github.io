@@ -1,6 +1,6 @@
 ---
 title: "台灣黑熊 × PG 19（三）：零展開 OLS 線性回歸與 numeric[] 萬進位快路徑——廣告 ROAS 斜率與預測實戰"
-date: 2026-12-18T07:15:00+08:00
+date: 2026-12-18T06:44:00+08:00
 draft: false
 categories: ["資料庫實戰"]
 tags: ["PostgreSQL", "PostgreSQL 19", "heixiong", "台灣黑熊", "OLS", "線性回歸", "numeric", "ROAS"]

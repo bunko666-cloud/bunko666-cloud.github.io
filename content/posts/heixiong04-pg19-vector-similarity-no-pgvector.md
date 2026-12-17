@@ -1,6 +1,6 @@
 ---
 title: "台灣黑熊 × PG 19（四）：不裝 pgvector 也能做輕量特徵比對——Dot、L2、L1 與 Cosine 相似度方向 vs 距離實戰"
-date: 2026-12-18T07:20:00+08:00
+date: 2026-12-18T06:46:00+08:00
 draft: false
 categories: ["資料庫實戰"]
 tags: ["PostgreSQL", "PostgreSQL 19", "heixiong", "台灣黑熊", "向量相似度", "Cosine", "L2", "特徵比對"]

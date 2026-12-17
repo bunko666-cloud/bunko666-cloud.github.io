@@ -1,6 +1,6 @@
 ---
 title: "台灣黑熊 × PG 19（六）：Z-score 遮蔽效應與抗干擾 IQR／MAD 離群值偵測 + 雙引擎 751 項驗證與完整基準"
-date: 2026-12-18T07:30:00+08:00
+date: 2026-12-18T06:50:00+08:00
 draft: false
 categories: ["資料庫實戰"]
 tags: ["PostgreSQL", "PostgreSQL 19", "heixiong", "台灣黑熊", "離群值偵測", "IQR", "MAD", "Benchmark"]

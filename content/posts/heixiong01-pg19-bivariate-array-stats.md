@@ -1,6 +1,6 @@
 ---
 title: "台灣黑熊 × PG 19（一）：從單變量石虎走到雙變量——為什麼我們為 PostgreSQL 19 寫了台灣黑熊（heixiong）？"
-date: 2026-12-18T07:05:00+08:00
+date: 2026-12-18T06:40:00+08:00
 draft: false
 categories: ["資料庫實戰"]
 tags: ["PostgreSQL", "PostgreSQL 19", "heixiong", "台灣黑熊", "雙變量統計", "Rust", "pgrx", "效能調校"]

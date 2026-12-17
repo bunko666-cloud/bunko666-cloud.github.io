@@ -1,6 +1,6 @@
 ---
 title: "台灣黑熊 × PG 19（五）：在 SQL 裡直接算精確 p 值——Welch's t 檢定 vs Mann-Whitney U 長尾延遲 A/B 實戰"
-date: 2026-12-18T07:25:00+08:00
+date: 2026-12-18T06:48:00+08:00
 draft: false
 categories: ["資料庫實戰"]
 tags: ["PostgreSQL", "PostgreSQL 19", "heixiong", "台灣黑熊", "AB Test", "Welch t-test", "Mann-Whitney U", "假設檢定"]
