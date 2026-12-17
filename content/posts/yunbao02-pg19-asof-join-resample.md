@@ -1,6 +1,6 @@
 ---
 title: "雲豹 × PG 19（二）：PostgreSQL 沒有原生 ASOF JOIN？用雲豹一次搞定不規則取樣、線性插值與斷訊保護"
-date: 2026-12-17T10:18:00+08:00
+date: 2026-12-17T10:14:00+08:00
 draft: false
 categories: ["資料庫實戰"]
 tags: ["PostgreSQL", "PostgreSQL 19", "yunbao", "雲豹", "ASOF JOIN", "時序資料", "插值", "Rust", "pgrx"]
