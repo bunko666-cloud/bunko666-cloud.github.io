@@ -6,6 +6,27 @@ hideMeta: true
 ShowToc: false
 ---
 
+## 雲豹（yunbao）— PostgreSQL 19 時序與狀態分析擴充
+
+以 Rust（`pgrx`）撰寫的 PostgreSQL 19 時間序列、狀態持續時間與 64-bit 計數器分析擴充（PostgreSQL License，最新 `v0.4.0`），原生支援時間加權平均、LOCF／線性內插重採樣、時間區間 `ASOF` 對齊、冷鏈與主機 SLO 狀態分析、64-bit 單調計數器溢位處理、LTTB 降採樣、OHLC 與 DST 時區去重。
+
+![雲豹（yunbao）PostgreSQL 19 時間序列擴充](/images/posts/yunbao01-pg19-smart-meter-tou/yunbao-hero.png)
+
+- 原始碼與發行版：[github.com/bunko666-cloud/yunbao](https://github.com/bunko666-cloud/yunbao)
+- 實戰系列（全 6 篇）首篇：[雲豹 × PG 19（一）：智慧電錶時間電價與時間加權平均實戰](/posts/yunbao01-pg19-smart-meter-tou/)
+- 完結篇與總覽：[雲豹 × PG 19（六）：DST 時區切換、去重與陣列打包實戰](/posts/yunbao06-pg19-dst-dedup-array-packed/)
+
+## 石虎（shihu）— PostgreSQL 19 零展開精確陣列統計擴充
+
+以 Rust（`pgrx`）撰寫的 PostgreSQL 19 零展開（Zero-Unnest）陣列統計擴充（PostgreSQL License，最新 `v0.1.0`），直接對 `int4[]` / `int8[]` / `float8[]` / `numeric[]` 計算基礎統計、10 項摘要 `shihu_summary`、中位數／多分位數／IQR／MAD／切尾平均、直方圖、加權平均、眾數與跨列彙總 `shihu_concat_agg`。透過直讀 PG `NumericShort`/`NumericLong` 萬進位內部格式，在 18 項單核基準實測全面領先 `LATERAL unnest()` **1.84x–8.86x**，並通過 Python（NumPy）與 Base R 雙引擎 **1,116 項差分驗證（0 失敗）**。
+
+![石虎（shihu）PostgreSQL 19 零展開陣列統計擴充](/images/posts/shihu01-pg19-zero-unnest-array-stats/shihu-hero.png)
+
+- 原始碼與發行版：[github.com/bunko666-cloud/shihu](https://github.com/bunko666-cloud/shihu)
+- 5 分鐘入門迷你案例：[石虎 × PG 19（番外）：3 列資料、5 分鐘看懂石虎——用小茶飲店迷你案例一次上手](/posts/shihu07-pg19-five-minute-mini-example/)
+- 實戰系列（全 6 篇）首篇：[石虎 × PG 19（一）：告別 `LATERAL unnest()` 爆炸——為什麼我們為 PostgreSQL 19 寫了石虎（`shihu`）？](/posts/shihu01-pg19-zero-unnest-array-stats/)
+- 雙引擎驗證與完整基準：[石虎 × PG 19（六）：雙引擎差分驗證與完整基準報告](/posts/shihu06-pg19-dual-oracle-benchmark-guide/)
+
 ## pg_nanotime
 
 PostgreSQL 擴充。原始碼：
