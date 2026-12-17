@@ -27,6 +27,17 @@ ShowToc: false
 - 實戰系列（全 6 篇）首篇：[石虎 × PG 19（一）：告別 `LATERAL unnest()` 爆炸——為什麼我們為 PostgreSQL 19 寫了石虎（`shihu`）？](/posts/shihu01-pg19-zero-unnest-array-stats/)
 - 雙引擎驗證與完整基準：[石虎 × PG 19（六）：雙引擎差分驗證與完整基準報告](/posts/shihu06-pg19-dual-oracle-benchmark-guide/)
 
+## 台灣黑熊（heixiong）— PostgreSQL 19 零展開雙變量陣列統計與假設檢定擴充
+
+以 Rust（`pgrx`）撰寫的 PostgreSQL 19 零展開（Zero-Unnest）雙變量陣列統計擴充（PostgreSQL License，最新 `v0.1.0`），提供 **19 個函式家族、38 個 `IMMUTABLE PARALLEL SAFE` SQL 函式**（同時支援 `float8[]` 與直讀 `NumericShort`/`NumericLong` 萬進位快路徑的 `numeric[]`），涵蓋 Pearson／Spearman／$O(n \log n)$ Kendall $\tau_b$ 相關、OLS 線性回歸與預測、Dot／L2／L1／Cosine 向量相似度、含精確雙尾 $p$ 值的 Welch's t 與 Mann-Whitney U 雙樣本檢定，以及 Z-score／IQR／MAD 離群值偵測。在 50,000 列 × 20 元素單核基準全面領先 `LATERAL unnest()` **2.00×–12.37×**，並通過 Python（NumPy/SciPy）與 Base R 雙引擎 **751 項差分驗證（0 失敗）**。
+
+![台灣黑熊（heixiong）PostgreSQL 19 雙變量陣列統計擴充](/images/posts/heixiong01-pg19-bivariate-array-stats/heixiong-hero.png)
+
+- 原始碼與發行版：[github.com/bunko666-cloud/heixiong](https://github.com/bunko666-cloud/heixiong)
+- 5 分鐘入門迷你案例：[台灣黑熊 × PG 19（番外）：3 列資料、5 分鐘看懂台灣黑熊——用讀書時間與考分迷你案例一次上手](/posts/heixiong07-pg19-five-minute-mini-example/)
+- 實戰系列（全 6 篇）首篇：[台灣黑熊 × PG 19（一）：從單變量石虎走到雙變量——為什麼我們為 PostgreSQL 19 寫了台灣黑熊（`heixiong`）？](/posts/heixiong01-pg19-bivariate-array-stats/)
+- 離群值偵測、雙引擎驗證與完整基準：[台灣黑熊 × PG 19（六）：Z-score 遮蔽效應與抗干擾 IQR／MAD 離群值偵測 + 雙引擎 751 項驗證與完整基準](/posts/heixiong06-pg19-outliers-zscore-iqr-mad-benchmark/)
+
 ## pg_nanotime
 
 PostgreSQL 擴充。原始碼：
