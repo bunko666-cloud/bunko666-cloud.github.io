@@ -6,6 +6,20 @@ hideMeta: true
 ShowToc: false
 ---
 
+### 穿山甲（`chuanshanjia`）— PostgreSQL 19 零展開 JSONB 深度處理擴充套件
+
+- **GitHub**：[bunko666-cloud/chuanshanjia](https://github.com/bunko666-cloud/chuanshanjia)（`v0.1.0`）
+- **定位**：用 Rust / `pgrx 0.19.5` 打造 19 個 `IMMUTABLE PARALLEL SAFE` SQL 函式，涵蓋零展開 JSONB 陣列統計（含巢狀點路徑、中位數、加權與分類加總）、遞迴 Diff 稽核、Deep Merge、空值淨化、白名單遮罩與扁平化。
+- **核心亮點**：手寫 PostgreSQL 內部二進位 `JsonbContainer` 直讀與 `NumericShort`/`NumericLong` 萬進位快路徑，30,000 筆 × 15 筆明細單核實測較純 SQL `LATERAL` 快 **2.14× ~ 4.91×**；403 / 403 Python Oracle 驗證全過（`max_rel_err = 2.631e-15`）。
+- **系列文章**：
+  - [（一）告別 LATERAL 展開，用 Rust/pgrx 深入 JSONB 巢穴](/posts/chuanshanjia01-pg19-jsonb-deep-processing/)
+  - [（二）零展開陣列統計、巢狀點路徑與加權分組加總](/posts/chuanshanjia02-pg19-zero-unnest-array-stats/)
+  - [（三）稽核追蹤必備——遞迴 Diff、Deep Merge 與資料淨化](/posts/chuanshanjia03-pg19-recursive-diff-deep-merge/)
+  - [（四）從 744 ms 反輸到 79.51 ms 完勝 4.91×——手寫 PG 二進位 JsonbContainer 快路徑](/posts/chuanshanjia04-pg19-binary-jsonb-container-benchmark/)
+  - [（五）五分鐘複製即跑的完整小範例](/posts/chuanshanjia05-pg19-five-minute-mini-example/)
+
+---
+
 ## 雲豹（yunbao）— PostgreSQL 19 時序與狀態分析擴充
 
 以 Rust（`pgrx`）撰寫的 PostgreSQL 19 時間序列、狀態持續時間與 64-bit 計數器分析擴充（PostgreSQL License，最新 `v0.4.0`），原生支援時間加權平均、LOCF／線性內插重採樣、時間區間 `ASOF` 對齊、冷鏈與主機 SLO 狀態分析、64-bit 單調計數器溢位處理、LTTB 降採樣、OHLC 與 DST 時區去重。
