@@ -163,3 +163,15 @@ PostgreSQL 擴充。原始碼：
 - **定位**：16 個 `IMMUTABLE PARALLEL SAFE` 函式，涵蓋 Unicode／CJK 編輯距離（Levenshtein / Damerau / Jaro-Winkler / Bigram Dice & Jaccard）、台灣公司與中文門牌正規化、2023 統一編號與新式統一證號檢核、批次模糊配對與 Union-Find 去重分群。
 - **PG 19 驗證**：Rocky Linux 10.3 `x86_64` + PG 19.0，0 warnings，Python Oracle 400 / 400（`max_abs_err = 0.000e+00`），單核最高 **11.06×**（統編檢核 10 萬筆 `10.03 ms` vs `110.97 ms`）。
 - **實戰系列**：[第 1 篇](/posts/guimeiyu01-pg19-cjk-fuzzy-architecture/) · [第 2 篇](/posts/guimeiyu02-pg19-unicode-cjk-distances/) · [第 3 篇](/posts/guimeiyu03-pg19-tw-company-address-normalization/) · [第 4 篇](/posts/guimeiyu04-pg19-tw-tax-national-id-validation/) · [第 5 篇](/posts/guimeiyu05-pg19-batch-matching-dedup-clusters/)
+
+---
+
+## 台灣野生動物 × PG 19 跨擴充實戰系列
+
+7 隻台灣原生動物 PostgreSQL 19 Rust（`pgrx`）擴充套件（雲豹 `yunbao`、石虎 `shihu`、台灣黑熊 `heixiong`、穿山甲 `chuanshanjia`、台灣藍鵲 `lanque`、台灣梅花鹿 `meihualu`、櫻花鉤吻鮭 `guimeiyu`）串成 4 套真實業務情境。於 Rocky Linux 10.3 aarch64（ARM64）+ PostgreSQL 19.0 完成功能驗證：7 隻擴充編譯 0 warnings、4 套情境 0 errors（未做效能測試）。
+
+- **實戰系列文章**：
+  1. [（一）電商 CRM 主檔歸戶 × windowFunnel 轉換漏斗](/posts/wildlife01-pg19-crm-dedup-funnel/)
+  2. [（二）B2B 廠商 SLA 履約稽核與工時回歸](/posts/wildlife02-pg19-b2b-sla-audit/)
+  3. [（三）智慧工廠感測時序異常與台灣工作日保養排程](/posts/wildlife03-pg19-smart-factory-maintenance/)
+  4. [（四）SaaS JSONB 設定變更追蹤與 Session 分析](/posts/wildlife04-pg19-saas-config-session/)
