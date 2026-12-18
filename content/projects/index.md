@@ -156,3 +156,10 @@ PostgreSQL 擴充。原始碼：
   3. [台灣梅花鹿（meihualu）× PG 19 實戰（三）：Session 切分、跳出率與跨擴充聯動](/posts/meihualu03-pg19-sessionization-and-lanque-bridge/)
   4. [台灣梅花鹿（meihualu）× PG 19 實戰（四）：路徑轉換矩陣與 sequence_match 序列比對](/posts/meihualu04-pg19-path-transitions-and-sequence-match/)
   5. [台灣梅花鹿（meihualu）× PG 19 實戰（五）：五分鐘複製即跑的完整範例](/posts/meihualu05-pg19-five-minute-mini-example/)
+
+### 櫻花鉤吻鮭（`guimeiyu`）`v0.1.0` — Unicode／CJK 模糊比對與台灣主檔引擎
+
+- **GitHub**：[bunko666-cloud/guimeiyu](https://github.com/bunko666-cloud/guimeiyu)（[v0.1.0 Release](https://github.com/bunko666-cloud/guimeiyu/releases/tag/v0.1.0)）
+- **定位**：16 個 `IMMUTABLE PARALLEL SAFE` 函式，涵蓋 Unicode／CJK 編輯距離（Levenshtein / Damerau / Jaro-Winkler / Bigram Dice & Jaccard）、台灣公司與中文門牌正規化、2023 統一編號與新式統一證號檢核、批次模糊配對與 Union-Find 去重分群。
+- **PG 19 驗證**：Rocky Linux 10.3 `x86_64` + PG 19.0，0 warnings，Python Oracle 400 / 400（`max_abs_err = 0.000e+00`），單核最高 **11.06×**（統編檢核 10 萬筆 `10.03 ms` vs `110.97 ms`）。
+- **實戰系列**：[第 1 篇](/posts/guimeiyu01-pg19-cjk-fuzzy-architecture/) · [第 2 篇](/posts/guimeiyu02-pg19-unicode-cjk-distances/) · [第 3 篇](/posts/guimeiyu03-pg19-tw-company-address-normalization/) · [第 4 篇](/posts/guimeiyu04-pg19-tw-tax-national-id-validation/) · [第 5 篇](/posts/guimeiyu05-pg19-batch-matching-dedup-clusters/)
