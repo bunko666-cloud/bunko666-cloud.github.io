@@ -29,6 +29,7 @@ ShowToc: false
 - 原始碼與發行版：[github.com/bunko666-cloud/yunbao](https://github.com/bunko666-cloud/yunbao)
 - 實戰系列（全 6 篇）首篇：[雲豹 × PG 19（一）：智慧電錶時間電價與時間加權平均實戰](/posts/yunbao01-pg19-smart-meter-tou/)
 - 完結篇與總覽：[雲豹 × PG 19（六）：DST 時區切換、去重與陣列打包實戰](/posts/yunbao06-pg19-dst-dedup-array-packed/)
+- 可攜版（純 SQL / PL/pgSQL，供 RDS、Cloud SQL 等託管服務使用）：[雲豹可攜版 yunbao_portable](/posts/yunbao-portable-pg19-plpgsql-pg-tle/) · [github.com/bunko666-cloud/yunbao_portable](https://github.com/bunko666-cloud/yunbao_portable) · [PG 14–19 CI 測試通過](https://github.com/bunko666-cloud/yunbao_portable/actions/workflows/test.yml)
 
 ## 石虎（shihu）— PostgreSQL 19 零展開精確陣列統計擴充
 
