@@ -184,3 +184,28 @@ SELECT extname, extversion FROM pg_extension WHERE extname IN ('heixiong', 'lanq
 - [heixiong v0.1.1](https://github.com/bunko666-cloud/heixiong/releases/tag/v0.1.1)
 - [lanque v0.1.1](https://github.com/bunko666-cloud/lanque/releases/tag/v0.1.1)
 - [lanque_portable v0.1.1](https://github.com/bunko666-cloud/lanque_portable/releases/tag/v0.1.1)
+
+## 後續更新（2026-12-18）
+
+對照測試時還發現一個風格不一致的地方：lanque 有些函式不是 STRICT，傳入 NULL 會直接報錯。這時 Rust 版回報的是 `XX000: argument N must not be null`，可攜版 lanque_portable 回報的是 `P0001: argument N must not be null`，訊息只寫參數的位置編號，而且兩邊的 SQLSTATE 不同。
+
+這次把兩邊統一成同一個寫法：不允許為 NULL 的參數若傳入 NULL，一律回報 SQLSTATE `22004`（null_value_not_allowed），訊息寫出函式名稱和參數名稱：
+
+```sql
+SELECT lanque_is_business_day(NULL);
+-- 0.1.1  Rust 版：  ERROR:  XX000: argument 0 must not be null
+-- 0.1.1  可攜版：   ERROR:  P0001: argument 0 must not be null
+-- 0.1.2  兩版相同： ERROR:  22004: lanque_is_business_day: argument "d" must not be NULL
+```
+
+原本傳 NULL 會回傳 NULL 的 STRICT 函式維持不變，NULL 的 `holidays` / `makeup_days` 也仍視為空陣列。其他四個擴充（shihu、shihu_portable、heixiong、heixiong_portable）的函式都是 STRICT，傳入 NULL 一律回傳 NULL，沒有這種差異，所以沒有修改。
+
+驗證結果（PostgreSQL 19.0，只做功能驗證）：
+
+- 對照測試組 20,314 個案例：Python 參考 vs Rust、Python 參考 vs 可攜版、Rust vs 可攜版，都是 20314/20314。
+- 逐一檢查 17 個函式的 68 個參數位置：Rust 版與可攜版的結果、SQLSTATE 與訊息 68/68 相同。
+- 新增 56 項 NULL 參數回歸案例，全新安裝與從 0.1.1 升級的資料庫都是 56/56 符合預期。
+- `ALTER EXTENSION ... UPDATE TO '0.1.2'`：lanque，以及 lanque_portable 的檔案系統安裝與 pg_tle 安裝，都從 0.1.1 升級成功。
+
+- [lanque v0.1.2](https://github.com/bunko666-cloud/lanque/releases/tag/v0.1.2)
+- [lanque_portable v0.1.2](https://github.com/bunko666-cloud/lanque_portable/releases/tag/v0.1.2)
