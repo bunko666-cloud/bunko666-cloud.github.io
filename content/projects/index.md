@@ -144,6 +144,7 @@ PostgreSQL 擴充。原始碼：
   3. [台灣藍鵲（lanque）× PG 19 實戰（三）：SLA 工作分鐘數、午休扣除與跨時區到期時間](/posts/lanque03-pg19-sla-working-minutes/)
   4. [台灣藍鵲（lanque）× PG 19 實戰（四）：tstzrange[] 掃描線集合代數](/posts/lanque04-pg19-tstzrange-set-algebra/)
   5. [台灣藍鵲（lanque）× PG 19 實戰（五）：一行 i64::from(t) 快 10 倍與 Memoize 基準測試陷阱](/posts/lanque05-pg19-perf-memoize-and-pgrx-time/)
+- 可攜版（純 SQL / PL/pgSQL，供 RDS、Cloud SQL 等託管服務使用）：[台灣藍鵲可攜版 lanque_portable](/posts/lanque-portable-pg19-plpgsql-pg-tle/) · [github.com/bunko666-cloud/lanque_portable](https://github.com/bunko666-cloud/lanque_portable)
 
 ---
 
