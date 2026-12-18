@@ -172,6 +172,7 @@ PostgreSQL 擴充。原始碼：
 - **定位**：16 個 `IMMUTABLE PARALLEL SAFE` 函式，涵蓋 Unicode／CJK 編輯距離（Levenshtein / Damerau / Jaro-Winkler / Bigram Dice & Jaccard）、台灣公司與中文門牌正規化、2023 統一編號與新式統一證號檢核、批次模糊配對與 Union-Find 去重分群。
 - **PG 19 驗證**：Rocky Linux 10.3 `x86_64` + PG 19.0，0 warnings，Python Oracle 400 / 400（`max_abs_err = 0.000e+00`），單核最高 **11.06×**（統編檢核 10 萬筆 `10.03 ms` vs `110.97 ms`）。
 - **實戰系列**：[第 1 篇](/posts/guimeiyu01-pg19-cjk-fuzzy-architecture/) · [第 2 篇](/posts/guimeiyu02-pg19-unicode-cjk-distances/) · [第 3 篇](/posts/guimeiyu03-pg19-tw-company-address-normalization/) · [第 4 篇](/posts/guimeiyu04-pg19-tw-tax-national-id-validation/) · [第 5 篇](/posts/guimeiyu05-pg19-batch-matching-dedup-clusters/)
+- **可攜版**（純 SQL / PL/pgSQL，供 RDS、Cloud SQL 等託管服務使用）：[櫻花鉤吻鮭可攜版 guimeiyu_portable](/posts/guimeiyu-portable-pg19-plpgsql-pg-tle/) · [github.com/bunko666-cloud/guimeiyu_portable](https://github.com/bunko666-cloud/guimeiyu_portable) · [PG 14–19 CI 測試通過](https://github.com/bunko666-cloud/guimeiyu_portable/actions/workflows/test.yml)
 
 ---
 
