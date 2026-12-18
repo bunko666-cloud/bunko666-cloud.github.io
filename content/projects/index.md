@@ -161,6 +161,7 @@ PostgreSQL 擴充。原始碼：
   3. [台灣梅花鹿（meihualu）× PG 19 實戰（三）：Session 切分、跳出率與跨擴充聯動](/posts/meihualu03-pg19-sessionization-and-lanque-bridge/)
   4. [台灣梅花鹿（meihualu）× PG 19 實戰（四）：路徑轉換矩陣與 sequence_match 序列比對](/posts/meihualu04-pg19-path-transitions-and-sequence-match/)
   5. [台灣梅花鹿（meihualu）× PG 19 實戰（五）：一分鐘之內複製即跑的完整範例](/posts/meihualu05-pg19-five-minute-mini-example/)
+- 可攜版（純 SQL / PL/pgSQL，供 RDS、Cloud SQL 等託管服務使用）：[台灣梅花鹿可攜版 meihualu_portable](/posts/meihualu-portable-pg19-plpgsql-pg-tle/) · [github.com/bunko666-cloud/meihualu_portable](https://github.com/bunko666-cloud/meihualu_portable) · [PG 14–19 CI 測試通過](https://github.com/bunko666-cloud/meihualu_portable/actions/workflows/test.yml)
 
 ### 櫻花鉤吻鮭（`guimeiyu`）`v0.1.0` — Unicode／CJK 模糊比對與台灣主檔引擎
 
