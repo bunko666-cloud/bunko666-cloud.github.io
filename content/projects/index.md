@@ -158,7 +158,7 @@ PostgreSQL 擴充。原始碼：
   2. [台灣梅花鹿（meihualu）× PG 19 實戰（二）：windowFunnel 四種模式與多期留存分析](/posts/meihualu02-pg19-windowfunnel-and-retention/)
   3. [台灣梅花鹿（meihualu）× PG 19 實戰（三）：Session 切分、跳出率與跨擴充聯動](/posts/meihualu03-pg19-sessionization-and-lanque-bridge/)
   4. [台灣梅花鹿（meihualu）× PG 19 實戰（四）：路徑轉換矩陣與 sequence_match 序列比對](/posts/meihualu04-pg19-path-transitions-and-sequence-match/)
-  5. [台灣梅花鹿（meihualu）× PG 19 實戰（五）：五分鐘複製即跑的完整範例](/posts/meihualu05-pg19-five-minute-mini-example/)
+  5. [台灣梅花鹿（meihualu）× PG 19 實戰（五）：一分鐘之內複製即跑的完整範例](/posts/meihualu05-pg19-five-minute-mini-example/)
 
 ### 櫻花鉤吻鮭（`guimeiyu`）`v0.1.0` — Unicode／CJK 模糊比對與台灣主檔引擎
 

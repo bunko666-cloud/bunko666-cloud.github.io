@@ -1,15 +1,15 @@
 ---
-title: "台灣梅花鹿（meihualu）× PG 19 實戰（五）：五分鐘複製即跑的完整電商漏斗與路徑分析範例"
+title: "台灣梅花鹿（meihualu）× PG 19 實戰（五）：一分鐘之內複製即跑的完整電商漏斗與路徑分析範例"
 date: 2026-12-18T07:54:00+08:00
 draft: false
 tags: ["PostgreSQL 19", "meihualu", "台灣梅花鹿", "教學", "SQL"]
 categories: ["PostgreSQL 擴充實戰"]
 cover:
   image: "/images/meihualu-hero.png"
-  alt: "台灣梅花鹿 meihualu 五分鐘完整 SQL 範例"
+  alt: "台灣梅花鹿 meihualu 一分鐘之內完整 SQL 範例"
 ---
 
-想立刻在自己的 PostgreSQL 19 上體會 `meihualu` 的威力？下面這段腳本不需外部資料集，複製貼上進 `psql` 就能在五秒內跑完「造資料 → 4 步漏斗 → Session 切分 → Top 路徑轉換 → 轉換耗時」整套流程：
+想立刻在自己的 PostgreSQL 19 上體會 `meihualu` 的威力？下面這段腳本不需外部資料集，複製貼上進 `psql` 就能在一分鐘之內跑完「造資料 → 4 步漏斗 → Session 切分 → Top 路徑轉換 → 轉換耗時」整套流程：
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS meihualu;
