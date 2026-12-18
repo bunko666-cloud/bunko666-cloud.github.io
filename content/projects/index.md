@@ -40,7 +40,7 @@ ShowToc: false
 - 5 分鐘入門迷你案例：[石虎 × PG 19（番外）：3 列資料、5 分鐘看懂石虎——用小茶飲店迷你案例一次上手](/posts/shihu07-pg19-five-minute-mini-example/)
 - 實戰系列（全 6 篇）首篇：[石虎 × PG 19（一）：告別 `LATERAL unnest()` 爆炸——為什麼我們為 PostgreSQL 19 寫了石虎（`shihu`）？](/posts/shihu01-pg19-zero-unnest-array-stats/)
 - 雙引擎驗證與完整基準：[石虎 × PG 19（六）：雙引擎差分驗證與完整基準報告](/posts/shihu06-pg19-dual-oracle-benchmark-guide/)
-- 可攜版（純 SQL / PL/pgSQL，供 RDS、Cloud SQL 等託管服務使用）：[石虎可攜版 shihu_portable](/posts/shihu-portable-pg19-plpgsql-pg-tle/) · [github.com/bunko666-cloud/shihu_portable](https://github.com/bunko666-cloud/shihu_portable)
+- 可攜版（純 SQL / PL/pgSQL，供 RDS、Cloud SQL 等託管服務使用）：[石虎可攜版 shihu_portable](/posts/shihu-portable-pg19-plpgsql-pg-tle/) · [github.com/bunko666-cloud/shihu_portable](https://github.com/bunko666-cloud/shihu_portable) · [PG 14–19 CI 測試通過](https://github.com/bunko666-cloud/shihu_portable/actions/workflows/test.yml)
 
 ## 台灣黑熊（heixiong）— PostgreSQL 19 零展開雙變量陣列統計與假設檢定擴充
 
@@ -52,7 +52,7 @@ ShowToc: false
 - 5 分鐘入門迷你案例：[台灣黑熊 × PG 19（番外）：3 列資料、5 分鐘看懂台灣黑熊——用讀書時間與考分迷你案例一次上手](/posts/heixiong07-pg19-five-minute-mini-example/)
 - 實戰系列（全 6 篇）首篇：[台灣黑熊 × PG 19（一）：從單變量石虎走到雙變量——為什麼我們為 PostgreSQL 19 寫了台灣黑熊（`heixiong`）？](/posts/heixiong01-pg19-bivariate-array-stats/)
 - 離群值偵測、雙引擎驗證與完整基準：[台灣黑熊 × PG 19（六）：Z-score 遮蔽效應與抗干擾 IQR／MAD 離群值偵測 + 雙引擎 751 項驗證與完整基準](/posts/heixiong06-pg19-outliers-zscore-iqr-mad-benchmark/)
-- 可攜版（純 SQL / PL/pgSQL，供 RDS、Cloud SQL 等託管服務使用）：[台灣黑熊可攜版 heixiong_portable](/posts/heixiong-portable-pg19-plpgsql-pg-tle/) · [github.com/bunko666-cloud/heixiong_portable](https://github.com/bunko666-cloud/heixiong_portable)
+- 可攜版（純 SQL / PL/pgSQL，供 RDS、Cloud SQL 等託管服務使用）：[台灣黑熊可攜版 heixiong_portable](/posts/heixiong-portable-pg19-plpgsql-pg-tle/) · [github.com/bunko666-cloud/heixiong_portable](https://github.com/bunko666-cloud/heixiong_portable) · [PG 14–19 CI 測試通過](https://github.com/bunko666-cloud/heixiong_portable/actions/workflows/test.yml)
 - 0.1.1 邊界案例修正（Kendall τb 的 -0 同分；與 lanque 的無限日期一起說明）：[負零與無限日期：可攜版的對照測試，抓到了 Rust 版的邊界錯誤](/posts/heixiong-lanque-011-edge-case-fixes/)
 
 ## pg_nanotime
@@ -145,7 +145,7 @@ PostgreSQL 擴充。原始碼：
   3. [台灣藍鵲（lanque）× PG 19 實戰（三）：SLA 工作分鐘數、午休扣除與跨時區到期時間](/posts/lanque03-pg19-sla-working-minutes/)
   4. [台灣藍鵲（lanque）× PG 19 實戰（四）：tstzrange[] 掃描線集合代數](/posts/lanque04-pg19-tstzrange-set-algebra/)
   5. [台灣藍鵲（lanque）× PG 19 實戰（五）：一行 i64::from(t) 快 10 倍與 Memoize 基準測試陷阱](/posts/lanque05-pg19-perf-memoize-and-pgrx-time/)
-- 可攜版（純 SQL / PL/pgSQL，供 RDS、Cloud SQL 等託管服務使用）：[台灣藍鵲可攜版 lanque_portable](/posts/lanque-portable-pg19-plpgsql-pg-tle/) · [github.com/bunko666-cloud/lanque_portable](https://github.com/bunko666-cloud/lanque_portable)
+- 可攜版（純 SQL / PL/pgSQL，供 RDS、Cloud SQL 等託管服務使用）：[台灣藍鵲可攜版 lanque_portable](/posts/lanque-portable-pg19-plpgsql-pg-tle/) · [github.com/bunko666-cloud/lanque_portable](https://github.com/bunko666-cloud/lanque_portable) · [PG 14–19 CI 測試通過](https://github.com/bunko666-cloud/lanque_portable/actions/workflows/test.yml)
 - 0.1.1 邊界案例修正（±infinity 日期／時間戳一律回報錯誤 22008；與 heixiong 的負零一起說明）：[負零與無限日期：可攜版的對照測試，抓到了 Rust 版的邊界錯誤](/posts/heixiong-lanque-011-edge-case-fixes/)
 
 ---
