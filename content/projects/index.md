@@ -17,6 +17,7 @@ ShowToc: false
   - [（三）稽核追蹤必備——遞迴 Diff、Deep Merge 與資料淨化](/posts/chuanshanjia03-pg19-recursive-diff-deep-merge/)
   - [（四）從 744 ms 反輸到 79.51 ms 完勝 4.91×——手寫 PG 二進位 JsonbContainer 快路徑](/posts/chuanshanjia04-pg19-binary-jsonb-container-benchmark/)
   - [（五）五分鐘複製即跑的完整小範例](/posts/chuanshanjia05-pg19-five-minute-mini-example/)
+- **可攜版**（純 SQL / PL/pgSQL，供 RDS、Cloud SQL 等託管服務使用）：[穿山甲可攜版 chuanshanjia_portable](/posts/chuanshanjia-portable-pg19-plpgsql-pg-tle/) · [github.com/bunko666-cloud/chuanshanjia_portable](https://github.com/bunko666-cloud/chuanshanjia_portable) · [PG 14–19 CI 測試通過](https://github.com/bunko666-cloud/chuanshanjia_portable/actions/workflows/test.yml)
 
 ---
 
