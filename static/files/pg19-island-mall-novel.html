@@ -1053,9 +1053,14 @@ RustBoy：「平均客單價……這不就是對各通路跑一個 <code>AVG()<
 <p>剛接手通路投放的行銷同仁看了一眼這組數字，順口提議：「官網專區的平均客單價比聯名專區高出六成多，這波雙十二的散客廣告預算，我們是不是應該把八成壓在官網那邊？」</p>
 <p>淑芬沒有立刻表態，轉頭看了一眼坐在角落的 RustBoy。</p>
 <p>RustBoy
-接上投影機，沒有直接反駁行銷同仁，而是把同一批訂單資料換了個切法。他先從資料庫裡呼叫台灣動物系列的另外兩套純
+接上投影機，沒有直接反駁行銷同仁，而是把同一批訂單資料換了個切法。他先從資料庫裡呼叫「台灣動物系列」的另外兩套純
 SQL
 統計工具——看單變數分布的<strong>石虎（<code>shihu_portable</code>）</strong>，以及專門抓離群值的<strong>台灣黑熊（<code>heixiong_portable</code>）</strong>。</p>
+<p>這套以台灣原生動物命名的工具家族，是謙哥團隊為 PostgreSQL
+整理的七套開源擴充套件，每套都備有原生 Rust 版與免編譯、純 SQL
+寫成的可攜版（<code>_portable</code>），讓自建機房或雲端託管資料庫都能直接安裝使用——除了上一週在島嶼百貨派上用場、負責台灣營業日與時效計算的<strong>台灣藍鵲（<code>lanque_portable</code>）</strong>和做行為路徑分析的<strong>台灣梅花鹿（<code>meihualu_portable</code>）</strong>，還涵蓋時序分析的<strong>雲豹（<code>yunbao_portable</code>）</strong>、深度
+JSONB
+處理的<strong>穿山甲（<code>chuanshanjia_portable</code>）</strong>、中文模糊比對與主檔清理的<strong>櫻花鉤吻鮭（<code>guimeiyu_portable</code>）</strong>，以及此刻正要上場的石虎與台灣黑熊。</p>
 <div class="sourceCode" id="cb20"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> channel_orders <span class="kw">AS</span> (</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> o.channel_code,</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>         array_agg(o.total_amount <span class="kw">ORDER</span> <span class="kw">BY</span> o.total_amount) <span class="kw">AS</span> amounts</span>
