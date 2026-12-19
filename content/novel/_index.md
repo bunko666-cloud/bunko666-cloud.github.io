@@ -30,6 +30,7 @@ ShowToc: false
 12. [第 12 章　平均數與那一百二十盒](/novel/ch12/)
 13. [第 13 章　跨年夜的備份](/novel/ch13/)
 
-## 續作（進階篇）
+## 完整三部曲
 
 - [《PostgreSQL 19 台灣電商實戰（進階篇）：凌晨三點的數據中台》](/novel/midnight-etl/)（全書十二章免費線上閱讀，附 EPUB／HTML 下載）
+- [《PostgreSQL 19 台灣企業實戰（架構篇）：四座資料庫與一個錯誤報價》](/novel/ai-truth/)（全書十二章免費線上閱讀，附 EPUB／HTML 下載）
