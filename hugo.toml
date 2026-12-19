@@ -53,7 +53,7 @@ paginate = 10
     Content = """
 用真實資料與實測數據說話：PostgreSQL、Oracle 26ai、PostGIS、資料倉儲、AI Agent 安全落地與一對一實戰教學。先做、先量，再談結論。
 
-- **技術小說（三部曲免費閱讀＋EPUB）**：[PostgreSQL 19 台灣實戰三部曲（共 3 部／37 章）](/novel/)
+- **技術小說（四部曲免費閱讀＋EPUB）**：[PostgreSQL 19 台灣實戰四部曲（共 3 部／49 章）](/novel/)
 - **選課地圖（L1 → L3 分級）**：[一對一實戰課總覽](/courses/)
 - **系列一（L1→L2）**：[台灣 3D 地理資訊服務（42 單元）](/courses/twgeo-3d-gis/) · [3D 互動展示站](https://bunko666-cloud.github.io/twgeo-demo/)
 - **系列二（L2→L3）**：[Oracle 26ai × PG19 × R × DW × AI Agent（21 章）](/courses/dw-oracle-pg-ai/)

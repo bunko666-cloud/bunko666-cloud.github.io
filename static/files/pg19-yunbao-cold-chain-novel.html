@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-TW" xml:lang="zh-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>超過八度的那四十七分鐘 — PostgreSQL 19 台灣企業實戰（時序篇）</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+@media print {
+html {
+color-scheme: light only;
+}
+html, body, pre, code {
+background-color: transparent;
+}
+body, a, a:visited, blockquote {
+color: black;
+}
+pre, code {
+padding: 0;
+}
+p, h2, h3 {
+orphans: 3;
+widows: 3;
+}
+h2, h3, h4 {
+page-break-after: avoid;
+}
+} </style>
+  <style type="text/css">body {
+font-family: "Noto Serif CJK TC", "Source Han Serif TC", Georgia, serif;
+line-height: 1.9;
+color: #1f2328;
+max-width: 780px;
+margin: 0 auto;
+padding: 2rem 1.5rem 4rem;
+background: #faf9f6;
+}
+h1, h2, h3 {
+font-family: "Noto Sans CJK TC", "PingFang TC", sans-serif;
+color: #111827;
+line-height: 1.35;
+}
+h1 { font-size: 1.65rem; margin-top: 2.8rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.45rem; }
+p { margin: 1.05rem 0; text-align: justify; }
+pre {
+background: #161b22;
+color: #e6edf3;
+padding: 1rem 1.15rem;
+border-radius: 8px;
+overflow-x: auto;
+font-size: 0.88rem;
+line-height: 1.55;
+}
+code {
+font-family: "JetBrains Mono", "Fira Code", monospace;
+font-size: 0.9em;
+}
+nav#TOC {
+background: #f3f1ec;
+padding: 1.2rem 1.5rem;
+border-radius: 8px;
+margin: 1.5rem 0 2.5rem;
+}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">超過八度的那四十七分鐘 — PostgreSQL 19
+台灣企業實戰（時序篇）</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#超過八度的那四十七分鐘" id="toc-超過八度的那四十七分鐘">超過八度的那四十七分鐘</a></li>
+<li><a href="#第-1-章-兩張完全相反的報表" id="toc-第-1-章-兩張完全相反的報表">第 1 章　兩張完全相反的報表</a></li>
+<li><a href="#第-2-章-被畫平的那三分鐘" id="toc-第-2-章-被畫平的那三分鐘">第 2 章　被畫平的那三分鐘</a></li>
+<li><a href="#第-3-章-不規則心跳" id="toc-第-3-章-不規則心跳">第 3
+章　不規則心跳</a></li>
+<li><a href="#第-4-章-斷訊的十八分鐘算誰的" id="toc-第-4-章-斷訊的十八分鐘算誰的">第 4
+章　斷訊的十八分鐘算誰的</a></li>
+<li><a href="#第-5-章-停靠站與門禁卡" id="toc-第-5-章-停靠站與門禁卡">第
+5 章　停靠站與門禁卡</a></li>
+<li><a href="#第-6-章-冷鏈之外的另一場火" id="toc-第-6-章-冷鏈之外的另一場火">第 6 章　冷鏈之外的另一場火</a></li>
+<li><a href="#第-7-章-換錶那天的幽靈電量" id="toc-第-7-章-換錶那天的幽靈電量">第 7 章　換錶那天的幽靈電量</a></li>
+<li><a href="#第-8-章-超過-2-的-53-次方以後" id="toc-第-8-章-超過-2-的-53-次方以後">第 8 章　超過 2 的 53
+次方以後</a></li>
+<li><a href="#第-9-章-少了一個小時的德州" id="toc-第-9-章-少了一個小時的德州">第 9 章　少了一個小時的德州</a></li>
+<li><a href="#第-10-章-保養日排在國定假日" id="toc-第-10-章-保養日排在國定假日">第 10
+章　保養日排在國定假日</a></li>
+<li><a href="#第-11-章-四十七分鐘的真相" id="toc-第-11-章-四十七分鐘的真相">第 11 章　四十七分鐘的真相</a></li>
+<li><a href="#第-12-章-把時間還給資料庫" id="toc-第-12-章-把時間還給資料庫">第 12 章　把時間還給資料庫</a></li>
+</ul>
+</nav>
+<h1 id="超過八度的那四十七分鐘">超過八度的那四十七分鐘</h1>
+<p><strong>PostgreSQL 19 台灣企業實戰（時序篇）</strong></p>
+<p>作者：張友謙（謙哥） × RustBoy</p>
+<hr />
+<p>這不是外包爛攤子，也不是系統慢到要重寫。一間台灣生醫冷鏈與智慧倉儲企業，在同一批感測資料上跑出兩份截然相反的合法
+SQL 報表。全書 12 章所有數據皆經 PostgreSQL 19.0 與 Rust 原生版雲豹
+<code>yunbao 0.4.0</code> 實測驗證，隨書附完整可重現 SQL 測試套件。</p>
+<hr />
+<h1 id="第-1-章-兩張完全相反的報表">第 1 章　兩張完全相反的報表</h1>
+<p>星期二上午九點十分，安程冷鏈林口主倉的三樓會議室裡，冷氣開得很低，桌面上卻攤著一張讓人後背發熱的理賠通知函。</p>
+<p>寄件人是竹北一家生技藥廠的品保處。函裡只寫了三行重點：四月十九日交貨的生醫製劑
+<code>LOT-2026-0419</code>，在冷鏈監控報表中出現「超過 8°C
+達四十七分鐘」的異常紀錄，依合約啟動暫扣貨款與批次報廢審查，要求安程冷鏈在七十二小時內提出完整舉證，否則將正式求償新台幣一千八百萬元。</p>
+<p>林品妍把那張紙推到會議桌中央。她在安程冷鏈管品保數據六年，經手過三百多趟疫苗與生物製劑的專車配送，從沒見過這種對不上帳的案子。</p>
+<p>「阿凱，把我們自己資料庫跑出來的那張放上去。」她說。</p>
+<p>坐在投影機旁的阿凱點了一下滑鼠。牆上的大螢幕亮出兩張畫面：左邊是安程內部戰情室的溫度折線圖，一條藍色的平滑曲線從早上八點一路走到下午兩點，最高點停在七點多度，連紅色的八度警戒線都沒碰到；右邊是一行再標準不過的查詢結果。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">AS</span> total_rows,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(<span class="fu">avg</span>(temp_c):<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> naive_avg_c</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> cold_chain_readings</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> lot_id <span class="op">=</span> <span class="st">&#39;LOT-2026-0419&#39;</span>;</span></code></pre></div>
+<p>螢幕下方印著兩個乾乾淨淨的數字：總筆數 <code>168</code>，全程平均溫度
+<code>5.177°C</code>。</p>
+<p>「品妍姐，這是我直接從 PostgreSQL 19
+查出來的。」阿凱的語氣帶著一點困惑，卻沒有心虛，「沒過濾、沒改數，一百六十八筆全進去了。平均五點一七七度，標準區間是二到八度，我們的折線圖看起來甚至像模範生。」</p>
+<p>「如果這張表是真的，藥廠那邊的四十七分鐘是從哪裡變出來的。」品妍把藥廠附上的
+PDF 放大。上面沒有原始感測明細，只有一行結論：『08:00 至 14:00
+區間，超溫與未覆蓋異常合計 47
+分鐘』，底下簽著外部稽核代表陳顧問的名字。</p>
+<p>「陳顧問下午兩點就要開線上初審會議。」總經理秘書推門進來提醒了一句，「法務說，我們不能只拿一張平均五點一七度的圖去回人家，他們那邊已經把檢驗報告準備好了。」</p>
+<p>門關上後，會議室安靜了幾秒。</p>
+<p>阿凱把感測器原始資料表往下捲，越捲眉頭皺得越緊。「奇怪，我剛查
+<code>MAX(temp_c)</code>，裡面其實有出現過 <code>11.4</code>
+度。可是戰情室的圖表上根本沒畫出這座山峰，平均數也被壓得死死的。」</p>
+<p>品妍看著螢幕上那個
+<code>11.4</code>，忽然明白這件事不能只靠內部開會吵出結果。兩邊跑的都是合法的
+SQL，沒有任何一行報錯，卻講出兩個截然相反的故事。</p>
+<p>她拿起手機，撥給之前在技術研討會認識的獨立顧問張友謙。</p>
+<p>「謙哥，方便請你和 RustBoy
+來林口一趟嗎。」品妍簡短說明了那四十七分鐘與一千八百萬，「我們不是系統掛了，是同一批時間序列資料，用普通
+SQL
+看沒事，對方卻說我們超溫四十七分鐘。我需要第三方用硬證據把這六個小時一秒一秒拆開。」</p>
+<p>電話那頭停頓了一拍，隨即傳來平靜的聲音：「把那張感測表跟門禁紀錄先備一份測試庫出來，我們中午前到。」</p>
+<h1 id="第-2-章-被畫平的那三分鐘">第 2 章　被畫平的那三分鐘</h1>
+<p>中午十一點半，謙哥和 RustBoy
+坐在林口主倉的小會議室裡，桌上放著兩杯還沒動過的黑咖啡。</p>
+<p>阿凱先把戰情室的前端程式叫出來。為了讓瀏覽器在手機和平板上載入夠快，戰情室畫折線圖時，後端會用固定間隔把原始資料抽樣，每三十分鐘挑一筆代表點送給前端畫圖。</p>
+<p>「這在一般監控面板很常見，資料量大總得降採樣。」阿凱指著螢幕，「我們平常看貨櫃一天幾千筆，如果不抽樣，前端圖表會卡住。」</p>
+<p>「抽樣本身沒錯，錯的是抽法。」謙哥把畫面切回終端機，「固定間隔抓點，就像每隔半小時才往窗外瞄一眼。只要尖峰發生在兩次瞄窗之間，它在圖上就從來沒有存在過。」</p>
+<p>RustBoy 在測試用的 PostgreSQL 19 裡確認了版本與原生 Rust 擴充
+<code>yunbao 0.4.0</code>
+已經載入，隨即敲進一段查詢。沒有把一百六十八筆資料拉回 Python
+寫迴圈，整段計算直接落在資料庫記憶體裡執行。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> s <span class="kw">AS</span> (</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> yunbao.series_agg(ts, temp_c) <span class="kw">AS</span> st</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> cold_chain_readings</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> lot_id <span class="op">=</span> <span class="st">&#39;LOT-2026-0419&#39;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>lttb_pts <span class="kw">AS</span> (</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> (yunbao.lttb(st, <span class="dv">18</span>)).<span class="op">*</span> <span class="kw">FROM</span> s</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">AS</span> lttb_points,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(<span class="fu">max</span>(val):<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> lttb_max_temp_c,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>       <span class="fu">min</span>(ts) <span class="kw">FILTER</span> (<span class="kw">WHERE</span> val <span class="op">&gt;=</span> <span class="fl">9.5</span>) <span class="kw">AS</span> spike_ts_preserved</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> lttb_pts;</span></code></pre></div>
+<p>結果不到兩毫秒就回到畫面上：即使把一百六十八筆資料劇烈壓縮到只剩
+<code>18</code> 個繪圖點，雲豹的
+<strong>LTTB（最大三角形三桶降採樣）</strong> 依然完整留住了
+<code>11.40°C</code> 的最高點，而且精準釘出上午 <code>10:32:00</code>
+那根原本被畫平的尖峰。</p>
+<p>阿凱身體往前傾了一點。「十八個點而已，居然連上午十點三十二分那根尖峰都沒丟？」</p>
+<p>「因為 LTTB
+不是閉著眼睛等距切點，它是在每個桶裡挑出讓視覺三角形面積最大的點。」謙哥順手讓
+RustBoy 把每三十分鐘的桶內開高低收（OHLC）也印了出來。</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> s <span class="kw">AS</span> (</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> yunbao.series_agg(ts, temp_c) <span class="kw">AS</span> st</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> cold_chain_readings</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> lot_id <span class="op">=</span> <span class="st">&#39;LOT-2026-0419&#39;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> bucket_start <span class="kw">AT</span> <span class="dt">TIME</span> <span class="dt">ZONE</span> <span class="st">&#39;Asia/Taipei&#39;</span> <span class="kw">AS</span> bucket_tw,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(<span class="kw">open</span>:<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> o,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(high:<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> h,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(low:<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> l,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(<span class="kw">close</span>:<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> c</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> s, LATERAL yunbao.bucket_ohlc(</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  st, <span class="st">&#39;2026-04-19 10:00+08&#39;</span>, <span class="st">&#39;2026-04-19 13:00+08&#39;</span>, <span class="st">&#39;30 min&#39;</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> bucket_start;</span></code></pre></div>
+<p>六列數字整齊排開：</p>
+<ul>
+<li><code>10:00</code> 桶：開 <code>4.60</code>、高
+<code>5.80</code>、低 <code>4.60</code>、收 <code>5.80</code></li>
+<li><code>10:30</code> 桶：開 <code>8.40</code>、高
+<code>9.60</code>、低 <code>5.30</code>、收 <code>5.60</code></li>
+<li><code>11:00</code> 桶：開 <code>5.30</code>、高
+<code>5.60</code>、低 <code>5.30</code>、收 <code>5.40</code></li>
+<li><code>11:30</code> 桶：開 <code>5.50</code>、高
+<code>5.80</code>、低 <code>5.30</code>、收 <code>5.80</code></li>
+<li><code>12:00</code> 桶：開 <code>6.10</code>、高
+<code>11.40</code>、低 <code>6.10</code>、收 <code>11.40</code></li>
+<li><code>12:30</code> 桶：開 <code>10.80</code>、高
+<code>10.80</code>、低 <code>5.00</code>、收 <code>5.20</code></li>
+</ul>
+<p>會議室裡一時沒人說話。品妍盯著 <code>10:30</code> 與
+<code>12:00</code> 這兩個桶的最高值，臉色比剛才更冷靜，也更凝重。</p>
+<p>「這代表我們自己的戰情室騙了我們自己。」品妍低聲說，「上午十點半確實衝到
+<code>9.60°C</code>，中午十二點過後甚至衝到
+<code>11.40°C</code>。如果剛才我真的拿著那張平平滑滑的圖去跟陳顧問吵，當場就會被洗臉。」</p>
+<p>「不只這樣。」阿凱盯著 <code>10:30</code>
+那一列，「可是就算這兩段加起來，真的有到四十七分鐘嗎？而且上午這段
+<code>9.60°C</code>，為什麼我們的全程平均還是只有
+<code>5.177°C</code>？」</p>
+<p>謙哥指了指原始資料表的前半段。「因為你還沒看感測器是怎麼回報的。下一件事，我們來查心跳。」</p>
+<h1 id="第-3-章-不規則心跳">第 3 章　不規則心跳</h1>
+<p>阿凱把 <code>cold_chain_readings</code> 依照時段做了一次
+<code>GROUP BY</code> 計數，結果一出來，他自己先愣住了。</p>
+<p>早上八點到十點，貨品還在林口主倉預冷待命，倉內 Wi-Fi
+訊號滿格，感測器設定每分鐘回傳一筆，短短兩小時就塞進了 <code>121</code>
+筆 <code>4.6°C</code> 到 <code>5.0°C</code>
+的漂亮數字。等到十點整貨車開出林口交流道，改走車載行動網路省電模式，回報頻率拉長成每五分鐘一筆；到了異常發生時雖然會切回密集告警，但整趟六小時一百六十八筆資料裡，光頭兩小時就佔掉超過七成的列數。</p>
+<p>「普通的 <code>AVG(temp_c)</code>
+把每一列當成一樣重。」謙哥看著螢幕，「結果在倉庫吹冷氣的那一百二十一筆，直接把後面四個小時在路上的真實波動壓扁了。」</p>
+<p>「在統計上這叫取樣密度偏誤。」品妍點了點頭，「藥品在乎的是它在某個溫度下暴露了多久時間，不是感測器傳了幾封封包。」</p>
+<p>RustBoy 沒有另開分析腳本，直接對同一個 <code>series_agg</code>
+狀態呼叫雲豹的 <code>time_weighted_avg</code> 與
+<code>time_weighted_stats</code>。因為 <code>yunbao</code> 是用 Rust 與
+<code>pgrx</code> 寫成的原生擴充，所有時間點與數值就在 PostgreSQL
+記憶體裡以連續結構展開，按真實時間區間積分，一次掃描同時吐出時間加權平均、標準差、覆蓋秒數與斷訊秒數。</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> s <span class="kw">AS</span> (</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> yunbao.series_agg(ts, temp_c) <span class="kw">AS</span> st,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>         <span class="fu">round</span>(<span class="fu">avg</span>(temp_c):<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> naive_avg_c</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> cold_chain_readings</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> lot_id <span class="op">=</span> <span class="st">&#39;LOT-2026-0419&#39;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> naive_avg_c,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(yunbao.time_weighted_avg(st, <span class="st">&#39;linear&#39;</span>, <span class="st">&#39;10 min&#39;</span>):<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> tw_avg_c,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>((yunbao.time_weighted_stats(st, <span class="st">&#39;linear&#39;</span>, <span class="st">&#39;10 min&#39;</span>)).<span class="fu">stddev</span>:<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> tw_stddev,</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>       (yunbao.time_weighted_stats(st, <span class="st">&#39;linear&#39;</span>, <span class="st">&#39;10 min&#39;</span>)).covered_seconds,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>       (yunbao.time_weighted_stats(st, <span class="st">&#39;linear&#39;</span>, <span class="st">&#39;10 min&#39;</span>)).gap_seconds</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> s;</span></code></pre></div>
+<p>螢幕上跳出一排冰冷卻誠實的數字：</p>
+<ul>
+<li>普通平均 <code>naive_avg_c</code>：<code>5.177°C</code></li>
+<li>雲豹時間加權平均 <code>tw_avg_c</code>：<code>5.599°C</code></li>
+<li>時間加權標準差 <code>tw_stddev</code>：<code>1.416°C</code></li>
+<li>有效覆蓋時間 <code>covered_seconds</code>：<code>20520</code>
+秒（正好 <code>342</code> 分鐘）</li>
+<li>超過十分鐘門檻的斷訊時間 <code>gap_seconds</code>：<code>1080</code>
+秒（正好 <code>18</code> 分鐘）</li>
+</ul>
+<p>「等等。」品妍的手指停在最後一欄的 <code>1080</code>
+秒上，「三百四十二分鐘加十八分鐘，剛好三百六十，也就是六個小時。這代表中間有一整段十八分鐘，感測器根本沒傳資料回來。」</p>
+<p>「對，而且注意 <code>max_gap</code> 參數設成 <code>10 min</code>
+的意義。」謙哥說，「如果沒有設斷訊上限，線性插值會盲目把斷訊前後兩個點連成一條直線，假裝那十八分鐘什麼都沒發生。雲豹把超過門檻的空窗直接切出來算進
+<code>gap_seconds</code>，不幫你腦補。」</p>
+<p>阿凱忽然反應過來，拿起白板筆在玻璃牆上寫下一個算式。</p>
+<p>「品妍姐，你看藥廠函上寫的那句話——『超溫與未覆蓋異常合計四十七分鐘』。四十七減掉剛才查出來的十八分鐘斷訊……」他算到一半停住，「剩下二十九分鐘。」</p>
+<p>白板上的數字讓整個房間的空氣突然緊繃起來。</p>
+<p>「二十九分鐘的真實超溫，加上十八分鐘的無線斷訊，正好四十七分鐘。」品妍緩緩吐出一口氣，「所以藥廠的數字不是憑空捏造的，他們只是把斷訊的十八分鐘跟超溫全部捆成一包，算在我們頭上。」</p>
+<p>「先別急著鬆口氣。」謙哥看著終端機，「二十九分鐘也不算短，我們得知道這二十九分鐘是連成一段，還是分成幾段，每一段精確從幾點幾分開始、幾點幾分結束。」</p>
+<h1 id="第-4-章-斷訊的十八分鐘算誰的">第 4 章　斷訊的十八分鐘算誰的</h1>
+<p>距離下午兩點的線上初審只剩不到兩小時，外頭下起午後陣雨，打在主倉的採光罩上啪啪作響。</p>
+<p>阿凱試著用標準視窗函式 <code>LAG()</code> 與 <code>LEAD()</code>
+寫一段 SQL 來切分超溫區段，寫到第三層 CTE
+時，發現只要碰到超過十分鐘的斷訊區間，就得手動把前一段截斷、再把斷訊空窗標成未知狀態，稍微漏寫一個邊界條件，總分鐘數就對不上。</p>
+<p>「這種狀態持續時間與事件切片，本來就是時序引擎最常出錯的地方。」謙哥讓
+RustBoy 直接切出雲豹的
+<code>state_agg</code>、<code>state_duration</code>、<code>state_episodes</code>
+與 <code>quality_agg</code>。</p>
+<p>這四個函式走的是標準函數式純函式組合：先由 <code>state_agg</code>
+在記憶體裡把整條時間序列收斂成一個精簡狀態物件，再交給下游不同的投影函式分別算出總時長、逐段事件清單與資料品質報告，全程不必重複掃表，也不必把原始明細序列化吐給應用層重算。</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> st <span class="kw">AS</span> (</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> yunbao.state_agg(</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>           ts,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>           <span class="cf">CASE</span> <span class="cf">WHEN</span> temp_c <span class="op">&gt;</span> <span class="fl">8.0</span> <span class="cf">THEN</span> <span class="st">&#39;OVER_8C&#39;</span> <span class="cf">ELSE</span> <span class="st">&#39;OK&#39;</span> <span class="cf">END</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>         ) <span class="kw">AS</span> s</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> cold_chain_readings</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> lot_id <span class="op">=</span> <span class="st">&#39;LOT-2026-0419&#39;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> state,</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>       start_ts <span class="kw">AT</span> <span class="dt">TIME</span> <span class="dt">ZONE</span> <span class="st">&#39;Asia/Taipei&#39;</span> <span class="kw">AS</span> start_tw,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>       end_ts   <span class="kw">AT</span> <span class="dt">TIME</span> <span class="dt">ZONE</span> <span class="st">&#39;Asia/Taipei&#39;</span> <span class="kw">AS</span> end_tw,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(duration:<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> minutes</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> st, LATERAL yunbao.state_episodes(s, <span class="st">&#39;10 min&#39;</span>, <span class="st">&#39;1 min&#39;</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> state <span class="op">=</span> <span class="st">&#39;OVER_8C&#39;</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> start_ts;</span></code></pre></div>
+<p>螢幕上清楚吐出兩段獨立的超溫事件，連同 <code>state_duration</code>
+的全區間統計一覽無遺：</p>
+<ul>
+<li>全程合規 <code>OK</code>：<code>313.00</code> 分鐘</li>
+<li>訊號空窗 <code>NULL</code>（<code>11:40</code> 至
+<code>11:58</code>）：<code>18.00</code> 分鐘</li>
+<li>第一段超溫 <code>OVER_8C</code>：<code>10:30:00</code> 至
+<code>10:36:00</code>，精確 <strong><code>6.00</code> 分鐘</strong></li>
+<li>第二段超溫 <code>OVER_8C</code>：<code>12:15:00</code> 至
+<code>12:38:00</code>，精確 <strong><code>23.00</code>
+分鐘</strong></li>
+</ul>
+<p>一旁的
+<code>yunbao.quality_agg(ts, temp_c, &#39;10 min&#39;, 2.0, &#39;delta&#39;)</code>
+同時吐出 JSON
+品質摘要：<code>rows: 168</code>、<code>duplicates: 0</code>、<code>conflicts: 0</code>、<code>gaps: 1</code>、<code>max_gap_seconds: 1080.0</code>。這證明整張感測表沒有重複點、沒有時間戳衝突，唯一一次訊號中斷就是
+<code>11:40</code> 到 <code>11:58</code> 那十八分鐘。</p>
+<p>品妍盯著那兩段時間看了足足十秒鐘，忽然轉頭問阿凱：「<code>11:40</code>
+到 <code>11:58</code>，我們的車在哪裡？」</p>
+<p>阿凱立刻調出司機的行車路線與竹北園區地圖。「十一點四十分車子剛下竹北交流道進生醫園區，最後一段要穿過他們廠區地下的貨車引道排隊進月台。那條地下引道裡面的電信基地台訊號一直很差，只要前面排三台大貨車，LTE
+就會斷十幾分鐘。」</p>
+<p>「那 <code>12:15</code> 到 <code>12:38</code>
+呢？」品妍的聲音壓得很低，「我記得那趟車的排程，中午十二點左右就應該已經抵達藥廠的收貨月台了。」</p>
+<p>阿凱的手頓在鍵盤上。</p>
+<p>如果貨車十二點出頭就已經把棧板交給藥廠，那 <code>12:15</code> 到
+<code>12:38</code> 這整整二十三分鐘、最高飆到 <code>11.4°C</code>
+的超溫，根本就不是發生在安程的貨車上。</p>
+<p>「我們不能用猜的。」品妍站起身，「去把司機的門禁刷卡紀錄、交接簽收時間跟車隊
+GPS
+停靠表全匯進測試庫。我要在下午兩點之前，把每一筆門禁刷卡的精確秒數，跟這條溫度時間軸釘在一起。」</p>
+<h1 id="第-5-章-停靠站與門禁卡">第 5 章　停靠站與門禁卡</h1>
+<p>十二點四十分，阿凱把三筆關鍵的物流門禁紀錄匯進了
+<code>dock_events</code> 資料表：</p>
+<ul>
+<li><code>10:00:00</code>：<code>DEPART_WAREHOUSE</code>（離開安程林口主倉）</li>
+<li><code>12:02:00</code>：<code>CUSTOMER_HANDOFF</code>（客戶竹北廠收貨月台刷卡交接簽收）</li>
+<li><code>12:38:00</code>：<code>ENTER_CUSTOMER_COLDROOM</code>（棧板刷條碼進入客戶竹北廠
+B1 冷庫）</li>
+</ul>
+<p>問題馬上來了。感測器是在 <code>11:58:00</code> 與
+<code>12:05:00</code> 各傳了一筆溫度（分別是 <code>5.8°C</code> 與
+<code>6.1°C</code>），在 <code>12:02:00</code>
+刷卡交接那一秒，感測表裡並沒有剛好對齊的列。</p>
+<p>「PostgreSQL 原生語法裡沒有內建
+<code>ASOF JOIN</code>。」阿凱一邊翻舊腳本一邊說，「我們以前遇到這種不規則時間對齊，都得寫
+<code>LATERAL</code> 子查詢抓前後各一筆，再自己手算線性插值，還要補上
+<code>WHERE</code>
+防止抓到十八分鐘斷訊前的舊值。上次為了寫這個，光除錯就花掉整個下午。」</p>
+<p>「用雲豹的 <code>value_at</code> 就不用手寫那套容易漏邊界的
+<code>LATERAL</code> 了。」謙哥看著終端機，讓 RustBoy 把
+<code>dock_events</code> 跟 <code>cold_chain_readings</code>
+在同一句查詢裡直接對齊。</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> s <span class="kw">AS</span> (</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> yunbao.series_agg(ts, temp_c) <span class="kw">AS</span> st</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> cold_chain_readings</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> lot_id <span class="op">=</span> <span class="st">&#39;LOT-2026-0419&#39;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> e.event_ts <span class="kw">AT</span> <span class="dt">TIME</span> <span class="dt">ZONE</span> <span class="st">&#39;Asia/Taipei&#39;</span> <span class="kw">AS</span> event_tw,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>       e.event_type,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>       e.location,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>         yunbao.value_at(s.st, e.event_ts, <span class="st">&#39;linear&#39;</span>, <span class="st">&#39;10 min&#39;</span>):<span class="ch">:numeric</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>         <span class="dv">2</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>       ) <span class="kw">AS</span> temp_at_event_c</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dock_events e</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="kw">CROSS</span> <span class="kw">JOIN</span> s</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> e.lot_id <span class="op">=</span> <span class="st">&#39;LOT-2026-0419&#39;</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> e.event_ts;</span></code></pre></div>
+<p>三列結果清清楚楚地印在螢幕正中央：</p>
+<ul>
+<li><code>10:00:00</code>　<code>DEPART_WAREHOUSE</code>（安程林口主倉）：<strong><code>4.60°C</code></strong></li>
+<li><code>12:02:00</code>　<code>CUSTOMER_HANDOFF</code>（客戶竹北廠收貨月台）：<strong><code>5.97°C</code></strong></li>
+<li><code>12:38:00</code>　<code>ENTER_CUSTOMER_COLDROOM</code>（客戶竹北廠
+B1 冷庫）：<strong><code>5.40°C</code></strong></li>
+</ul>
+<p>阿凱盯著第二列那個 <code>5.97°C</code>，長長呼出一口氣。</p>
+<p>「十二點零二分交接刷卡的當下，感測器在 <code>11:58</code> 是
+<code>5.8°C</code>，<code>12:05</code> 是
+<code>6.1°C</code>，中間間隔七分鐘，在十分鐘斷訊保護門檻內，線性插值算出來交接瞬間的溫度是
+<code>5.97°C</code>——完全在二到八度的標準裡面。」</p>
+<p>「而且你看第三列。」品妍的手指點在 <code>12:38:00</code>
+上，「十二點零二分簽收，十二點三十八分才刷進 B1
+冷庫。中間那三十六分鐘，貨已經在他們手上了。從 <code>12:15</code>
+開始一路飆到 <code>11.4°C</code>
+的那二十三分鐘，是因為他們簽收完把棧板晾在沒開冷氣的月台緩衝區，直到十二點三十八分才推進冷庫。」</p>
+<p>「那我們自己手上真正有責任的，只有上午 <code>10:30</code> 到
+<code>10:36</code> 在桃園交流道塞車時的那六分鐘，最高
+<code>9.6°C</code>。」阿凱忍不住問，「這六分鐘會不會還是違反藥品安定性規範？」</p>
+<p>品妍從公事包裡抽出這批生技製劑的安定性放行標準表。「這款製劑的冷鏈放行容許短時偏差是『不超過
+<code>12°C</code>
+且單次累計低於十五分鐘』。六分鐘、<code>9.6°C</code>，完全在合法放行區間裡。」</p>
+<p>話剛說完，會議室的門被急促敲了兩下。</p>
+<p>廠務部的主任探進頭來，額頭上還帶著汗：「品妍、阿凱，先借一步。總務那邊剛打電話來罵人，說我們一號冰水主機的智慧電表今天上午爆出尖峰需量異常，照那個數字下去，下個月電費契約容量超約罰款會多出幾十萬，財務長要我們下午一起給交代。」</p>
+<p>品妍和謙哥交換了一個眼神。</p>
+<p>一整個星期內，冷鏈溫度報表和廠務智慧電表同時出狀況，恐怕不是巧合。</p>
+<h1 id="第-6-章-冷鏈之外的另一場火">第 6 章　冷鏈之外的另一場火</h1>
+<p>廠務主任拿進來的是一張從能源管理系統印出來的報表。</p>
+<p>林口主倉的一號冰水主機 <code>CHILLER-01</code>
+負責維持整個低溫倉的冷媒循環，平常穩定運轉時，每十五分鐘用電量大概落在
+<code>18</code> 到 <code>19</code> 度之間，換算成十五分鐘平均需量大約是
+<code>72</code> 到 <code>75</code>
+瓩（kW），離廠區向台電簽的契約容量上限還有很寬的餘裕。</p>
+<p>但四月十九日上午的需量報表裡，九點四十五分到十點那一格，系統突然報出一個嚇人的異常值——原本平穩的曲線像撞到牆一樣，先跳出一個巨大的負數，緊接著後端告警程式自動取絕對值重算，把尖峰需量硬生生推高到正常值的四倍多。</p>
+<p>「我們九點五十分的時候，機電包商確實有停機五分鐘幫一號主機換了一顆新的智慧電表。」廠務主任抓著頭，「舊表用了五年，讀數停在
+<code>48255.0</code> 度，新表裝上去當然是從 <code>0.0</code>
+度重新起跳。我跟能源系統廠商講過有換錶，他們說後端會自己扣掉，結果報表一跑出來還是爆表。」</p>
+<p>阿凱把 <code>chiller_meter_readings</code>
+的八筆原始讀數叫出來看：</p>
+<ul>
+<li><code>09:00:08</code>（舊表
+<code>epoch=1</code>）：<code>48200.0 kWh</code></li>
+<li><code>09:14:54</code>（舊表
+<code>epoch=1</code>）：<code>48218.0 kWh</code></li>
+<li><code>09:30:11</code>（舊表
+<code>epoch=1</code>）：<code>48236.5 kWh</code></li>
+<li><code>09:44:57</code>（舊表
+<code>epoch=1</code>）：<code>48255.0 kWh</code></li>
+<li><code>09:50:00</code>（新表
+<code>epoch=2</code>）：<code>0.0 kWh</code></li>
+<li><code>10:00:05</code>（新表
+<code>epoch=2</code>）：<code>12.4 kWh</code></li>
+<li><code>10:15:02</code>（新表
+<code>epoch=2</code>）：<code>31.2 kWh</code></li>
+<li><code>10:29:56</code>（新表
+<code>epoch=2</code>）：<code>49.8 kWh</code></li>
+</ul>
+<p>「這裡藏了兩個台灣工廠電表最常見的坑。」謙哥掃了一眼時間戳，語氣很平靜。</p>
+<p>「第一個坑是換錶重設：舊表從 <code>48255.0</code> 跳回
+<code>0.0</code>，如果 SQL 只會拿下一筆減上一筆，會算出
+<code>-48255.0</code>，有些土法系統怕看到負數就改寫成直接拿新舊兩端硬湊，或者把整段差值亂補，需量瞬間就膨脹好幾倍。」</p>
+<p>「第二個坑呢？」廠務主任問。</p>
+<p>「你看秒數。」謙哥指著螢幕，「<code>09:14:54</code>、<code>09:30:11</code>、<code>09:44:57</code>、<code>10:29:56</code>。現場
+PLC 抄表從來不會準點在 <code>:00</code>
+秒送達，總是早幾秒或晚幾秒。如果你的程式直接用
+<code>date_trunc(&#39;minute&#39;, ts)</code>
+硬切十五分鐘桶，<code>09:14:54</code> 和 <code>09:00:08</code>
+會被擠進同一個桶，下一個桶少了一筆，前一個桶多了一筆，算出來的十五分鐘需量就會像海浪一樣一下變零、一下暴衝。」</p>
+<p>廠務主任聽得直點頭：「原來每次換表或網路稍微慢幾秒，報表就亂跳，我們還以為是主機壓縮機快燒了。」</p>
+<p>「這其實跟剛才冷鏈溫度表的毛病一模一樣。」品妍忽然插了一句，「資料本身都是真的，只是我們過去一直拿處理靜態訂單的
+SQL 習慣，去硬算會抖動、會歸零、會斷訊的物理世界時間序列。」</p>
+<p>「交給雲豹的計數器引擎來解吧。」謙哥轉頭看 RustBoy，「把
+<code>counter_series_agg</code> 跟 <code>bucket_usage</code>
+跑一遍，讓廠務主任拿著乾淨數字回去回報財務長。」</p>
+<h1 id="第-7-章-換錶那天的幽靈電量">第 7 章　換錶那天的幽靈電量</h1>
+<p>RustBoy 沒有改動任何一筆原始電表讀數，直接把
+<code>chiller_meter_readings</code> 送進雲豹的
+<code>counter_series_agg</code>。</p>
+<p>這支聚合函式專門對付物理世界的累計型計數器：傳入 <code>&#39;reset&#39;</code>
+策略與換錶世代號 <code>epoch</code>，它就知道 <code>epoch</code> 從
+<code>1</code> 跳到 <code>2</code> 是合法的換錶歸零，不會把
+<code>48255.0</code> 歸零算成負電量；再給定對齊網格
+<code>&#39;15 min&#39;</code> 與容許抖動 <code>&#39;2 min&#39;</code>，它會在記憶體裡把
+<code>09:14:54</code> 這種早到六秒的讀數精準貼回 <code>09:15:00</code>
+邊界，不讓抄表抖動把桶切歪。</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> cs <span class="kw">AS</span> (</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> yunbao.counter_series_agg(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>           ts, kwh, <span class="st">&#39;reset&#39;</span>, epoch, <span class="st">&#39;15 min&#39;</span>, <span class="st">&#39;2 min&#39;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>         ) <span class="kw">AS</span> st</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> chiller_meter_readings</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> meter_id <span class="op">=</span> <span class="st">&#39;CHILLER-01&#39;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> bucket_start <span class="kw">AT</span> <span class="dt">TIME</span> <span class="dt">ZONE</span> <span class="st">&#39;Asia/Taipei&#39;</span> <span class="kw">AS</span> bucket_tw,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(<span class="kw">usage</span>:<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> kwh_15m,</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>((<span class="kw">usage</span> <span class="op">*</span> <span class="fl">4.0</span>):<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> demand_kw</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> cs, LATERAL yunbao.bucket_usage(</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  st,</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;2026-04-19 09:00+08&#39;</span>,</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;2026-04-19 10:30+08&#39;</span>,</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;15 min&#39;</span>,</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;30 min&#39;</span>,</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;interpolate&#39;</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> bucket_start;</span></code></pre></div>
+<p>六個十五分鐘區間立刻在螢幕上整齊列隊：</p>
+<ul>
+<li><code>09:00</code>：<code>18.00 kWh</code>　→　需量
+<strong><code>72.00 kW</code></strong></li>
+<li><code>09:15</code>：<code>18.50 kWh</code>　→　需量
+<strong><code>74.00 kW</code></strong></li>
+<li><code>09:30</code>：<code>18.50 kWh</code>　→　需量
+<strong><code>74.00 kW</code></strong></li>
+<li><code>09:45</code>（換錶停機五分鐘）：<code>12.40 kWh</code>　→　需量
+<strong><code>49.60 kW</code></strong></li>
+<li><code>10:00</code>：<code>18.80 kWh</code>　→　需量
+<strong><code>75.20 kW</code></strong></li>
+<li><code>10:15</code>：<code>18.60 kWh</code>　→　需量
+<strong><code>74.40 kW</code></strong></li>
+</ul>
+<p>廠務主任盯著 <code>09:45</code>
+那一列，鬆了一大口氣。「對嘛，換錶停機五分鐘，那一格的用電量本來就該比平常低，算出來
+<code>12.40</code> 度、需量 <code>49.60 kW</code>，前後幾格穩穩落在
+<code>72</code> 到 <code>75 kW</code>，根本就沒有什麼超約罰款。」</p>
+<p>阿凱看著那短短十幾行
+SQL，忍不住問：「謙哥，這些計算以前我們都是把整張表倒出來給 Python
+的排程腳本跑，現在全塞進這支 Rust 擴充裡，不會把資料庫撐爆嗎？」</p>
+<p>「剛好相反。」謙哥說，「雲豹是用函數式純函式的觀念設計的。它把點位收進
+Rust 原生結構體裡，在 PostgreSQL
+記憶體中貼著資料直接算完，只把最後這六列結果吐出來。省掉的是把幾十萬筆感測明細序列化傳過網路、在應用層開物件再搬回來的龐大浪費。」</p>
+<p>廠務主任把這六列數字拍下來傳給財務長，剛準備離開，阿凱卻在另一個視窗裡皺起了眉頭。</p>
+<p>「謙哥，既然我們在查累計計數器，可以順手幫我看一眼核心機房網卡的流量累計表嗎？那張表從三年前上線就沒歸零過，最近累計位元組數已經突破九千萬億，我總覺得這幾週算出來的增量偶爾會少個一兩筆，可是沒報任何錯。」</p>
+<h1 id="第-8-章-超過-2-的-53-次方以後">第 8 章　超過 2 的 53
+次方以後</h1>
+<p>阿凱叫出核心交換機的累計計數表 <code>nic_64bit_counters</code>。</p>
+<p>這張表忠實記錄著冷鏈監控閘道器核心網卡 <code>ETH-CORE-01</code> 的 64
+位元累計位元組數，資料型別本來開的是
+<code>bigint</code>。三年多來一路累加，四月十九日上午十點整，累計讀數剛好站上了一個工程師很少在日常測試裡撞到的魔數：<code>9007199254740992</code>——也就是
+IEEE 754 雙精度浮點數 <code>float8</code>
+能精確表示連續整數的極限，2⁵³。</p>
+<p>接下來的三分鐘，計數器依序往上爬了四步：</p>
+<ul>
+<li><code>10:00:00</code>：<code>9007199254740992</code></li>
+<li><code>10:01:00</code>：<code>9007199254740993</code>（+1）</li>
+<li><code>10:02:00</code>：<code>9007199254740995</code>（+2）</li>
+<li><code>10:03:00</code>：<code>9007199254740997</code>（+2）</li>
+</ul>
+<p>肉眼心算都知道，這三分鐘的真實總增量是
+<code>9007199254740997 - 9007199254740992 = 5</code>。</p>
+<p>「可是我們原本的通用監控腳本，為了把溫度、電量跟網路流量塞進同一支聚合管道，全部先轉成
+<code>double precision</code> 再算差值。」阿凱說。</p>
+<p>RustBoy 直接在 PostgreSQL 19 裡跑了一組三方對照，把傳統
+<code>float8</code> 相減、浮點版計數器，以及 Rust 原生版雲豹的 64 位元
+<code>bigint</code> 計數器（底層以 Rust <code>i128</code> 精確累積的
+<code>icounter_state</code>）並列在同一個結果集裡。</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  (<span class="fu">max</span>(bytes:<span class="ch">:double</span> <span class="dt">precision</span>) <span class="op">-</span> <span class="fu">min</span>(bytes:<span class="ch">:double</span> <span class="dt">precision</span>))</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">AS</span> naive_float8_delta,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  yunbao.delta(</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    yunbao.counter_agg(ts, bytes:<span class="ch">:double</span> <span class="dt">precision</span>, <span class="st">&#39;reset&#39;</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="kw">AS</span> yunbao_float8_delta,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  yunbao.delta(</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    yunbao.counter_agg(ts, bytes, <span class="st">&#39;reset&#39;</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="kw">AS</span> yunbao_bigint_i128_delta</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> nic_64bit_counters</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> nic_id <span class="op">=</span> <span class="st">&#39;ETH-CORE-01&#39;</span>;</span></code></pre></div>
+<p>結果印出來，阿凱倒抽了一口氣：</p>
+<ul>
+<li><code>naive_float8_delta</code>：<strong><code>4</code></strong></li>
+<li><code>yunbao_float8_delta</code>：<strong><code>4</code></strong></li>
+<li><code>yunbao_bigint_i128_delta</code>：<strong><code>5</code></strong></li>
+</ul>
+<p>「不報錯，不溢位，甚至連警告都沒有，就這樣靜悄悄地少算了一。」阿凱搖了搖頭，「這對
+<code>pg_stat_database</code>、64
+位元網卡計數器、或是高頻脈衝累計表來說根本是隱形地雷。只要跑久了跨過
+2⁵³，凡是偷懶轉成 <code>float8</code>
+的演算法全都會在奇數格上自動四捨五入。」</p>
+<p>「所以我們當初在 Rust 裡寫雲豹，刻意替 <code>bigint</code>
+獨立實作了一套 <code>icounter_state</code>，裡面直接用 Rust 原生的
+<code>i128</code> 做累加，連 <code>rollup()</code>
+跨時段合併也全程保持整數精準度。」謙哥說，「一顆位元組都不會被浮點數吃掉。」</p>
+<p>品妍在旁邊看著，忍不住點點頭：「這也是為什麼這次稽核我們不敢隨便把資料丟進試算表或通用統計腳本。時間序列一旦碰上精準度邊界，差一個數字，整份證據的可信度就會被律師挑毛病。」</p>
+<p>就在這時，她的筆電跳出一封來自美國德州達拉斯中繼站的緊急郵件。標題很短，卻讓大家剛放鬆的肩膀又繃了起來：</p>
+<p>『TX-DALLAS-01
+三月八日冷鏈日報表短少一小時，稽核系統標記為資料斷層，請台北總部協助確認。』</p>
+<h1 id="第-9-章-少了一個小時的德州">第 9 章　少了一個小時的德州</h1>
+<p>「三月八日。」謙哥只掃了一眼郵件日期，嘴角就微微動了一下，「美國日光節約時間切換日。」</p>
+<p>德州達拉斯所在的 <code>America/Chicago</code>
+時區，每年三月的第二個星期日凌晨兩點會把時鐘直接往前撥一小時變成三點。換句話說，對當地倉儲與冷鏈交接班表而言，二零二六年三月八日這一天在真實物理時間軸上，<strong>只有二十三個小時</strong>。</p>
+<p>安程冷鏈在達拉斯的冷鏈中繼站
+<code>TX-DALLAS-01</code>，當天的感測紀錄在資料庫裡原本是完整的：</p>
+<ul>
+<li><code>2026-03-08 00:30:00-06</code>：<code>4.8°C</code></li>
+<li><code>2026-03-08 01:30:00-06</code>：<code>4.9°C</code></li>
+<li><code>2026-03-08 03:30:00-05</code>：<code>5.0°C</code>（而且因為海外閘道器重試，這筆還重複送了兩次）</li>
+<li><code>2026-03-08 23:30:00-05</code>：<code>4.7°C</code></li>
+</ul>
+<p>「原本的跨國報表腳本是台北同事寫的。」阿凱一查就找到毛病，「我們台灣沒有夏令時間，同事習慣把時間切完日期後直接加
+<code>interval &#39;24 hours&#39;</code>
+當作一天的結束邊界，結果在三月八日這天，切桶邊界硬生生往後錯位了一小時，還以為凌晨兩點到三點之間少了整整一小時的監控紀錄。再加上重送的那筆重複列沒清乾淨，日報表平均溫度也跟著偏掉。」</p>
+<p>RustBoy 先用 <code>DISTINCT ON (hub_id, ts)</code>
+清掉重送批次的重複列，再交給雲豹具備時區感知能力的
+<code>time_bucket_range(&#39;1 day&#39;, ts, NULL, &#39;America/Chicago&#39;)</code>
+重新切桶。</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> dedup <span class="kw">AS</span> (</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> <span class="kw">DISTINCT</span> <span class="kw">ON</span> (hub_id, ts) hub_id, ts, temp_c</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> texas_hub_readings</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ORDER</span> <span class="kw">BY</span> hub_id, ts</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> yunbao.time_bucket_range(<span class="st">&#39;1 day&#39;</span>, ts, <span class="kw">NULL</span>, <span class="st">&#39;America/Chicago&#39;</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>         <span class="kw">AS</span> local_day_range,</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>       <span class="fu">extract</span>(</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>         epoch <span class="kw">FROM</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>           <span class="fu">upper</span>(yunbao.time_bucket_range(<span class="st">&#39;1 day&#39;</span>, ts, <span class="kw">NULL</span>, <span class="st">&#39;America/Chicago&#39;</span>))</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>         <span class="op">-</span> <span class="fu">lower</span>(yunbao.time_bucket_range(<span class="st">&#39;1 day&#39;</span>, ts, <span class="kw">NULL</span>, <span class="st">&#39;America/Chicago&#39;</span>))</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>       ) <span class="op">/</span> <span class="fl">3600.0</span> <span class="kw">AS</span> actual_hours,</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>       <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">AS</span> dedup_points,</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(<span class="fu">avg</span>(temp_c):<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> avg_temp_c</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> dedup</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> <span class="dv">1</span>;</span></code></pre></div>
+<p>螢幕上回傳的區間清清楚楚：</p>
+<ul>
+<li><code>local_day_range</code>：<code>[&quot;2026-03-08 14:00:00+08&quot;,&quot;2026-03-09 13:00:00+08&quot;)</code></li>
+<li><code>actual_hours</code>：<strong><code>23.0</code></strong>
+小時</li>
+<li><code>dedup_points</code>：<code>4</code>
+筆（已自動排除重複重送列）</li>
+<li><code>avg_temp_c</code>：<code>4.85°C</code></li>
+</ul>
+<p>品妍把這行查詢結果截圖貼進回信裡，只花三分鐘就解除了達拉斯中繼站的稽核警報。</p>
+<p>「原來不是漏資料，是把台灣每天固定二十四小時的直覺，硬套在會縮放的夏令時間上。」她回完信，順手看了一眼手錶：下午一點二十五分，距離跟藥廠陳顧問的線上初審還有三十五分鐘。</p>
+<p>但在把完整報告送出去之前，品妍心裡還卡著最後一個疑問。</p>
+<p>「謙哥，我們已經證明那四十七分鐘裡，有十八分鐘是地下引道斷訊、二十三分鐘是客戶月台自己晾貨，我們真正在路上超溫的只有桃園交流道那六分鐘。可是——」她看向阿凱，「我們的冷凍車跟主倉冰水主機平常都很穩，為什麼那幾天一號冰水主機剛好在換錶前後也出現過短暫失壓，桃園那趟車的壓縮機也剛好切換？我們總得查出設備端到底有沒有潛在隱患，不能等下次真的出大事。」</p>
+<h1 id="第-10-章-保養日排在國定假日">第 10 章　保養日排在國定假日</h1>
+<p>阿凱把一號冰水主機 <code>CHILLER-01</code> 過去七天的軸承震動感測紀錄
+<code>chiller_vibration</code> 調了出來。</p>
+<p>從四月十二日到四月十八日，每天早上八點的震動速度讀數表面上都還在安全紅線
+<code>5.0 mm/s</code> 以下，所以傳統的門檻告警系統一聲都沒響：</p>
+<ul>
+<li><code>04-12</code>：<code>2.1 mm/s</code></li>
+<li><code>04-13</code>：<code>2.4 mm/s</code></li>
+<li><code>04-14</code>：<code>2.8 mm/s</code></li>
+<li><code>04-15</code>：<code>3.1 mm/s</code></li>
+<li><code>04-16</code>：<code>3.5 mm/s</code></li>
+<li><code>04-17</code>：<code>3.9 mm/s</code></li>
+<li><code>04-18</code>：<code>4.3 mm/s</code></li>
+</ul>
+<p>「還沒碰到紅線，不代表沒事。」謙哥看著這七個數字緩緩爬升的軌跡，「單看每一天都及格，但斜率已經非常筆直。」</p>
+<p>RustBoy 呼叫雲豹的 <code>linear_trend</code> 與
+<code>predict_at</code>，同時客串叫出台灣野生動物家族裡負責工作日與國定假日排程的<strong>台灣藍鵲（<code>lanque</code>）</strong>，在同一句
+SQL 裡同時驗證設備劣化速度與原本的保養工單排程。</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> s <span class="kw">AS</span> (</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> yunbao.series_agg(ts, mm_s) <span class="kw">AS</span> st</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> chiller_vibration</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> unit_id <span class="op">=</span> <span class="st">&#39;CHILLER-01&#39;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">round</span>((yunbao.linear_trend(st, <span class="st">&#39;1 day&#39;</span>)).slope:<span class="ch">:numeric</span>, <span class="dv">3</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>         <span class="kw">AS</span> slope_mm_s_per_day,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>((yunbao.linear_trend(st, <span class="st">&#39;1 day&#39;</span>)).r2:<span class="ch">:numeric</span>, <span class="dv">4</span>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>         <span class="kw">AS</span> r_squared,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(yunbao.predict_at(st, <span class="st">&#39;2026-04-21 08:00+08&#39;</span>):<span class="ch">:numeric</span>, <span class="dv">2</span>)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>         <span class="kw">AS</span> predicted_mm_s_apr21,</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>       <span class="kw">public</span>.lanque_is_business_day(</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>         <span class="st">&#39;2026-04-04&#39;</span>,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>         <span class="kw">public</span>.lanque_tw_holidays(<span class="dv">2026</span>),</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>         <span class="kw">public</span>.lanque_tw_makeup_days(<span class="dv">2026</span>)</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>       ) <span class="kw">AS</span> apr04_is_workday,</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>       <span class="kw">public</span>.lanque_next_business_day(</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>         <span class="st">&#39;2026-04-04&#39;</span>,</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>         <span class="kw">public</span>.lanque_tw_holidays(<span class="dv">2026</span>),</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>         <span class="kw">public</span>.lanque_tw_makeup_days(<span class="dv">2026</span>)</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>       ) <span class="kw">AS</span> next_workday_after_apr04</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> s;</span></code></pre></div>
+<p>螢幕上的五個欄位像拼圖一樣嚴絲合縫地扣在一起：</p>
+<ul>
+<li>每日震動劣化斜率
+<code>slope_mm_s_per_day</code>：<strong><code>+0.368 mm/s</code></strong></li>
+<li>線性擬合判定係數
+<code>r_squared</code>：<strong><code>0.9978</code></strong>（幾乎是筆直惡化）</li>
+<li>預測四月二十一日震動值
+<code>predicted_mm_s_apr21</code>：<strong><code>5.36 mm/s</code></strong>（兩天後就會直接衝破
+<code>5.0 mm/s</code> 警戒線）</li>
+<li>原訂保養日 <code>2026-04-04</code>
+是否為台灣工作日：<code>false</code>（清明連假）</li>
+<li>順延後下一個合法工作日：<code>2026-04-07</code></li>
+</ul>
+<p>阿凱一查工單系統，真相立刻水落石出。原本排在四月四日的季度軸承保養，因為系統只會傻傻加三十天，沒考慮台灣清明連假，工單當天無人簽收就直接掉進逾期清單，直到連假結束後又被新單壓在底下，整整延誤了兩個禮拜沒做。</p>
+<p>「好險今天查了這一段。」品妍立刻轉頭通知廠務主任安排今晚非尖峰時段停機換軸承，「如果只顧著打贏這場理賠官司，卻沒用雲豹的斜率預測和藍鵲的假日排程把根本原因補起來，兩天後冰水主機就真的會跳機。」</p>
+<p>她把所有查詢腳本與驗證結果收進同一份名為
+<code>pg19-yunbao-cold-chain-repro.sql</code>
+的可重現檔案裡，深吸一口氣，看著牆上跳到一點五十五分的時鐘。</p>
+<p>線上初審會議室的連結已經亮起綠燈。</p>
+<h1 id="第-11-章-四十七分鐘的真相">第 11 章　四十七分鐘的真相</h1>
+<p>下午兩點整，視訊會議準時接通。</p>
+<p>螢幕另一頭坐著竹北生技藥廠的品保副總，以及一臉嚴肅、手裡拿著紙本報告的外部稽核代表陳顧問。會議一開始，陳顧問就直奔主題。</p>
+<p>「林主管，我們收到你們寄來的預備說明，但我還是得提醒，我們合約看的是完整冷鏈連續性。四月十九日這批
+<code>LOT-2026-0419</code>，監控紀錄顯示高於 8°C
+與未覆蓋區間加起來就是四十七分鐘，這點在數據上是無法否認的。」</p>
+<p>「陳顧問，我們並不否認四十七分鐘這個數字的來源。」品妍的語氣不急不徐，完全沒有針鋒相對的火藥味，「相反地，我們把這六個小時的一百六十八筆原始感測紀錄，加上車隊門禁刷卡時間，全部放進同一份可重現的
+PostgreSQL 19
+查詢腳本裡，想請您跟貴司工程師一起看這四十七分鐘的組成。」</p>
+<p>她共享了畫面。畫面上沒有花俏的簡報動畫，只有一張乾淨的終端機視窗，以及四段直接用
+Rust 原生版 <code>yunbao 0.4.0</code> 跑出來的實測數字：</p>
+<ol type="1">
+<li><strong>全景不失真（<code>series_agg</code> + <code>lttb</code> +
+<code>bucket_ohlc</code>）</strong>：我們不再拿普通平均
+<code>5.177°C</code> 或平滑折線圖當盾牌，直接承認時間加權平均是
+<code>5.599°C</code>，且有兩次真實高點，分別是 <code>10:32</code> 的
+<code>9.60°C</code> 與 <code>12:25</code> 的 <code>11.40°C</code>。</li>
+<li><strong>精準拆解四十七分鐘（<code>state_agg</code> +
+<code>state_episodes</code> + <code>quality_agg</code>）</strong>：
+<ul>
+<li><code>10:30:00</code> 至 <code>10:36:00</code>：真實超溫
+<strong><code>6.00</code> 分鐘</strong>（桃園交流道塞車壓縮機切換，最高
+<code>9.60°C</code>，遠低於該藥品短時容許上限 15 分鐘與
+<code>12°C</code>）。</li>
+<li><code>11:40:00</code> 至 <code>11:58:00</code>：無線斷訊
+<strong><code>18.00</code> 分鐘</strong>（<code>quality_agg</code>
+證實全批次僅此一處空窗，地點為貴廠地下貨車引道排隊區，斷訊前後讀數分別為
+<code>5.6°C</code> 與 <code>5.8°C</code>）。</li>
+<li><code>12:15:00</code> 至 <code>12:38:00</code>：真實超溫
+<strong><code>23.00</code> 分鐘</strong>（最高
+<code>11.40°C</code>）。</li>
+</ul></li>
+<li><strong>門禁交接時間軸對齊（<code>value_at</code> ASOF
+JOIN）</strong>：
+<ul>
+<li><code>10:00:00</code>
+離開安程林口主倉：<strong><code>4.60°C</code></strong></li>
+<li><code>12:02:00</code>
+貴廠收貨月台刷卡簽收交接：<strong><code>5.97°C</code></strong></li>
+<li><code>12:38:00</code> 棧板刷條碼進入貴廠 B1
+冷庫：<strong><code>5.40°C</code></strong></li>
+</ul></li>
+</ol>
+<p>會議室那頭安靜了將近二十秒。</p>
+<p>藥廠的品保副總身體往前湊近鏡頭，盯著 <code>12:02:00</code> 與
+<code>12:38:00</code>
+這兩行時間戳，轉頭問旁邊的廠內收貨主管：「十二點零二分我們就已經刷卡簽收了，為什麼十二點三十八分才推進
+B1 冷庫？中間那三十六分鐘棧板放在哪裡？」</p>
+<p>鏡頭外傳來一陣翻找紙本簽收單的聲音，接著是一個略顯尷尬的男聲：「那天中午剛好撞上另一家包材商卸貨，月台電梯卡住，倉管先簽收了，把棧板暫時推在月台捲門邊等電梯……」</p>
+<p>陳顧問推了推眼鏡，沒有再堅持原本的求償主張。他盯著螢幕上那幾段 SQL
+看了幾秒，語氣明顯軟了下來。</p>
+<p>「林主管，這份分析我必須說非常嚴謹。沒有靠平庸的平均數糊弄，也沒有把那六分鐘藏起來，反而把斷訊、交接秒數跟線性插值門檻全部攤開來驗證。這段查詢腳本可以寄一份給我們品保資訊組重跑嗎？」</p>
+<p>「已經準備好了。」品妍平靜地說，「包含原始測試資料、門禁時間戳跟每一條查詢，在任何一台裝好
+PostgreSQL 19 與開源雲豹套件的機器上，都能一字不差跑出同一組數字。」</p>
+<h1 id="第-12-章-把時間還給資料庫">第 12 章　把時間還給資料庫</h1>
+<p>星期三傍晚，竹北生技藥廠正式發來書面結案通知：撤銷一千八百萬元的理賠求償，確認
+<code>LOT-2026-0419</code>
+符合安定性放行標準，並反過來要求安程冷鏈協助把這套時間軸驗證報告做成往後每批生醫冷鏈交貨的標準隨貨附表。</p>
+<p>林口主倉的三樓會議室裡，氣氛比前一天輕鬆了許多。桌上的咖啡換成了剛泡好的高山烏龍茶。</p>
+<p>阿凱把一整週的改善清單攤在螢幕上：戰情室的折線圖已經把等距抽樣換成雲豹的
+<code>lttb</code>，再也不會把三分鐘尖峰畫平；所有冷鏈出貨驗收報表統一改跑
+<code>time_weighted_stats</code>、<code>state_episodes</code> 與
+<code>value_at</code> 對齊門禁時間；廠務部的智慧電表換上
+<code>counter_series_agg</code>，64 位元核心流量表全面改走
+<code>icounter_state</code> 整數精確累計；海外達拉斯中繼站套上
+<code>time_bucket_range</code>
+處理夏令時間；一號冰水主機昨晚也順利換完軸承，震動值降回
+<code>1.9 mm/s</code>，往後所有保養排程全接上台灣藍鵲的工作日檢核。</p>
+<p>「我原本以為，要做這麼多時序分析，非得另外養一座專用的時序資料庫，再寫一堆
+Python
+排程把資料搬來搬去不可。」阿凱看著自己剛寫完的交付文件，由衷地說，「沒想到把
+Rust 寫的雲豹直接裝進 PostgreSQL 19
+之後，原本最怕的換錶、斷訊、跨時區、64
+位元溢位，全都在資料庫記憶體裡用純函式一次算完，還能跟門禁表、工單表在同一個交易快照裡直接關聯。」</p>
+<p>「這就是我們當初寫雲豹跟整個台灣野生動物系列的初衷。」謙哥喝了一口茶，「資料本來就住在資料庫裡，把運算以純函式的形式放回記憶體貼著資料跑，既不用額外維護第二座資料庫，也不用把幾百萬列感測明細序列化搬到應用層再搬回來。每一條結論都能用同一份
+SQL 重現，對內除錯快，對外稽核也站得住腳。」</p>
+<p>「而且更重要的是，」品妍把結案公文收進資料夾，望向窗外正在放晴的林口台地，「這次之後，我們團隊終於記得一件事——時間不是一張表裡隨便貼上去的字串欄位。你不尊重時間軸上的抖動、斷訊與邊界，它就會在最昂貴的時候，用一張看起來完全合法的報表向你討債。」</p>
+<p>收拾完筆電，謙哥和 RustBoy
+走出林口主倉大門。傍晚的風帶著雨後的清涼，遠處的冷鏈貨車正亮起尾燈，平穩地駛上交流道。</p>
+<p>在機房深處的 PostgreSQL 19
+記憶體裡，一頭看不見的雲豹正安靜地沿著時間軸奔跑，把每一秒的真相，準確無誤地留給需要它的人。</p>
+</body>
+</html>

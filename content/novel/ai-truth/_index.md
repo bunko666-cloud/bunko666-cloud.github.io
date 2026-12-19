@@ -30,4 +30,4 @@ ShowToc: false
 
 ---
 
-[← 回到技術小說總覽](/novel/) ｜ [← 第一部：島嶼百貨的最後一個中秋](/novel/island-mall/) ｜ [← 第二部：凌晨三點的數據中台](/novel/midnight-etl/)
+[← 回到技術小說總覽](/novel/) ｜ [← 第一部：島嶼百貨的最後一個中秋](/novel/island-mall/) ｜ [← 第二部：凌晨三點的數據中台](/novel/midnight-etl/) ｜ [第四部：超過八度的那四十七分鐘 →](/novel/yunbao-cold-chain/)
