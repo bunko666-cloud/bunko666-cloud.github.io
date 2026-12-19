@@ -1,11 +1,11 @@
 ---
-title: "技術小說：PostgreSQL 19 台灣實戰五部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全五部共六十一章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+title: "技術小說：PostgreSQL 19 台灣實戰六部曲"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全六部共 73 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
 
-五間不同產業的台灣企業、五場在真實機房與產線裡發生的難題，全系列免費線上閱讀與電子書下載。
+六間不同產業的台灣企業、六場在真實機房、產線與查核現場發生的難題，全系列免費線上閱讀與電子書下載。
 
 ### [第一部：島嶼百貨的最後一個中秋](/novel/island-mall/)
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
@@ -24,5 +24,9 @@ ShowToc: false
 - 全 12 章線上閱讀 ｜ [EPUB 下載](/files/pg19-yunbao-cold-chain-novel.epub) ｜ [單檔 HTML](/files/pg19-yunbao-cold-chain-novel.html) ｜ [可重現 SQL](/files/pg19-yunbao-cold-chain-repro.sql)
 
 ### [第五部：蝕刻腔體裡的羅生門](/novel/shihu-heixiong-yield/)
-一封來自竹科代工大廠的48 小時 8D 通告、三張互相打架的廠務報表，和一個沒人願意停線的週二早晨。
+一封來自竹科代工大廠的 48 小時 8D 通告、三張互相打架的廠務報表，和一個沒人願意停線的週二早晨。
 - 全 12 章線上閱讀 ｜ [EPUB 下載](/files/pg19-shihu-heixiong-yield-novel.epub) ｜ [單檔 HTML](/files/pg19-shihu-heixiong-yield-novel.html) ｜ [可重現 SQL](/files/pg19-shihu-heixiong-yield-repro.sql)
+
+### [第六部：三套帳本與十天補件](/novel/guimeiyu-chuanshanjia-ma/)
+一紙來自會計師事務所的 10 天補件通知、三家各自經營 20 年的併購帳本，和一場不能延後送件的上櫃查核。
+- 全 12 章線上閱讀 ｜ [EPUB 下載](/files/pg19-guimeiyu-chuanshanjia-ma-novel.epub) ｜ [單檔 HTML](/files/pg19-guimeiyu-chuanshanjia-ma-novel.html) ｜ [可重現 SQL](/files/pg19-guimeiyu-chuanshanjia-ma-repro.sql)

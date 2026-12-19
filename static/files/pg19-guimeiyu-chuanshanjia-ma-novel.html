@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-TW" xml:lang="zh-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>三套帳本與十天補件 — PostgreSQL 19 台灣企業實戰（主檔篇）</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+@media print {
+html {
+color-scheme: light only;
+}
+html, body, pre, code {
+background-color: transparent;
+}
+body, a, a:visited, blockquote {
+color: black;
+}
+pre, code {
+padding: 0;
+}
+p, h2, h3 {
+orphans: 3;
+widows: 3;
+}
+h2, h3, h4 {
+page-break-after: avoid;
+}
+} </style>
+  <style type="text/css">body {
+font-family: "Noto Serif CJK TC", "Source Han Serif TC", Georgia, serif;
+line-height: 1.9;
+color: #1f2328;
+max-width: 780px;
+margin: 0 auto;
+padding: 2rem 1.5rem 4rem;
+background: #faf9f6;
+}
+h1, h2, h3 {
+font-family: "Noto Sans CJK TC", "PingFang TC", sans-serif;
+color: #111827;
+line-height: 1.35;
+}
+h1 { font-size: 1.65rem; margin-top: 2.8rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.45rem; }
+p { margin: 1.05rem 0; text-align: justify; }
+pre {
+background: #161b22;
+color: #e6edf3;
+padding: 1rem 1.15rem;
+border-radius: 8px;
+overflow-x: auto;
+font-size: 0.88rem;
+line-height: 1.55;
+}
+code {
+font-family: "JetBrains Mono", "Fira Code", monospace;
+font-size: 0.9em;
+}
+nav#TOC {
+background: #f3f1ec;
+padding: 1.2rem 1.5rem;
+border-radius: 8px;
+margin: 1.5rem 0 2.5rem;
+}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">三套帳本與十天補件 — PostgreSQL 19
+台灣企業實戰（主檔篇）</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#三套帳本與十天補件" id="toc-三套帳本與十天補件">三套帳本與十天補件</a></li>
+<li><a href="#第一章十天補件通知" id="toc-第一章十天補件通知">第一章：十天補件通知</a></li>
+<li><a href="#第二章17.0-的安全假象" id="toc-第二章17.0-的安全假象">第二章：17.0% 的安全假象</a></li>
+<li><a href="#第三章錯了一碼的統一編號" id="toc-第三章錯了一碼的統一編號">第三章：錯了一碼的統一編號</a></li>
+<li><a href="#第四章同一條路的四種寫法" id="toc-第四章同一條路的四種寫法">第四章：同一條路的四種寫法</a></li>
+<li><a href="#第五章衝破-30-的紅線" id="toc-第五章衝破-30-的紅線">第五章：衝破 30% 的紅線</a></li>
+<li><a href="#第六章舊傳票裡的錯別字" id="toc-第六章舊傳票裡的錯別字">第六章：舊傳票裡的錯別字</a></li>
+<li><a href="#第七章三層深的規格泥沼" id="toc-第七章三層深的規格泥沼">第七章：三層深的規格泥沼</a></li>
+<li><a href="#第八章不覆蓋原欄位的深度合併" id="toc-第八章不覆蓋原欄位的深度合併">第八章：不覆蓋原欄位的深度合併</a></li>
+<li><a href="#第九章會計師要的變更清單" id="toc-第九章會計師要的變更清單">第九章：會計師要的變更清單</a></li>
+<li><a href="#第十章一億元的分毫不差" id="toc-第十章一億元的分毫不差">第十章：一億元的分毫不差</a></li>
+<li><a href="#第十一章第七天的補件簽收" id="toc-第十一章第七天的補件簽收">第十一章：第七天的補件簽收</a></li>
+<li><a href="#第十二章三座廠房同一本帳" id="toc-第十二章三座廠房同一本帳">第十二章：三座廠房同一本帳</a></li>
+</ul>
+</nav>
+<h1 id="三套帳本與十天補件">三套帳本與十天補件</h1>
+<p><strong>PostgreSQL 19 台灣企業實戰（主檔篇）</strong></p>
+<p>作者：謙哥 × RustBoy</p>
+<hr />
+<p>一場上櫃前 10 天補件倒數、三家各自經營 20 年的併購帳本，和一份表面
+16.8% 卻暗藏紅線的供應商報表。全書 12 章所有主檔歸戶與 JSONB
+稽核數據皆經 PostgreSQL 19.0 與 Rust 原生版櫻花鉤吻鮭
+<code>guimeiyu 0.1.0</code>、穿山甲 <code>chuanshanjia 0.1.0</code>
+實測驗證，隨書附完整可重現 SQL 測試套件。</p>
+<hr />
+<h1 id="第一章十天補件通知">第一章：十天補件通知</h1>
+<p>桃園龜山工業區的午後下了場細雨。康盛醫材集團五樓財務會議室裡，長桌中央攤著三份裝訂整齊的年度進貨明細——分別來自龜山母公司康盛、去年底剛併進來的台中永安生技，以及高雄宏達醫材。</p>
+<p>桌子另一端坐著四大會計師事務所的查核協理承翰。他把一份貼滿黃色索引標籤的備忘錄推過桌面。</p>
+<p>「距離上櫃送件前最後一次實地查核，剩下 10
+個日曆天。」承翰語氣客氣，字句卻沒有轉圜空間，「我們抽核三家公司的合併採購帳本，有三個問題必須在
+10
+天內補齊可重現的底稿。第一，單一供應商合併進貨集中度；第二，供應商統編與聯絡人資料的有效性檢核；第三，醫材規格變更的
+JSONB 稽核軌跡。」</p>
+<p>財務長美玲翻開自己手邊的合併試算表，眉頭微微揚起：「承翰，第一項我們上週已經算過了。三家公司今年合併採購總額剛好
+1 億元，單一供應商金額最高的是中科精密滅菌，1,700 萬元，佔比
+17.0%。第二名是台灣精微醫療器材，1,680 萬元，佔比 16.8%。全都遠低於 30%
+的進貨集中度揭露紅線。」</p>
+<p>承翰沒有直接反駁，只是從自己那份備忘錄裡抽出三張影印發票，排在美玲面前。</p>
+<p>「這三張發票，一張開給康盛，賣方寫『台灣精微醫療器材股份有限公司』；一張開給永安，賣方寫『臺灣精微醫療器材(股)公司』；第三張開給宏達，賣方寫『台灣精微醫療器材（股）』，而且宏達帳上登記的統編尾碼多了一號。」承翰指著三張發票上的地址欄，「一個寫臺北市松仁路100號5樓，一個用全形數字１００號５樓，一個寫5F。如果你們沒把三家公司各自經營
+20 年的主檔分身歸戶，這張 16.8% 的報表我們沒辦法簽字。」</p>
+<p>美玲盯著那三張發票，背脊慢慢挺直。三筆金額加起來已經超過 3,700
+萬元。</p>
+<p>靠窗邊坐著的資訊協理明憲接過話：「我們問過兩家外聘資料顧問。他們報價
+680 萬元，要建一座 Spark 叢集把三套 ERP 匯進 PostgreSQL 19
+的主檔與醫材規格全部搬出去跑 Python 清洗跟模糊比對，工期開 12 週。」</p>
+<p>「我們沒有 12 週。」美玲合上資料夾，看著明憲，「只有 10
+天。送件一延就是半年。」</p>
+<p>明憲拿起身邊的手機：「那我們別把資料搬出去了。我找以前認識的老朋友謙哥，跟他的搭檔
+RustBoy 過來一趟。」</p>
+<h1 id="第二章17.0-的安全假象">第二章：17.0% 的安全假象</h1>
+<p>隔天早上九點，謙哥跟 RustBoy
+坐在康盛的資訊機房外的小會議室裡。三家公司合併後的暫存庫已經匯入一台
+PostgreSQL 19.0 唯讀分析主機，表名叫做
+<code>raw_vendors</code>，另外還有兩張存著醫療耗材 JSONB
+規格與採購明細的表：<code>device_specs</code> 與
+<code>consolidated_po_docs</code>。</p>
+<p>美玲把昨天財務部跑出來的表面佔比 SQL 投影出來。語法乾淨、沒有
+bug，卻藏著併購整合裡最致命的盲區——直接用原始字串
+<code>vendor_name</code> 當成供應商身分。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    vendor_name,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    entity,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    annual_spend,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(<span class="fl">100.0</span> <span class="op">*</span> annual_spend <span class="op">/</span> <span class="fu">sum</span>(annual_spend) <span class="kw">OVER</span> (), <span class="dv">2</span>) <span class="kw">AS</span> naive_share_pct</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> raw_vendors</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> annual_spend <span class="kw">DESC</span>;</span></code></pre></div>
+<p>畫面上的 8 列數字看起來和平無害：</p>
+<ul>
+<li><code>中科精密滅菌有限公司</code>（YA）：1,700
+萬元，<code>17.00%</code></li>
+<li><code>台灣精微醫療器材股份有限公司</code>（HQ）：1,680
+萬元，<code>16.80%</code></li>
+<li><code>南科潔淨包材有限公司</code>（HD）：1,520
+萬元，<code>15.20%</code></li>
+<li><code>永豐高分子生醫股份有限公司</code>（HQ）：1,450
+萬元，<code>14.50%</code></li>
+<li><code>臺灣精微醫療器材(股)公司</code>（YA）：1,120
+萬元，<code>11.20%</code></li>
+<li><code>台灣精微醫療器材（股）</code>（HD）：940
+萬元，<code>9.40%</code></li>
+<li><code>永豐高分子生醫（股）公司</code>（YA）：830
+萬元，<code>8.30%</code></li>
+<li><code>南科潔淨包材(股)公司</code>（HQ）：760
+萬元，<code>7.60%</code></li>
+</ul>
+<p>「這不是三家公司的工程師偷懶。」明憲苦笑著解釋，「康盛、永安、宏達各自獨立跑了
+20
+年。台中老會計習慣打『臺灣』配半形括號，高雄那邊為了省字數直接把『公司』兩個字省掉。上個月我們把三套系統倒進同一座
+PostgreSQL 19，結果 <code>GROUP BY vendor_name</code>
+一跑，同一家上游廠商被拆成了三個陌生人。」</p>
+<p>「所以外聘顧問才說要把整張表拉出去寫 Python
+跑正則跟比對。」美玲皺眉，「但光資料出庫、寫清洗腳本、再倒回資料庫驗證，顧問說沒三個月收不完。」</p>
+<p>謙哥看著終端機畫面，語氣很平靜：「資料就躺在 PostgreSQL 19
+的記憶體裡，為什麼要把它序列化搬出去給另一套叢集算完再搬回來。我們裝兩支
+Rust 原生擴充進這台主機：櫻花鉤吻鮭 <code>guimeiyu 0.1.0</code>
+處理中文主檔、繁簡全半形、台灣統編與模糊聚類；穿山甲
+<code>chuanshanjia 0.1.0</code> 處理 JSONB
+清洗、深度合併與差異稽核。兩支都是純函式，直接在資料庫記憶體裡貼近資料執行，不建外部管線，也不改原始帳本。」</p>
+<p>RustBoy
+已經把兩支擴充載入完畢：「第一關先別急著合併名稱。先抓出哪幾筆連最基本的台灣統編跟身分證檢核都沒過。」</p>
+<h1 id="第三章錯了一碼的統一編號">第三章：錯了一碼的統一編號</h1>
+<p>美玲原本以為，就算公司名稱寫法五花八門，只要用八位數統一編號
+<code>GROUP BY tax_id</code> 就能直接歸戶。</p>
+<p>「我們試過了。」明憲搖頭，「結果宏達那筆 940
+萬元還是沒有併進台灣精微醫療，因為宏達帳上的統編長得不一樣。」</p>
+<p>RustBoy 在 PostgreSQL 19 裡直接對 <code>raw_vendors</code>
+呼叫櫻花鉤吻鮭的兩支台灣證號檢核純函式：<code>guimeiyu_tw_tax_id_valid</code>
+與 <code>guimeiyu_tw_national_id_valid</code>。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">id</span>, entity, vendor_name, tax_id,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    guimeiyu_tw_tax_id_valid(tax_id) <span class="kw">AS</span> tax_ok,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    contact_nid,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    guimeiyu_tw_national_id_valid(contact_nid) <span class="kw">AS</span> nid_ok</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> raw_vendors</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> <span class="kw">id</span>;</span></code></pre></div>
+<p>查詢不到 3 毫秒就回傳了結果。全表 8 筆紀錄裡，7
+筆的統編與聯絡人身分證字號雙雙回傳 <code>true</code>，唯獨第 3
+筆——宏達醫材的 <code>台灣精微醫療器材（股）</code>——亮起兩個刺眼的
+<code>false</code>：</p>
+<ul>
+<li>登記統編
+<code>24536807</code>：<code>tax_ok = false</code>（正確統編應為
+<code>24536806</code>，尾碼手打錯了一號）。</li>
+<li>聯絡人身分證
+<code>A123456788</code>：<code>nid_ok = false</code>（同樣是尾碼錯了一號，正確應為
+<code>A123456789</code>）。</li>
+</ul>
+<p>「難怪用 <code>tax_id</code> 怎麼合都合不起來。」美玲看著那兩個
+<code>false</code>，立刻拿起電話請高雄廠財務調出當年的建檔申請單，「十幾年前舊系統沒有驗證檢查碼，採購助理建檔時把
+<code>6</code> 打成 <code>7</code>，這張幽靈帳號就這樣在宏達的 ERP
+裡掛了 8 年，每年進出近千萬元。」</p>
+<p>「如果這件事不是我們今天自己抓出來，而是會計師抽核發票正本時發現，」承翰在旁邊雖然還沒到場，美玲心裡已經有數，「內控缺失報告會直接寫進公開說明書。」</p>
+<p>謙哥點點頭：「統編不能當唯一鍵，因為歷史資料裡永遠會有打錯字的統編。接下來我們把公司名稱跟台灣地址送進正規化純函式，讓系統先把同一家公司的皮剝乾淨。」</p>
+<h1 id="第四章同一條路的四種寫法">第四章：同一條路的四種寫法</h1>
+<p>在台灣的企業主檔裡，中文名稱與地址的變體遠比英文麻煩。光是「台」與「臺」、全形數字「１００」與半形「100」、「5F」與「5樓」、「股份有限公司」與「(股)公司」，就足以讓標準字串比對全軍覆沒。</p>
+<p>RustBoy 沒有寫任何複雜的正規表示式取代鏈，直接呼叫
+<code>guimeiyu_normalize_tw_company</code> 與
+<code>guimeiyu_normalize_tw_address</code>。</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">id</span>, entity,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    vendor_name,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    guimeiyu_normalize_tw_company(vendor_name) <span class="kw">AS</span> norm_company,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    guimeiyu_normalize_tw_address(address) <span class="kw">AS</span> norm_addr</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> raw_vendors</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> <span class="kw">id</span>;</span></code></pre></div>
+<p>螢幕上跳出的結果讓明憲愣了一秒。原本 8
+筆長相各異的紀錄，在正規化欄位裡瞬間收斂得乾乾淨淨：</p>
+<ul>
+<li>第 1、2、3 筆（HQ、YA、HD）：
+<ul>
+<li>公司名稱全部收斂成 <code>台灣精微醫療器材</code></li>
+<li>地址全部收斂成
+<code>台北市信義區松仁路100號5樓</code>（全形數字、<code>臺</code>、<code>5F</code>
+一次拉平）</li>
+</ul></li>
+<li>第 4、5 筆（HQ、YA）：
+<ul>
+<li>公司名稱收斂成 <code>永豐高分子生醫</code></li>
+<li>地址收斂成 <code>桃園市龜山區文化一路88號</code></li>
+</ul></li>
+<li>第 6、7 筆（HD、HQ）：
+<ul>
+<li>公司名稱收斂成 <code>南科潔淨包材</code></li>
+<li>地址收斂成 <code>台南市新市區南科三路18號</code></li>
+</ul></li>
+<li>第 8 筆（YA）：
+<ul>
+<li>公司名稱收斂成 <code>中科精密滅菌</code></li>
+<li>地址收斂成 <code>台中市大雅區科雅路22號</code></li>
+</ul></li>
+</ul>
+<p>「連 <code>5F</code> 換成 <code>5樓</code>、全形 <code>１００</code>
+換成半形
+<code>100</code>、還有把『股份有限公司』和『(股)』後綴削掉，全都在一個純函式裡做完。」明憲仔細盯著螢幕，「而且這段
+SQL
+是唯讀查詢，沒有動到原表任何一個字元，會計師隨時可以拿去重跑驗算。」</p>
+<p>「這還只是把字面格式拉齊。」謙哥看著畫面右側的金額欄，「現在用聚類函式把它們正式歸戶，看看我們真正的進貨集中度到底是多少。」</p>
+<h1 id="第五章衝破-30-的紅線">第五章：衝破 30% 的紅線</h1>
+<p>RustBoy 把正規化後的公司名稱陣列送進櫻花鉤吻鮭的去重分群函式
+<code>guimeiyu_dedup_clusters</code>，設定相似度門檻
+<code>0.85</code>，在同一條 SQL 裡把分身歸戶並重新加總年度採購金額。</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> clustered <span class="kw">AS</span> (</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        v.<span class="kw">id</span>, v.entity, v.vendor_name, v.annual_spend,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        guimeiyu_normalize_tw_company(v.vendor_name) <span class="kw">AS</span> norm_name,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        c.cluster_id</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> (</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        <span class="kw">SELECT</span> array_agg(<span class="kw">id</span> <span class="kw">ORDER</span> <span class="kw">BY</span> <span class="kw">id</span>) <span class="kw">AS</span> ids,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>               guimeiyu_dedup_clusters(</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>                   array_agg(guimeiyu_normalize_tw_company(vendor_name) <span class="kw">ORDER</span> <span class="kw">BY</span> <span class="kw">id</span>),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>                   <span class="fl">0.85</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>               ) <span class="kw">AS</span> clusters</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        <span class="kw">FROM</span> raw_vendors</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    ) g</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">CROSS</span> <span class="kw">JOIN</span> LATERAL unnest(g.ids, g.clusters) <span class="kw">AS</span> c(<span class="kw">id</span>, cluster_id)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">JOIN</span> raw_vendors v <span class="kw">ON</span> v.<span class="kw">id</span> <span class="op">=</span> c.<span class="kw">id</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    cluster_id,</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">min</span>(norm_name) <span class="kw">AS</span> canonical_vendor,</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">AS</span> alias_count,</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(annual_spend) <span class="kw">AS</span> total_spend,</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(<span class="fl">100.0</span> <span class="op">*</span> <span class="fu">sum</span>(annual_spend) <span class="op">/</span> <span class="fu">sum</span>(<span class="fu">sum</span>(annual_spend)) <span class="kw">OVER</span> (), <span class="dv">2</span>) <span class="kw">AS</span> true_share_pct</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> clustered</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> cluster_id</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> total_spend <span class="kw">DESC</span>;</span></code></pre></div>
+<p>結果只有 4 列，卻讓會議室裡的空氣瞬間降了幾度：</p>
+<ul>
+<li>Cluster 1：<code>台灣精微醫療器材</code>（3 個分身合併），總採購金額
+<code>37,400,000</code> 元，真實佔比
+<strong><code>37.40%</code></strong>。</li>
+<li>Cluster 2：<code>永豐高分子生醫</code>（2 個分身合併），總採購金額
+<code>22,800,000</code> 元，真實佔比 <code>22.80%</code>。</li>
+<li>Cluster 3：<code>南科潔淨包材</code>（2 個分身合併），總採購金額
+<code>22,800,000</code> 元，真實佔比 <code>22.80%</code>。</li>
+<li>Cluster 4：<code>中科精密滅菌</code>（1 筆），總採購金額
+<code>17,000,000</code> 元，真實佔比 <code>17.00%</code>。</li>
+</ul>
+<p>美玲盯著第一列那個 <code>37.40%</code>，沉默了將近十秒。</p>
+<p>「16.8% + 11.2% + 9.4% =
+37.4%。」美玲低聲念出這個算式，「原本以為最大供應商只有 17.0%，離 30%
+紅線遠得很。歸戶之後，台灣精微醫療其實佔了我們全集團將近四成採購，而且永豐跟南科也都超過
+22%。」</p>
+<p>「這是壞消息，也是好消息。」謙哥說，「壞消息是你們確實跨過了 30%
+的進貨集中度揭露門檻；好消息是現在才第 2 天，你們還有整整 8
+天可以準備完整的揭露說明、第二供應商評估報告，並主動在公開說明書草稿裡誠實揭露，而不是等送件後被主管機關退件。」</p>
+<p>美玲深吸一口氣，眼神很快恢復冷靜：「對，這比糊裡糊塗送件被抓出來好一萬倍。但三家公司過去
+20
+年還有一大堆歷史傳票，裡面的廠商名稱甚至連字都打錯、字序顛倒，正規化以後也不會完全一樣。那些怎麼辦。」</p>
+<h1 id="第六章舊傳票裡的錯別字">第六章：舊傳票裡的錯別字</h1>
+<p>明憲把過去五年的歷史採購傳票抽了三筆最經典的錯字樣本出來：</p>
+<ul>
+<li>台中廠一張傳票把「醫療器材」打成字序顛倒的
+<code>臺灣精微醫材醫療(股)</code>。</li>
+<li>高雄廠把「高分子」打成同音錯字
+<code>永豐高分籽生醫公司</code>。</li>
+<li>桃園舊系統把「包材」寫成了全稱變體
+<code>南科潔淨包裝材料有限</code>。</li>
+</ul>
+<p>這三種情況，光靠精確正規化都會落空。</p>
+<p>RustBoy 示範了正確的兩段式做法：先用
+<code>guimeiyu_normalize_tw_company</code> 剝除格式雜訊，再直接呼叫
+<code>guimeiyu_best_match</code>、<code>guimeiyu_best_match_score</code>、<code>guimeiyu_fuzzy_match_company</code>
+與
+<code>guimeiyu_damerau_levenshtein</code>（支援相鄰字元交換的編輯距離）在記憶體裡對齊標準主檔。</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> master_list <span class="kw">AS</span> (</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> <span class="dt">ARRAY</span>[<span class="st">&#39;台灣精微醫療器材&#39;</span>,<span class="st">&#39;永豐高分子生醫&#39;</span>,<span class="st">&#39;南科潔淨包材&#39;</span>,<span class="st">&#39;中科精密滅菌&#39;</span>] <span class="kw">AS</span> norm_masters</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    q.typo_input,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    guimeiyu_best_match(guimeiyu_normalize_tw_company(q.typo_input), m.norm_masters, <span class="fl">0.70</span>) <span class="kw">AS</span> best_master,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(guimeiyu_best_match_score(guimeiyu_normalize_tw_company(q.typo_input), m.norm_masters):<span class="ch">:numeric</span>, <span class="dv">4</span>) <span class="kw">AS</span> best_score,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(guimeiyu_fuzzy_match_company(</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        q.typo_input,</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        guimeiyu_best_match(guimeiyu_normalize_tw_company(q.typo_input), m.norm_masters, <span class="fl">0.70</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    ):<span class="ch">:numeric</span>, <span class="dv">4</span>) <span class="kw">AS</span> company_sim,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    guimeiyu_damerau_levenshtein(</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        guimeiyu_normalize_tw_company(q.typo_input),</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        guimeiyu_normalize_tw_company(guimeiyu_best_match(guimeiyu_normalize_tw_company(q.typo_input), m.norm_masters, <span class="fl">0.70</span>))</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    ) <span class="kw">AS</span> dl_dist</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> (<span class="kw">VALUES</span> (<span class="st">&#39;臺灣精微醫材醫療(股)&#39;</span>), (<span class="st">&#39;永豐高分籽生醫公司&#39;</span>), (<span class="st">&#39;南科潔淨包裝材料有限&#39;</span>)) <span class="kw">AS</span> q(typo_input)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="kw">CROSS</span> <span class="kw">JOIN</span> master_list m;</span></code></pre></div>
+<p>三筆錯字全數精準命中對應的標準主檔：</p>
+<ul>
+<li><code>臺灣精微醫材醫療(股)</code> → 命中
+<code>台灣精微醫療器材</code>，相似度 <code>0.8179</code>，編輯距離
+<code>3</code>。</li>
+<li><code>永豐高分籽生醫公司</code> → 命中
+<code>永豐高分子生醫</code>，相似度 <code>0.8048</code>，編輯距離僅
+<code>1</code>。</li>
+<li><code>南科潔淨包裝材料有限</code> → 命中
+<code>南科潔淨包材</code>，相似度 <code>0.7457</code>，編輯距離
+<code>4</code>。</li>
+</ul>
+<p>「這樣就能分層處理了。」美玲很快抓到稽核邏輯，「相似度 0.85
+以上直接自動歸戶；落在 0.70 到 0.85
+之間的錯字清單吐給採購主管人工複核簽名。整套規則全寫在 SQL
+裡，會計師隨時抽哪一筆都能看到原始名稱、正規化名稱、相似度分數跟編輯距離。」</p>
+<p>第一道和第二道關卡，在短短兩天內已經完全收斂。</p>
+<p>真正棘手的第三道關卡，正躺在 <code>device_specs</code>
+表裡的幾萬份醫材 JSONB 規格書裡。</p>
+<h1 id="第七章三層深的規格泥沼">第七章：三層深的規格泥沼</h1>
+<p>醫療器材產業跟一般零售業不同，每一款導管、敷料、滅菌包材都要向衛福部食藥署（TFDA）查驗登記，產品規格書裡裝著材質等級、環氧乙烷（EO）滅菌週期、驗證狀態、包裝數量與許可證字號。</p>
+<p>康盛、永安、宏達三家公司原本各自把規格存成不同格式的結構化檔案，併購後為了趕進度，全部塞進
+PostgreSQL 19 的 <code>device_specs</code> 表，欄型都是
+<code>jsonb</code>。</p>
+<p>明憲把主力產品 <code>MED-CATH-01</code>（醫療級 TPU
+導管）的原始規格撈出來，皺著眉指給大家看：</p>
+<ul>
+<li><code>material</code> 底下混著已廢棄的
+<code>&quot;legacy_code&quot;: null</code>。</li>
+<li><code>sterilization</code> 底下掛著空字串
+<code>&quot;note&quot;: &quot;&quot;</code>。</li>
+<li><code>certs</code> 陣列中間夾著一顆無意義的
+<code>null</code>：<code>[&quot;ISO-13485&quot;, null, &quot;TFDA-Class-II&quot;]</code>。</li>
+<li><code>packaging</code> 底下多了一個空物件
+<code>&quot;empty_meta&quot;: {}</code>。</li>
+<li>更麻煩的是，研發部今年剛核准了一份規格補丁
+<code>patch_spec</code>（把材質從 <code>USP-VI</code> 升級成
+<code>USP-VI-Bio</code>、滅菌時間從 <code>180</code> 分鐘調到
+<code>210</code> 分鐘、補上 <code>validated: true</code>
+與食藥署許可證字號 <code>衛部醫器製字第008812號</code>）。如果用
+PostgreSQL 內建的 <code>||</code> 運算子直接合併，整個巢狀的
+<code>material</code> 和 <code>sterilization</code>
+物件會被整塊蓋掉，原本的 <code>&quot;polymer&quot;: &quot;TPU&quot;</code> 跟
+<code>&quot;method&quot;: &quot;EO&quot;</code> 會當場蒸發。</li>
+</ul>
+<p>「以前碰到這種三層巢狀 JSONB 清洗加深度合併，我們得寫一支 Python
+批次腳本把整張表讀出來遞迴洗完再 UPDATE
+回去。」明憲嘆了口氣，「一來一回又要建暫存庫又要寫單元測試，10
+天根本不夠。」</p>
+<p>「不必拉出資料庫。」RustBoy 切回終端機，「穿山甲
+<code>chuanshanjia 0.1.0</code> 就是專門在 PostgreSQL 記憶體裡處理巢狀
+JSONB 的純函式庫。」</p>
+<h1 id="第八章不覆蓋原欄位的深度合併">第八章：不覆蓋原欄位的深度合併</h1>
+<p>RustBoy 在一條 SELECT
+語句裡，把穿山甲的四支純函式串成一條函數式管線：<code>csj_max_depth</code>
+量出巢狀深度、<code>csj_strip_nulls_deep</code> 連同陣列裡的
+<code>null</code> 一併清乾淨、<code>csj_strip_empty</code>
+摘掉空字串與空物件、再用 <code>csj_deep_merge</code>
+做遞迴深度合併，最後順手用 <code>csj_flatten</code>
+攤平成會計師最愛看的點號鍵值表。</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    sku,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    csj_max_depth(base_spec) <span class="kw">AS</span> raw_depth,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    csj_strip_empty(csj_strip_nulls_deep(base_spec, <span class="kw">true</span>)) <span class="kw">AS</span> cleaned_base,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    csj_deep_merge(</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        csj_strip_empty(csj_strip_nulls_deep(base_spec, <span class="kw">true</span>)),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        patch_spec</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    ) <span class="kw">AS</span> merged_spec,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    csj_flatten(</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        csj_deep_merge(</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>            csj_strip_empty(csj_strip_nulls_deep(base_spec, <span class="kw">true</span>)),</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>            patch_spec</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        ),</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;.&#39;</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    ) <span class="kw">AS</span> flattened_spec</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> device_specs;</span></code></pre></div>
+<p>不到 2 毫秒，四個結果一次攤開：</p>
+<ol type="1">
+<li><code>raw_depth</code> 精準回報 <code>3</code> 層。</li>
+<li><code>cleaned_base</code> 自動把
+<code>legacy_code: null</code>、陣列裡的
+<code>null</code>、<code>note: &quot;&quot;</code> 與 <code>empty_meta: {}</code>
+全部拿掉，只留下乾淨有效的規格欄位。</li>
+<li><code>merged_spec</code> 完美保留了
+<code>material.polymer = &quot;TPU&quot;</code> 與
+<code>sterilization.method = &quot;EO&quot;</code>，同時把 <code>grade</code>
+升級成 <code>&quot;USP-VI-Bio&quot;</code>、<code>cycle_min</code> 更新成
+<code>210</code>，並補上
+<code>supplier_lot</code>、<code>validated: true</code> 與
+<code>tfda_license</code>。</li>
+<li><code>flattened_spec</code>
+直接轉成扁平的點號結構（<code>material.grade</code>、<code>sterilization.cycle_min</code>、<code>tfda_license</code>），讓財務與品保不用自己拆巢狀物件，匯出
+Excel 就能一眼核對。</li>
+</ol>
+<p>「整個過程沒有任何副作用，原欄位 <code>base_spec</code>
+一字未動。」謙哥指了指那條串接起來的純函式語法，「這就是函數式思維放進資料庫的好處：每一步輸入一個
+JSONB、輸出一個新
+JSONB，直接串起來算完，不用把幾萬份規格書序列化傳去應用層再傳回來。」</p>
+<p>明憲盯著螢幕，忍不住問：「那會計師要的『變更稽核軌跡』呢。承翰昨天特別交代，他不只想看最新規格，他要知道跟去年查核版相比，到底改了哪幾個欄位、原本是什麼、現在是什麼。」</p>
+<h1 id="第九章會計師要的變更清單">第九章：會計師要的變更清單</h1>
+<p>第四天下午，承翰帶著兩位查核員提前來到康盛做期中進度檢視。</p>
+<p>他一坐下，開門見山就要看醫材規格從去年版（<code>audit_prev</code>）到今年合併版（<code>audit_curr</code>）的差異稽核底稿。過去很多公司在這一關只能交出兩份厚厚的
+JSON 印表，叫查核員自己一行一行肉眼比對，光抽樣 30
+個品號就得耗掉兩天。</p>
+<p>RustBoy
+直接在投影幕上跑出穿山甲的三支差異比對純函式：<code>csj_diff_summary</code>、<code>csj_changed_keys</code>
+與 <code>csj_diff</code>。</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> added, removed, changed, total_diffs, is_equal</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> device_specs, LATERAL csj_diff_summary(audit_prev, audit_curr);</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> csj_changed_keys(audit_prev, audit_curr) <span class="kw">AS</span> changed_top_keys</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> device_specs;</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> path, op, old_val, new_val</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> device_specs, LATERAL csj_diff(audit_prev, audit_curr)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> path;</span></code></pre></div>
+<p>三段輸出像帳冊一樣整齊地排在螢幕上：</p>
+<ul>
+<li>摘要：<code>added = 2</code>、<code>removed = 0</code>、<code>changed = 3</code>、<code>total_diffs = 5</code>、<code>is_equal = false</code>。</li>
+<li>異動頂層鍵：<code>{material, sterilization, tfda_license, unit_cost}</code>。</li>
+<li>逐欄差異明細（5 筆）：
+<ul>
+<li><code>$.material.grade</code>：<code>changed</code>，<code>&quot;USP-VI&quot;</code>
+→ <code>&quot;USP-VI-Bio&quot;</code></li>
+<li><code>$.sterilization.cycle_min</code>：<code>changed</code>，<code>180</code>
+→ <code>210</code></li>
+<li><code>$.sterilization.validated</code>：<code>added</code>，<code>true</code></li>
+<li><code>$.tfda_license</code>：<code>added</code>，<code>&quot;衛部醫器製字第008812號&quot;</code></li>
+<li><code>$.unit_cost</code>：<code>changed</code>，<code>142.5</code> →
+<code>138.0</code></li>
+</ul></li>
+</ul>
+<p>承翰看著那五列帶完整 JSONPath
+路徑與新舊值對照的輸出，眉頭明顯舒展開來。</p>
+<p>「<code>unit_cost</code> 從 <code>142.5</code> 降到
+<code>138.0</code>，材質升級卻反而降了單位成本，而且滅菌驗證跟許可證字號都補齊了。」承翰點了點頭，「這五筆差異直接就是我們工作底稿要的格式。而且你們沒有用外部黑箱腳本拼出來，是資料庫直接從歷史快照對出來的。」</p>
+<p>他轉頭看了美玲一眼：「還有最後一件事。剛剛供應商歸戶完總金額是 1
+億元，但我需要用合併後的採購單明細 JSONB
+檔，獨立覆核一次加權成本總額是不是分毫不差。」</p>
+<h1 id="第十章一億元的分毫不差">第十章：一億元的分毫不差</h1>
+<p>在查核現場，總帳跟明細帳只要差了一百塊，整份底稿就得打掉重算。</p>
+<p>康盛把三家公司歸戶後的採購單明細存在
+<code>consolidated_po_docs</code> 表的 <code>line_items</code> JSONB
+陣列裡，每筆明細記著歸戶後的供應商群組
+<code>vendor_group</code>、採購數量 <code>qty</code>、單價
+<code>unit_cost</code> 與行金額 <code>amount</code>。</p>
+<p>如果照傳統做法，要把 JSONB 陣列拆開
+<code>jsonb_array_elements</code>、轉型、群組加總、再另外算一次數量乘單價的總和。RustBoy
+直接呼叫穿山甲的三支陣列聚合純函式：<code>csj_array_group_sum</code>、<code>csj_array_weighted_sum</code>
+與
+<code>csj_array_stats</code>，在記憶體內一次完成分組核對與統計檢核。</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    csj_array_group_sum(line_items, <span class="st">&#39;vendor_group&#39;</span>, <span class="st">&#39;amount&#39;</span>) <span class="kw">AS</span> spend_by_group,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(csj_array_weighted_sum(line_items, <span class="st">&#39;unit_cost&#39;</span>, <span class="st">&#39;qty&#39;</span>):<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> total_cost_check</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> consolidated_po_docs;</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> n, <span class="fu">sum</span>, <span class="fu">round</span>(mean:<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> mean_amt, <span class="fu">round</span>(<span class="fu">median</span>:<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> median_amt, <span class="fu">min</span>, <span class="fu">max</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> consolidated_po_docs, LATERAL csj_array_stats(line_items, <span class="st">&#39;amount&#39;</span>);</span></code></pre></div>
+<p>螢幕上回傳的數字乾乾淨淨，一毛不差：</p>
+<ul>
+<li>各歸戶群組進貨加總：
+<ul>
+<li><code>台灣精微醫療器材</code>：<code>37,400,000</code></li>
+<li><code>永豐高分子生醫</code>：<code>22,800,000</code></li>
+<li><code>南科潔淨包材</code>：<code>22,800,000</code></li>
+<li><code>中科精密滅菌</code>：<code>17,000,000</code></li>
+</ul></li>
+<li>數量乘單價加權總和
+<code>total_cost_check</code>：<strong><code>100,000,000.00</code></strong>（正好
+1 億元整，與行金額加總 <code>sum = 100,000,000</code> 分毫不差）。</li>
+<li>8 筆合併明細統計：平均 <code>12,500,000.00</code> 元、中位數
+<code>12,850,000.00</code> 元、最小 <code>7,600,000</code> 元、最大
+<code>17,000,000</code> 元。</li>
+</ul>
+<p>承翰把平板上的檢核清單一格一格勾完，合上筆電。</p>
+<p>「從 16.8% 表面報表，一路追到 37.4% 真實集中度、宏達錯位統編、三層
+JSONB 差異稽核，再到 1 億元明細加權覆核。」承翰看著美玲，「這些 SQL
+語法跟輸出結果，請直接附在補件包裡。我們下週一回事務所簽核。」</p>
+<h1 id="第十一章第七天的補件簽收">第十一章：第七天的補件簽收</h1>
+<p>原本以為要硬撐到第 10 天深夜的補件工作，在第 7
+天下午三點就提前打包完畢。</p>
+<p>康盛沒有花那 680 萬元建外部 Spark
+叢集，也沒有把敏感的併購供應商底價和醫材規格倒去任何外部伺服器。整套查核補件，最後凝結成一份不到三百行的可重現
+SQL 腳本，直接在公司機房內的 PostgreSQL 19.0 執行，整輪跑完不到 100
+毫秒。</p>
+<p>第七天下午，美玲把補件包正式寄出給會計師事務所，順手把針對「台灣精微醫療器材
+37.4% 集中度」的風險揭露與備援供應商計畫一併送進董事會。</p>
+<p>「其實最讓我鬆一口氣的，不是省下 680
+萬。」美玲端了兩杯烏龍茶放進小會議室，「是昨天台中跟高雄兩位老採購主管看到那張歸戶清單的時候，誰都沒吵架。因為系統沒有批評誰建檔不規範，只是把三個名字跟同一個松仁路地址攤開，大家一看就服氣。」</p>
+<p>明憲已經把櫻花鉤吻鮭的統編與身分證檢核加進新供應商建檔的
+<code>CHECK</code> 約束裡，也把穿山甲的 <code>csj_diff</code>
+接進每日醫材規格變更的自動化稽核視圖。從下個月起，任何一筆寫錯檢查碼的統編都進不了資料庫，任何一次醫材規格改動都會自動留下一份帶
+JSONPath 的差異清單。</p>
+<h1 id="第十二章三座廠房同一本帳">第十二章：三座廠房同一本帳</h1>
+<p>週五傍晚，雨停了，龜山工業區的天邊露出一條淡橘色的雲縫。</p>
+<p>會計師事務所傳來確認函：康盛醫材集團上櫃前補件全數通過複核，原訂本季送件排程照常推進，無須延期。</p>
+<p>明憲送謙哥跟 RustBoy
+走到電梯口，手裡還拿著一份剛印出來的系統架構簡圖——上面原本畫了一大塊寫著「外部
+ETL 清洗叢集」的虛線方框，現在被他用紅筆俐落地劃掉了。</p>
+<p>「以前我們總覺得，主檔去重、繁簡正規化、JSONB
+結構比對這些事，一定要把資料倒出來交給外面的大平台或 Python
+服務才算得動。」明憲看著那張簡圖，「跑完這七天才發現，真正拖慢專案的從來不是演算法，而是把資料搬出資料庫、轉格式、再搬回來的那些來回折騰。」</p>
+<p>「櫻花鉤吻鮭跟穿山甲的設計初衷本來就很單純。」謙哥按下電梯按鈕，「用純函式的觀念，讓字串正規化、模糊比對跟
+JSONB 差異演算直接在 PostgreSQL
+的記憶體裡貼近資料執行。資料留在原地，規則寫成標準
+SQL，不管是工程師還是會計師，隨時重跑都能拿到一模一樣的答案。」</p>
+<p>電梯門緩緩打開。明憲笑著點頭：「等我們上櫃掛牌那天，我一定把那份 100
+毫秒跑完的補件 SQL 裱框掛在機房牆上。」</p>
+<p>「先別急著裱框，」謙哥走進電梯，回頭笑了一下，「留著下一次併購的時候，直接拿出來重跑就好。」</p>
+</body>
+</html>

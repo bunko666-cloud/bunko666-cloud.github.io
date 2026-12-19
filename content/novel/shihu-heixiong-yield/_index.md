@@ -32,4 +32,4 @@ ShowToc: false
 
 ---
 
-[← 回到技術小說總覽](/novel/) ｜ [← 第四部：超過八度的那四十七分鐘](/novel/yunbao-cold-chain/)
+[← 回到技術小說總覽](/novel/) ｜ [← 第四部：超過八度的那四十七分鐘](/novel/yunbao-cold-chain/) ｜ [第六部：三套帳本與十天補件 →](/novel/guimeiyu-chuanshanjia-ma/)
