@@ -348,8 +348,12 @@ Python
 <code>EXPLAIN (ANALYZE, BUFFERS)</code>
 的數字印在下方：十題全部命中正確口徑，沒有一顆六分閥混進四分閥的前三名，熱快取中位數耗時
 <strong>4.2 毫秒</strong>。</p>
-<p>啟文盯著最後那兩行
-<code>JOIN parts p</code>，點了點頭：「最省事的還不是這四點二毫秒，是查出來的瞬間就能直接跟
+<p>啟文盯著那段
+<code>guimeiyu_jaro_winkler(guimeiyu_normalize_cjk(...))</code>
+和最後兩行
+<code>JOIN parts p</code>，點了點頭：「我剛看懂這套台灣野生動物套件的思路了。你們不是在寫傳統預存程序，是用函數式純函式的觀念，把正規化、相似度比對和融合全留在資料庫記憶體裡貼著資料直接算——資料根本不用序列化傳出去給
+Python 跑迴圈，省掉的不只是網路來回，連中間暫存物件都沒機會膨脹。」</p>
+<p>「對，運算往資料靠攏，而不是把幾萬筆資料搬出去再搬回來。」謙哥回了一句，「而且查出來的瞬間就能直接跟
 <code>parts</code> 表在同一個交易快照裡關聯，不用拿著外部引擎吐回來的 ID
 再回頭打第二次查詢。」</p>
 <p>「而且切塊表回到同一顆資料庫之後，」宜靜順手把白板上的第二關圈起來，「昨天那個怎麼防都防不完的跨區權限破口，現在終於有地方上鎖了。」</p>
@@ -490,8 +494,10 @@ CTE 會開始吃力？」</p>
 <code>COMMIT</code>。提交完成的下一秒，老陳在對話框裡重送同一題，原本排第一的缺貨料號立刻退場，第二順位的現貨替代料自動頂上。</p>
 <p>「這樣業務才敢直接把螢幕上的清單轉給客戶。」老陳點了點頭，端起保溫杯喝了一口烏龍茶。</p>
 <p>下午，宜靜把過去三個月舊版報價助理的使用日誌也匯進了測試庫。她和啟文一直好奇：這套系統當初回應那麼快，為什麼上線後一個月，業務實際轉出報價單的比例始終拉不上來。</p>
-<p>RustBoy 用台灣野生動物工具包裡的 <code>meihualu_portable</code>，在
-PostgreSQL 19 裡直接拉出一張漏斗轉換表：</p>
+<p>過去這種漏斗分析得把幾十萬筆行為日誌匯出成檔案或拉進外部服務跑批次；這次
+RustBoy 直接呼叫台灣野生動物工具包裡的
+<code>meihualu_portable</code>，以無副作用的純函式管線在 PostgreSQL 19
+記憶體裡就地算完，只把最終四列數字吐出來：</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> step_idx,</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>       users_reached</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> meihualu_funnel_counts(</span>
@@ -532,7 +538,9 @@ ERP 出貨單共用同一份假日表。</p>
 <p>星期天晚上七點，針對老陳提的那個好問題，宜靜、承翰和 RustBoy
 在匯入暫存表進正式價目表前加了一道統計防呆閘門。</p>
 <p>利用台灣野生動物工具包裡的 <code>shihu_portable</code> 與
-<code>heixiong_portable</code>，在匯入審核階段直接以同品類的中位數與四分位距異常值偵測，把偏離歷史行情的異常報價先攔在暫存區，由採購主管複核確認才放行進主表：</p>
+<code>heixiong_portable</code>，一樣延續函數式組合的思路——不把整張歷史價格表拉出資料庫外，而是直接在
+PostgreSQL
+記憶體裡算出同品類中位數與四分位距異常值，把偏離行情的異常報價就地攔在暫存區，由採購主管複核確認才放行進主表：</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> price_stats <span class="kw">AS</span> (</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> category_id,</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>         shihu_median(array_agg(unit_price:<span class="ch">:float8</span>)) <span class="kw">AS</span> med_price,</span>
@@ -604,7 +612,7 @@ PostgreSQL 19 的稽核終端機。</p>
 <code>pg_dump</code> 與連續歸檔紀錄。</p>
 <p>傍晚六點，內湖剛下過一場短暫的陣雨，空氣涼爽。啟文帶著宜靜、承翰，拉著謙哥走到瑞光路巷口一家開了十幾年的小居酒屋。</p>
 <p>第一杯生啤酒端上桌時，啟文先舉杯碰了謙哥一下：「這兩週算上了一堂最值錢的課。寫程式寫了二十年，我還是不小心被『看起來很完整的分層架構』給帶著走了。」</p>
-<p>「我們都走過這條路。」謙哥笑著喝了一口，「十年前大家把單機拆微服務，現在大家把單庫拆成四座專用資料庫。工具本身都很好，只是有時候我們忘了先拿真資料測一次——看看手裡這顆核心，其實能扛到哪裡。」</p>
+<p>「我們都走過這條路。」謙哥笑著喝了一口，「十年前大家把單機拆微服務，現在大家把單庫拆成四座專用資料庫，每天忙著把資料搬出資料庫算完再搬回去。其實用函數式的觀念，讓純函式直接在資料庫記憶體裡貼著資料跑，少搬一次資料，效能跟一致性往往就同時回來了。」</p>
 <p>承翰在一旁忍不住笑說：「我比較震驚的是，這兩天跟著你跟 RustBoy
 在測試機上跑驗證，平常我們開會吵兩週的架構爭議，跑完十支實測腳本一個下午就沒人有意見了。」</p>
 <p>宜靜點頭附和：「而且這禮拜我終於連續五天一覺睡到天亮，半夜三點手機沒響過半次。」</p>
