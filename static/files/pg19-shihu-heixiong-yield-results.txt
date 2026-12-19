@@ -1,0 +1,83 @@
+SET
+SET
+CREATE EXTENSION
+CREATE EXTENSION
+DROP SCHEMA
+CREATE SCHEMA
+SET
+CREATE TABLE
+INSERT 0 4
+CREATE TABLE
+INSERT 0 4
+CREATE TABLE
+INSERT 0 1
+=== Q1: shihu_summary / trimmed_mean / iqr / mad — 平均數在說謊 ===
+ chamber_id | chem_batch | mean_nm | median_nm | trimmed10_nm | stddev_nm | iqr_nm | mad_nm | max_nm 
+------------+------------+---------+-----------+--------------+-----------+--------+--------+--------
+ CH-1       | CHEM-A     | 120.033 |   120.000 |      120.030 |     0.179 |  0.225 |  0.100 | 120.40
+ CH-2       | CHEM-A     | 121.971 |   121.150 |      121.760 |     2.231 |  3.275 |  1.250 | 126.80
+ CH-3       | CHEM-B     | 123.371 |   120.100 |      120.075 |    11.263 |  0.225 |  0.100 | 161.60
+ CH-4       | CHEM-B     | 120.050 |   120.050 |      120.050 |     0.141 |  0.150 |  0.100 | 120.30
+(4 rows)
+
+=== Q2: heixiong_outliers_iqr & heixiong_outliers_mad — 抓出 CH-3 探針髒值 ===
+ method | idx | val_nm |    detail    
+--------+-----+--------+--------------
+ IQR    |   7 | 158.20 | high
+ IQR    |  19 | 161.60 | high
+ MAD    |   7 | 158.20 | mod_z=256.98
+ MAD    |  19 | 161.60 | mod_z=279.91
+(4 rows)
+
+=== Q3: heixiong_welch_t vs heixiong_mann_whitney — 還日系 B 批化學液清白 ===
+               test_case                |   m1    |   m2    |  stat  | p_val  
+----------------------------------------+---------+---------+--------+--------
+ CH-1(A) vs CH-3(B) 含髒值 Welch t      | 120.033 | 123.371 | -1.452 | 0.1601
+ CH-1(A) vs CH-3(B) 含髒值 Mann-Whitney |      24 |      24 | -0.857 | 0.3914
+ CH-1(A) vs CH-3(B) 去髒值 Welch t      | 120.033 | 120.050 | -0.347 | 0.7306
+(3 rows)
+
+=== Q4: shihu_percentiles & shihu_histogram — 抓出 CH-2 右偏超標尾巴 ===
+ chamber_id |           p05_25_50_75_95            
+------------+--------------------------------------
+ CH-1       | {119.80,119.90,120.00,120.13,120.30}
+ CH-2       | {119.72,120.18,121.15,123.45,126.01}
+ CH-3       | {119.82,119.98,120.10,120.20,152.52}
+ CH-4       | {119.82,119.98,120.05,120.13,120.29}
+(4 rows)
+
+ bin_index | low_nm | high_nm | count | prop  
+-----------+--------+---------+-------+-------
+         1 | 119.50 |  121.00 |    11 | 0.458
+         2 | 121.00 |  122.50 |     5 | 0.208
+         3 | 122.50 |  124.00 |     3 | 0.125
+         4 | 124.00 |  125.50 |     2 | 0.083
+         5 | 125.50 |  127.00 |     3 | 0.125
+(5 rows)
+
+=== Q5: Pearson vs Spearman vs Kendall — 鎖定 CH-2 RF 反射功率單調漂移 ===
+ clean_pearson | clean_spearman | clean_kendall | noisy_pearson | noisy_spearman | noisy_kendall 
+---------------+----------------+---------------+---------------+----------------+---------------
+        0.9982 |         1.0000 |        1.0000 |        0.0918 |         0.6312 |        0.7273
+(1 row)
+
+=== Q6: heixiong_ols & heixiong_ols_predict — 反推 RF 反射功率紅線 ===
+ n  | slope_nm_per_w | intercept_nm |   r2   | resid_sd | pred_at_5_5w | pred_at_6_0w | spec_limit_rf_w 
+----+----------------+--------------+--------+----------+--------------+--------------+-----------------
+ 24 |         0.7741 |      118.858 | 0.9963 |    0.138 |       123.12 |       123.50 |            6.00
+(1 row)
+
+=== Q7: heixiong_cosine_sim & heixiong_l2_distance — 12 點徑向指紋比對 ===
+   signature_id   |                  description                   | cosine_sim | l2_dist 
+------------------+------------------------------------------------+------------+---------
+ RF_MATCHER_DRIFT | 歷史故障：RF 匹配箱電容老化（邊緣電場過強）    |   0.999917 |   0.300
+ CHUCK_TEMP_TILT  | 歷史故障：靜電吸盤溫控傾斜（對稱雙端微飄）     |   0.809377 |   7.425
+ GAS_FLOW_CLOG    | 歷史故障：氣體噴淋頭堵塞（中心偏深、邊緣偏淺） |   0.196153 |  13.703
+(3 rows)
+
+=== Q8: 更換 RF 匹配箱電容後複測（shihu_weighted_mean + heixiong_mann_whitney） ===
+ post_mean_nm | post_weighted_nm | post_median_nm | post_iqr_nm | pre_vs_post_mw_z | pre_vs_post_mw_p 
+--------------+------------------+----------------+-------------+------------------+------------------
+      120.025 |          120.026 |        120.000 |       0.125 |            3.609 |         0.000307
+(1 row)
+

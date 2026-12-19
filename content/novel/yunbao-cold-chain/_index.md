@@ -32,4 +32,4 @@ ShowToc: false
 
 ---
 
-[← 回到技術小說總覽](/novel/) ｜ [← 第三部：四座資料庫與一個錯誤報價](/novel/ai-truth/)
+[← 回到技術小說總覽](/novel/) ｜ [← 第三部：四座資料庫與一個錯誤報價](/novel/ai-truth/) ｜ [第五部：蝕刻腔體裡的羅生門 →](/novel/shihu-heixiong-yield/)

@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-TW" xml:lang="zh-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>蝕刻腔體裡的羅生門 — PostgreSQL 19 台灣企業實戰（統計篇）</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+@media print {
+html {
+color-scheme: light only;
+}
+html, body, pre, code {
+background-color: transparent;
+}
+body, a, a:visited, blockquote {
+color: black;
+}
+pre, code {
+padding: 0;
+}
+p, h2, h3 {
+orphans: 3;
+widows: 3;
+}
+h2, h3, h4 {
+page-break-after: avoid;
+}
+} </style>
+  <style type="text/css">body {
+font-family: "Noto Serif CJK TC", "Source Han Serif TC", Georgia, serif;
+line-height: 1.9;
+color: #1f2328;
+max-width: 780px;
+margin: 0 auto;
+padding: 2rem 1.5rem 4rem;
+background: #faf9f6;
+}
+h1, h2, h3 {
+font-family: "Noto Sans CJK TC", "PingFang TC", sans-serif;
+color: #111827;
+line-height: 1.35;
+}
+h1 { font-size: 1.65rem; margin-top: 2.8rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.45rem; }
+p { margin: 1.05rem 0; text-align: justify; }
+pre {
+background: #161b22;
+color: #e6edf3;
+padding: 1rem 1.15rem;
+border-radius: 8px;
+overflow-x: auto;
+font-size: 0.88rem;
+line-height: 1.55;
+}
+code {
+font-family: "JetBrains Mono", "Fira Code", monospace;
+font-size: 0.9em;
+}
+nav#TOC {
+background: #f3f1ec;
+padding: 1.2rem 1.5rem;
+border-radius: 8px;
+margin: 1.5rem 0 2.5rem;
+}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">蝕刻腔體裡的羅生門 — PostgreSQL 19
+台灣企業實戰（統計篇）</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#蝕刻腔體裡的羅生門" id="toc-蝕刻腔體裡的羅生門">蝕刻腔體裡的羅生門</a></li>
+<li><a href="#第一章四十八小時的八-d-通知" id="toc-第一章四十八小時的八-d-通知">第一章：四十八小時的八 D
+通知</a></li>
+<li><a href="#第二章會議室裡的三張圖" id="toc-第二章會議室裡的三張圖">第二章：會議室裡的三張圖</a></li>
+<li><a href="#第三章卡在記憶體裡的半小時" id="toc-第三章卡在記憶體裡的半小時">第三章：卡在記憶體裡的半小時</a></li>
+<li><a href="#第四章被拉歪的平均值" id="toc-第四章被拉歪的平均值">第四章：被拉歪的平均值</a></li>
+<li><a href="#第五章第七片與第十九片" id="toc-第五章第七片與第十九片">第五章：第七片與第十九片</a></li>
+<li><a href="#第六章清白的白色藥桶" id="toc-第六章清白的白色藥桶">第六章：清白的白色藥桶</a></li>
+<li><a href="#第七章躲在安全數字背後的尾巴" id="toc-第七章躲在安全數字背後的尾巴">第七章：躲在安全數字背後的尾巴</a></li>
+<li><a href="#第八章消失在零點零九裡的線索" id="toc-第八章消失在零點零九裡的線索">第八章：消失在零點零九裡的線索</a></li>
+<li><a href="#第九章六點零瓦的紅線" id="toc-第九章六點零瓦的紅線">第九章：六點零瓦的紅線</a></li>
+<li><a href="#第十章十二個點的舊檔案" id="toc-第十章十二個點的舊檔案">第十章：十二個點的舊檔案</a></li>
+<li><a href="#第十一章夜班機台旁的電容" id="toc-第十一章夜班機台旁的電容">第十一章：夜班機台旁的電容</a></li>
+<li><a href="#第十二章留在資料庫裡的算盤" id="toc-第十二章留在資料庫裡的算盤">第十二章：留在資料庫裡的算盤</a></li>
+</ul>
+</nav>
+<h1 id="蝕刻腔體裡的羅生門">蝕刻腔體裡的羅生門</h1>
+<p><strong>PostgreSQL 19 台灣企業實戰（統計篇）</strong></p>
+<p>作者：張友謙（謙哥） × RustBoy</p>
+<hr />
+<p>一封來自竹科客戶的四十八小時八 D
+通告、三張互相打架的廠務圖表，和一個卡在序列化裡的下午。全書 12
+章所有統計數字皆經 PostgreSQL 19.0 與 Rust 原生版石虎
+<code>shihu 0.1.0</code>、台灣黑熊 <code>heixiong 0.1.0</code>
+實測驗證，隨書附完整可重現 SQL 測試套件。</p>
+<hr />
+<h1 id="第一章四十八小時的八-d-通知">第一章：四十八小時的八 D 通知</h1>
+<p>四月第三個週二早上八點十五分，中科后里園區的風還帶著大甲溪吹過來的濕冷。晶曜精密三樓的廠務戰情室裡，沒有人碰桌上的早餐三明治。</p>
+<p>投影幕上掛著一封剛從竹科代工大廠品保系統轉進來的紅色通告：四月上半月交付的晶圓載具精密蝕刻件，A
+線關鍵蝕刻深度良率從九十九點二個百分點掉到九十四點八個百分點。整整掉了四點四個百分點。</p>
+<p>「四十八小時。」廠長陳國棟把列印出來的八 D
+異常單壓在玻璃桌面上，指節敲了兩下，「週四早上九點以前交不出可重現的根因與改善驗證，下週起出貨暫停。停線一小時，廠裡的固定成本就是一百二十萬。」</p>
+<p>會議桌兩側坐著三個部門的主管。左邊是製程部經理建華，手裡捏著一疊剛印出來的折線圖；右邊是設備部課長志銘，安全帽還扣在椅背上，工衣袖口沾著一點微弱的機油味；靠門邊坐著資料分析組的組長小芸，筆電風扇正以最高轉速嗡嗡作響。</p>
+<p>晶曜精密不是沒有系統的小廠。全廠四座蝕刻腔體，每批二十四片晶圓、每片十二個徑向量測點，全部即時寫進機房裡的
+PostgreSQL 19.0 資料庫，每一批的量測序列直接存成
+<code>double precision[]</code> 陣列。規格書上的目標深度是
+<code>120.0 nm</code>，上下限各放 <code>3.5 nm</code>，也就是
+<code>116.5 nm</code> 到 <code>123.5 nm</code>。</p>
+<p>「先講我的結論。」建華把折線圖往前推了半尺，「四月一號採購把三號與四號腔體換成日系
+B 批蝕刻液以後，三號腔體的批次平均深度從 <code>120.0 nm</code> 跳到
+<code>123.37 nm</code>，差 <code>0.13 nm</code> 就撞穿規格上限。標準差從
+<code>0.18</code> 炸到
+<code>11.26</code>。化學液不穩，還有什麼好爭的。」</p>
+<p>志銘眉頭皺成一團，把自己的平板轉向廠長：「建華，你只看三號腔體，為什麼不看四號腔體？四號一樣吃日系
+B 批藥水，均值
+<code>120.05 nm</code>，穩得像尺畫出來的。要怪也該怪三號腔體老舊，不是藥水。」</p>
+<p>「四號腔體上個月剛大保養過，三號腔體的噴淋頭跟藥液幫浦本來就比較敏感。」建華沒有退讓，「新藥水一進敏感腔體就飄，這在製程上很常見。」</p>
+<p>「三號腔體的幫浦我昨天半夜才量過壓力曲線，一條直線。」志銘把聲音壓低，「真正怪的是你那張表。三號腔體如果真的整批都在飄，為什麼我夜班抽測的六片全部落在
+<code>120.1 nm</code> 附近。」</p>
+<p>兩人互不相讓，目光同時轉向角落裡的小芸。</p>
+<p>「小芸，你那邊用 Python 跑的檢定出來了沒。」陳國棟問。</p>
+<p>小芸盯著螢幕右下角緩慢爬升的進度條，嘴唇抿得很緊：「還在轉。我把過去一季四座腔體的量測陣列從資料庫拉出來轉成
+DataFrame，光序列化加網路傳輸就吃了快二十分鐘，現在分析機記憶體佔到百分之九十二。如果要把四座腔體、兩批化學液、再加上冷卻水與射頻功率全部交叉跑一輪檢定，至少還要四十分鐘。」</p>
+<p>戰情室裡安靜了三秒。牆上的電子鐘跳到八點二十八分。距離四十八小時截止線，又少掉十三分鐘。</p>
+<h1 id="第二章會議室裡的三張圖">第二章：會議室裡的三張圖</h1>
+<p>上午九點四十分，小芸的第一輪 Python 報表終於吐出來了。</p>
+<p>結果沒有讓戰情室冷靜下來，反而讓火氣更旺。</p>
+<p>「你們自己看。」建華指著投影幕上的第一張摘要表。三號腔體的算術平均數
+<code>123.371 nm</code>、標準差 <code>11.263 nm</code>、最大值
+<code>161.60 nm</code>，三個數字全被標成刺眼的紅底白字。相較之下，吃原廠
+A 批藥水的一號腔體均值 <code>120.033 nm</code>，二號腔體均值
+<code>121.971 nm</code>，兩個都還落在 <code>123.5 nm</code>
+的規格上限以內。</p>
+<p>「二號腔體雖然高一點，但均值不到 <code>122</code>，標準差也才
+<code>2.23</code>。」建華轉頭看陳國棟，「三號腔體均值已經逼近紅線，而且標準差大到
+<code>11.26</code>。如果現在先停三號腔體、全廠退回原廠 A
+批藥水，我們下午就能先壓住一半風險。」</p>
+<p>「退掉日系 B 批要賠採購違約金，而且原廠 A
+批的庫存只夠撐三天。」副總林承恩推開戰情室的門，手裡拿著一只保溫杯。他身後跟著兩個人，一個穿著深色襯衫、背著舊電腦包，是林承恩在台積體系時期認識的老朋友張友謙；另一個抱著薄筆電、眼神已經掃過牆上三張圖表的年輕搭檔，林承恩順口介紹他叫
+RustBoy。</p>
+<p>「我聽老陳說你們卡在三張互相打架的圖。」林承恩拉開椅子坐下，「在決定要不要停三號腔體、退掉八百萬藥水以前，讓謙哥花半小時看一眼資料庫。」</p>
+<p>建華的眉頭微不可察地動了一下。他不是討厭外援，只是廠裡從來沒有人靠看資料庫就修好蝕刻機台。「張顧問，我們現在有三份證據。第一，三號腔體均值
+<code>123.371 nm</code>；第二，四號腔體同樣用 B
+批藥水卻正常；第三，我們自動化監控看板每天算全廠感測器與蝕刻深度的皮爾森相關係數，今天早上
+RF 射頻反射功率那欄的相關係數只有
+<code>0.09</code>，幾乎零相關，所以設備部也排除射頻系統了。」</p>
+<p>志銘點點頭，難得和建華站同一邊：「對，看板早上九點剛跑完，冷卻水溫、氣體流量、RF
+反射功率的相關係數都低於
+<code>0.15</code>。現在唯一明顯超標的就是三號腔體那批均值。」</p>
+<p>張友謙沒有先反駁，只是走到小芸身邊，看了一眼她螢幕上還在吃記憶體的
+Jupyter Notebook。</p>
+<p>「這些量測值，」張友謙問，「每一片晶圓的深度陣列，原本就存在
+PostgreSQL 19 裡嗎。」</p>
+<p>「對，每一批都是一個 <code>double precision[]</code>
+陣列，總共十四個月的資料都在同一台主機上。」小芸苦笑，「但 PostgreSQL
+內建的統計函數比較偏單欄聚合，要對陣列做截尾平均、中位數絕對偏差、Welch
+t 檢定、無母數檢定或是餘弦相似度，我只好把資料整個撈出來丟給 Python
+算。」</p>
+<p>「所以你們每次在會議室裡想到一個新假設，」張友謙把筆電接上只讀帳號的內網跳板，「就得等四十分鐘把資料從資料庫序列化、過網卡、反序列化進
+Python，再算完貼回簡報。」</p>
+<p>「差不多。」小芸揉了揉眉心，「而且只要換一個分組條件，就得重拉一次。」</p>
+<p>張友謙轉頭看
+RustBoy：「開一條連線進唯讀複本。不要把資料搬出來，我們讓運算自己走進資料庫裡。」</p>
+<h1 id="第三章卡在記憶體裡的半小時">第三章：卡在記憶體裡的半小時</h1>
+<p>戰情室裡的人第一次聽說「讓運算走進資料庫裡」，反應都很安靜。</p>
+<p>在晶曜精密過去五年的架構裡，資料庫一直被當成一座很乖的倉庫。機台控制器把數字塞進去，分析師寫
+SQL 把整張表倒出來，剩下的統計、檢定、畫圖、算相似度，全部交給外面的
+Python
+伺服器。久而久之，大家都覺得「重運算本來就該在資料庫外面做」，只是沒想到四十八小時的八
+D 限期一壓下來，這套來回搬磚的流程成了第一個拖垮全場的瓶頸。</p>
+<p>「問題不在 Python
+慢，」張友謙一邊看著終端機確認擴充清單，一邊說得很平淡，「問題在你們把幾億個浮點數從
+PostgreSQL 的共享記憶體搬出來，走一次協議序列化、走一次網卡、走一次
+Python 物件封裝，算完一個純量數字之後，再把幾 GB 的中間物件丟掉。」</p>
+<p>RustBoy 把終端機畫面切到投影幕上。唯讀複本的 PostgreSQL 19.0
+裡，已經掛載好兩支用 Rust 寫成的原生擴充：石虎 <code>shihu 0.1.0</code>
+與台灣黑熊 <code>heixiong 0.1.0</code>。</p>
+<p>「這兩支擴充用的都是純函式設計。」RustBoy
+指了指畫面，「石虎負責單一陣列的穩健統計，中位數、截尾平均、四分位距、MAD、分位數和直方圖；台灣黑熊負責雙變量與異常偵測，皮爾森、斯皮爾曼、肯德爾等級相關、Welch
+t 檢定、無母數 Mann-Whitney U 檢定、線性迴歸，還有向量相似度。它們直接吃
+PostgreSQL
+記憶體裡的原生陣列指標，不把資料搬出資料庫，沒有序列化成本，也不會污染原表。」</p>
+<p>建華抱著手臂，語氣還是保留：「速度變快很好，但數字不會因為算得比較快就改變吧。三號腔體均值
+<code>123.371 nm</code>，難道用 Rust 算就會變回 <code>120</code>
+嗎。」</p>
+<p>「不會。」張友謙敲下回車鍵，「平均值當然還是
+<code>123.371 nm</code>。但我們要看的不是平均值對不對，而是平均值有沒有在說謊。」</p>
+<p>終端機閃了一下。從按下執行到回傳結果，牆上的電子鐘連秒數都還沒來得及跳完。整個查詢花了不到十毫秒。</p>
+<p>投影幕上跳出一張只有四列的小表。</p>
+<p>建華原本靠在椅背上，看到第三列的那幾個數字時，身體慢慢往前傾了。</p>
+<h1 id="第四章被拉歪的平均值">第四章：被拉歪的平均值</h1>
+<p>投影幕上，四座腔體一字排開。RustBoy 用石虎 <code>shihu_summary</code>
+搭配 <code>shihu_trimmed_mean</code>、<code>shihu_iqr</code> 與
+<code>shihu_mad</code>，在同一個查詢裡把四座腔體的「傳統指標」和「穩健指標」並排貼在一起。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    c.chamber_id,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    c.chem_batch,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(s.mean:<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> mean_nm,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(s.<span class="fu">median</span>:<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> median_nm,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(shihu_trimmed_mean(c.depths_nm, <span class="fl">0.1</span>):<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> trimmed10_nm,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(s.<span class="fu">stddev_samp</span>:<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> stddev_nm,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(shihu_iqr(c.depths_nm):<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> iqr_nm,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(shihu_mad(c.depths_nm):<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> mad_nm,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(s.<span class="fu">max</span>:<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> max_nm</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> chamber_runs c</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="kw">CROSS</span> <span class="kw">JOIN</span> LATERAL shihu_summary(c.depths_nm) s</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> c.chamber_id;</span></code></pre></div>
+<p>四列數字清楚得像手術燈打在金屬盤上：</p>
+<ul>
+<li><code>CH-1</code>（<code>CHEM-A</code>）：均值
+<code>120.033</code>、中位數 <code>120.000</code>、百分之十截尾平均
+<code>120.030</code>、標準差 <code>0.179</code>、四分位距
+<code>0.225</code>、中位數絕對偏差 <code>0.100</code>。</li>
+<li><code>CH-2</code>（<code>CHEM-A</code>）：均值
+<code>121.971</code>、中位數 <code>121.150</code>、百分之十截尾平均
+<code>121.760</code>、標準差 <code>2.231</code>、四分位距
+<code>3.275</code>、中位數絕對偏差 <code>1.250</code>，最大值
+<code>126.80</code>。</li>
+<li><code>CH-3</code>（<code>CHEM-B</code>）：均值
+<code>123.371</code>、標準差 <code>11.263</code>、最大值
+<code>161.60</code>，可是中位數 <code>120.100</code>、百分之十截尾平均
+<code>120.075</code>、四分位距 <code>0.225</code>、中位數絕對偏差
+<code>0.100</code>。</li>
+<li><code>CH-4</code>（<code>CHEM-B</code>）：均值
+<code>120.050</code>、中位數 <code>120.050</code>、百分之十截尾平均
+<code>120.050</code>、標準差 <code>0.141</code>、四分位距
+<code>0.150</code>、中位數絕對偏差 <code>0.100</code>。</li>
+</ul>
+<p>會議室裡沒人講話，只有投影機的風扇聲。</p>
+<p>「等等。」志銘第一個反應過來，手指直接點在 <code>CH-3</code>
+那一列，「三號腔體的 IQR 是 <code>0.225</code>，MAD 是
+<code>0.100</code>，跟一號腔體一模一樣。把頭尾各削掉百分之十之後，截尾平均只剩
+<code>120.075 nm</code>。」</p>
+<p>「這代表什麼。」陳國棟盯著那兩個差距超過 <code>3.2 nm</code>
+的數字。</p>
+<p>「代表三號腔體絕大多數的晶圓根本穩得跟一號、四號一樣。」張友謙把游標移到
+<code>CH-3</code> 的 <code>max_nm</code>
+上面，「整批二十四片裡，只有極少數幾片出現離譜的高值，硬生生把算術平均數從
+<code>120.100</code> 拉高到 <code>123.371</code>，也把標準差從不到
+<code>0.2</code> 拉爆到 <code>11.263</code>。」</p>
+<p>建華臉上的血色退了一點。他早上拿去跟廠長報告、差點讓全廠停線退藥水的那張紅字折線圖，上面只印了算術平均數和標準差。</p>
+<p>「那最大值 <code>161.60 nm</code>
+是怎麼來的。」建華問，聲音低了半階，「蝕刻腔體的電漿能量就算失控，也不可能在單片晶圓上多蝕出四十奈米，那早就打穿氧化層報廢了，光學檢測機台不可能沒亮紅燈。」</p>
+<p>「對，光學機台沒亮紅燈。」志銘突然想起來，猛地坐直，「我們三號腔體下游那台四點探針量測機，上週五換過一次針座。如果探針接觸不良打到空氣隙，讀值就會偶發跳到一百五十以上。」</p>
+<p>「別用猜的。」張友謙看了一眼
+RustBoy，「叫台灣黑熊把那幾片的編號和異常倍數直接抓出來。」</p>
+<h1 id="第五章第七片與第十九片">第五章：第七片與第十九片</h1>
+<p>RustBoy 沒有打開任何試算表，也沒有把陣列匯出成 CSV。他在同一個
+PostgreSQL 19 視窗裡，直接對 <code>CH-3</code>
+的量測陣列跑了兩支台灣黑熊的異常偵測純函式：<code>heixiong_outliers_iqr</code>
+與 <code>heixiong_outliers_mad</code>。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">&#39;IQR&#39;</span> <span class="kw">AS</span> <span class="kw">method</span>, idx, <span class="fu">round</span>(val:<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> val_nm, <span class="kw">bound</span> <span class="kw">AS</span> detail</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> chamber_runs, LATERAL heixiong_outliers_iqr(depths_nm, <span class="fl">1.5</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> chamber_id <span class="op">=</span> <span class="st">&#39;CH-3&#39;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">&#39;MAD&#39;</span> <span class="kw">AS</span> <span class="kw">method</span>, idx, <span class="fu">round</span>(val:<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> val_nm,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>       <span class="st">&#39;mod_z=&#39;</span> <span class="op">||</span> <span class="fu">round</span>(mod_zscore:<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> detail</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> chamber_runs, LATERAL heixiong_outliers_mad(depths_nm, <span class="fl">3.5</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> chamber_id <span class="op">=</span> <span class="st">&#39;CH-3&#39;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> <span class="kw">method</span>, idx;</span></code></pre></div>
+<p>兩套方法在毫秒之內同時回傳了完全相同的兩個位置：</p>
+<ul>
+<li>第 <code>7</code> 片：<code>158.20 nm</code>（IQR 判定
+<code>high</code>，MAD 修正 Z 分數高達 <code>256.98</code>）。</li>
+<li>第 <code>19</code> 片：<code>161.60 nm</code>（IQR 判定
+<code>high</code>，MAD 修正 Z 分數高達 <code>279.91</code>）。</li>
+</ul>
+<p>二十四片裡，除了第七片和第十九片，其餘二十二片一個異常都沒有。</p>
+<p>「修正 Z
+分數兩百五十六倍跟兩百七十九倍。」小芸忍不住吸了一口氣，「平常製程飄移頂多三點五到五倍，跳到兩百多倍根本不是製程變異，是量測儀器打空或通訊溢位。」</p>
+<p>志銘立刻拿起內線電話打給無塵室三樓的量測站領班。電話講不到四十秒，他掛斷話筒，轉頭看向廠長與建華。</p>
+<p>「確認了。」志銘說，「這批貨進四點探針站的時候，第七片和第十九片正好落在卡匣的七號槽和十九號槽，那兩個槽位的機械手臂夾爪高度上週五微調過，探針下壓行程少了一點，接觸電阻偏高，讀值直接飄成假性深蝕。領班剛剛把這兩片重放到備用站量了一次，實際深度是
+<code>120.1 nm</code> 和 <code>120.0 nm</code>。」</p>
+<p>戰情室裡一片安靜。</p>
+<p>剛剛還被當成頭號罪犯、差點在十點半被強制停機拆解的三號腔體，在不到十五分鐘內洗刷了嫌疑。</p>
+<p>建華盯著自己桌面上那張紅字折線圖，過了好一會兒才抬起頭：「三號腔體的均值是被探針髒值拉歪的，我認。但日系
+B
+批藥水呢。我們不能只靠口頭說沒事，品保和客戶都要看顯著性檢定。如果把這兩批藥水正式對比，到底有沒有統計差異。」</p>
+<p>「這正好是下一題。」張友謙點點頭，「而且我們同時跑兩套檢定：一套是大家最常用的
+Welch t 檢定，一套是對極端值免疫的無母數 Mann-Whitney U 檢定。」</p>
+<h1 id="第六章清白的白色藥桶">第六章：清白的白色藥桶</h1>
+<p>在晶曜精密的化學品倉庫裡，日系 B
+批蝕刻液裝在二十公升的白色高密度聚乙烯桶裡，一字排開貼著黃色檢疫標籤。採購部門剛剛才打電話進來問，要不要通知日商駐台代表來廠裡封存退貨。</p>
+<p>陳國棟抬手示意秘書先壓住電話，目光回到投影幕。</p>
+<p>RustBoy 用一個 CTE 把原廠 A 批（<code>CH-1</code>）與日系 B
+批（<code>CH-3</code>
+原始含髒值、以及去除第七片與第十九片探針髒值後的乾淨序列）放進同一段
+SQL，直接呼叫 <code>heixiong_welch_t</code> 與
+<code>heixiong_mann_whitney</code>。</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> cleaned <span class="kw">AS</span> (</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        (<span class="kw">SELECT</span> depths_nm <span class="kw">FROM</span> chamber_runs <span class="kw">WHERE</span> chamber_id <span class="op">=</span> <span class="st">&#39;CH-1&#39;</span>) <span class="kw">AS</span> chem_a_ch1,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        (<span class="kw">SELECT</span> depths_nm <span class="kw">FROM</span> chamber_runs <span class="kw">WHERE</span> chamber_id <span class="op">=</span> <span class="st">&#39;CH-3&#39;</span>) <span class="kw">AS</span> chem_b_ch3_raw,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        (<span class="kw">SELECT</span> array_agg(v <span class="kw">ORDER</span> <span class="kw">BY</span> ord)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>         <span class="kw">FROM</span> chamber_runs, unnest(depths_nm) <span class="kw">WITH</span> ORDINALITY <span class="kw">AS</span> t(v, ord)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>         <span class="kw">WHERE</span> chamber_id <span class="op">=</span> <span class="st">&#39;CH-3&#39;</span> <span class="kw">AND</span> v <span class="op">&lt;</span> <span class="fl">150.0</span>) <span class="kw">AS</span> chem_b_ch3_clean</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">&#39;CH-1(A) vs CH-3(B) 含髒值 Welch t&#39;</span> <span class="kw">AS</span> test_case,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(mean1:<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> m1, <span class="fu">round</span>(mean2:<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> m2,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(t_stat:<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> stat, <span class="fu">round</span>(p_value:<span class="ch">:numeric</span>, <span class="dv">4</span>) <span class="kw">AS</span> p_val</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> cleaned, LATERAL heixiong_welch_t(chem_a_ch1, chem_b_ch3_raw)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">&#39;CH-1(A) vs CH-3(B) 含髒值 Mann-Whitney&#39;</span> <span class="kw">AS</span> test_case,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>       n1:<span class="ch">:numeric</span>, n2:<span class="ch">:numeric</span>,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(z_stat:<span class="ch">:numeric</span>, <span class="dv">3</span>), <span class="fu">round</span>(p_value:<span class="ch">:numeric</span>, <span class="dv">4</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> cleaned, LATERAL heixiong_mann_whitney(chem_a_ch1, chem_b_ch3_raw)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span> <span class="kw">ALL</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">&#39;CH-1(A) vs CH-3(B) 去髒值 Welch t&#39;</span> <span class="kw">AS</span> test_case,</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(mean1:<span class="ch">:numeric</span>, <span class="dv">3</span>), <span class="fu">round</span>(mean2:<span class="ch">:numeric</span>, <span class="dv">3</span>),</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(t_stat:<span class="ch">:numeric</span>, <span class="dv">3</span>), <span class="fu">round</span>(p_value:<span class="ch">:numeric</span>, <span class="dv">4</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> cleaned, LATERAL heixiong_welch_t(chem_a_ch1, chem_b_ch3_clean);</span></code></pre></div>
+<p>三列結果一跳出來，整個會議室的氣氛徹底翻轉：</p>
+<ul>
+<li>含探針髒值時，<code>Welch t</code> 算出兩組均值相差
+<code>3.338 nm</code>（<code>120.033</code> 對
+<code>123.371</code>），<code>t = -1.452</code>、<code>p = 0.1601</code>。雖然沒跨過
+<code>0.05</code>，但那個 <code>3.34 nm</code>
+的均值落差足以讓任何製程主管心裡發毛。</li>
+<li>同樣在還沒清髒值的狀態下，無母數 <code>Mann-Whitney U</code>
+檢定算出
+<code>z = -0.857</code>、<code>p = 0.3914</code>，直接告訴你兩組的整體排序分佈毫無顯著差異。</li>
+<li>把那兩片探針誤觸的髒值拿掉後，<code>Welch t</code> 均值變成
+<code>120.033 nm</code> 對 <code>120.050 nm</code>，差距只剩
+<code>0.017 nm</code>，<code>t = -0.347</code>、<code>p = 0.7306</code>。</li>
+</ul>
+<p>「<code>p = 0.7306</code>。」建華慢慢把筆蓋套回白板筆上，長長吐出一口氣，「差距只有零點零一七奈米。還好剛剛沒停線，也沒叫採購去跟日商翻臉。」</p>
+<p>陳國棟轉頭通知秘書取消封存通知，接著眉頭又鎖了起來：「可是問題還在。三號腔體沒事，日系
+B
+批藥水沒事，一號和四號腔體也穩得像靜水。那四月上半月掉下去的那四點四個百分點良率，到底是從哪裡漏出去的。」</p>
+<p>張友謙把畫面往回捲了兩吋，停在第四章那張石虎摘要表的第二列。</p>
+<p>「從頭到尾，大家都只盯著均值最高的 <code>CH-3</code>。」張友謙指著
+<code>CH-2</code> 那一列，「卻沒有人覺得奇怪，為什麼 <code>CH-2</code>
+的均值看起來只有 <code>121.971 nm</code>，還在 <code>123.5 nm</code>
+規格線以內，它的四分位距卻是別人的十五倍。」</p>
+<h1 id="第七章躲在安全數字背後的尾巴">第七章：躲在安全數字背後的尾巴</h1>
+<p>「四分位距 <code>3.275 nm</code>，中位數絕對偏差
+<code>1.250 nm</code>。」張友謙沒有多做解釋，直接讓 RustBoy
+對四座腔體跑出分位數與直方圖。</p>
+<p>在多數工廠的日報表裡，每座腔體只剩一個數字：算術平均數。<code>CH-2</code>
+的均值是 <code>121.971 nm</code>，距離 <code>123.5 nm</code>
+的規格上限看起來還有一點五奈米的緩衝，所以它從頭到尾在監控看板上都亮著柔和的綠燈。</p>
+<p>RustBoy 呼叫石虎 <code>shihu_percentiles</code>
+一次取出第五、第二十五、第五十、第七十五與第九十五百分位，接著對
+<code>CH-2</code> 切出五個等寬區間的 <code>shihu_histogram</code>。</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    chamber_id,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">ARRAY</span>(</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        <span class="kw">SELECT</span> <span class="fu">round</span>(x:<span class="ch">:numeric</span>, <span class="dv">2</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">FROM</span> unnest(shihu_percentiles(depths_nm, <span class="dt">ARRAY</span>[<span class="fl">0.05</span>, <span class="fl">0.25</span>, <span class="fl">0.50</span>, <span class="fl">0.75</span>, <span class="fl">0.95</span>])) x</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    ) <span class="kw">AS</span> p05_25_50_75_95</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> chamber_runs</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> chamber_id;</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> bin_index, <span class="fu">round</span>(bin_low:<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> low_nm, <span class="fu">round</span>(bin_high:<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> high_nm,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>       <span class="fu">count</span>, <span class="fu">round</span>(proportion:<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> prop</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> chamber_runs, LATERAL shihu_histogram(depths_nm, <span class="dv">5</span>, <span class="fl">119.5</span>, <span class="fl">127.0</span>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> chamber_id <span class="op">=</span> <span class="st">&#39;CH-2&#39;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> bin_index;</span></code></pre></div>
+<p>投影幕上的分位數陣列，讓志銘原本抱在胸前的手放了下來：</p>
+<ul>
+<li><code>CH-1</code>：<code>{119.80, 119.90, 120.00, 120.13, 120.30}</code>，從頭到尾鎖死在
+<code>120.0 nm</code> 上下零點三奈米以內。</li>
+<li><code>CH-4</code>：<code>{119.82, 119.98, 120.05, 120.13, 120.29}</code>，一樣是一條乾淨的窄帶。</li>
+<li><code>CH-2</code>：<code>{119.72, 120.18, 121.15, 123.45, 126.01}</code>。</li>
+</ul>
+<p>第七十五百分位就已經貼到 <code>123.45 nm</code>，幾乎擦著
+<code>123.5 nm</code> 的紅線；第九十五百分位更是直接衝到
+<code>126.01 nm</code>。</p>
+<p>底下的五段直方圖把真相攤得更開：</p>
+<ul>
+<li>第一段（<code>119.50</code> 到 <code>121.00 nm</code>）：十一片，佔
+<code>45.8%</code>。</li>
+<li>第二段（<code>121.00</code> 到 <code>122.50 nm</code>）：五片，佔
+<code>20.8%</code>。</li>
+<li>第三段（<code>122.50</code> 到 <code>124.00 nm</code>）：三片，佔
+<code>12.5%</code>。</li>
+<li>第四段（<code>124.00</code> 到 <code>125.50 nm</code>）：兩片，佔
+<code>8.3%</code>。</li>
+<li>第五段（<code>125.50</code> 到 <code>127.00 nm</code>）：三片，佔
+<code>12.5%</code>。</li>
+</ul>
+<p>「前半批完全正常，後半批一路往右邊拖出一條長尾巴。」陳國棟盯著那五列直方圖，眉頭鎖得很深，「前面十幾片低值把平均值拉住，所以均值看板一直亮綠燈；可是真正流進客戶產線的，是後面那幾片衝破
+<code>124 nm</code> 到 <code>126.8 nm</code> 的不良品。」</p>
+<p>「而且你們注意看順序。」小芸盯著資料庫裡這二十四片依時間排開的序列，臉色變了，「這不是隨機發散，是從第一片
+<code>119.5 nm</code> 一片比一片深，一路單調爬到第二十四片
+<code>126.8 nm</code>。」</p>
+<p>「這不對啊。」志銘下意識反駁，「如果是隨時間一路漂移，我們早上的自動化相關性分析怎麼會說所有機台參數跟蝕刻深度都沒關聯。RF
+射頻反射功率的相關係數早上報表寫的是 <code>0.09</code>。」</p>
+<p>張友謙看了一眼小芸，又看了一眼志銘：「你們自動化看板裡算的是哪一種相關係數。」</p>
+<p>「皮爾森相關係數。」小芸答得很快，「就是標準的
+<code>corr</code>。」</p>
+<p>「那我們來看看，『零點零九』是怎麼把真正的線索藏起來的。」張友謙說。</p>
+<h1 id="第八章消失在零點零九裡的線索">第八章：消失在零點零九裡的線索</h1>
+<p>自動化看板之所以報出
+<code>0.09</code>，不是程式寫錯，也不是資料庫算錯，而是機台感測器的真實世界從來不會替皮爾森相關係數預先洗乾淨。</p>
+<p>RustBoy 調出 <code>CH-2</code>
+的原始遙測記錄。二十四片晶圓加工期間，射頻反射功率從 <code>1.1 W</code>
+一路緩慢爬升到
+<code>10.7 W</code>。可是機台開關腔門切換步序的瞬間，射頻感測器有兩筆尚未濾除的開關瞬態雜訊，分別記成了
+<code>28.0 W</code> 與
+<code>32.0 W</code>，對應的蝕刻深度卻停在待機參考值
+<code>119.6 nm</code> 與 <code>119.8 nm</code>。</p>
+<p>RustBoy 用同一段
+SQL，把乾淨序列與含兩筆瞬態雜訊的原始序列，同時送進台灣黑熊的三支相關性函式：<code>heixiong_corr</code>（皮爾森）、<code>heixiong_spearman</code>（斯皮爾曼等級相關）、<code>heixiong_kendall</code>（肯德爾秩相關）。</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> ch2_plus_noise <span class="kw">AS</span> (</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>        depths_nm,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        rf_reflect_w,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        depths_nm <span class="op">||</span> <span class="dt">ARRAY</span>[<span class="fl">119.6</span>, <span class="fl">119.8</span>] <span class="kw">AS</span> depths_noisy,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        rf_reflect_w <span class="op">||</span> <span class="dt">ARRAY</span>[<span class="fl">28.0</span>, <span class="fl">32.0</span>] <span class="kw">AS</span> rf_noisy</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> chamber_runs <span class="kw">WHERE</span> chamber_id <span class="op">=</span> <span class="st">&#39;CH-2&#39;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(heixiong_corr(rf_reflect_w, depths_nm):<span class="ch">:numeric</span>, <span class="dv">4</span>) <span class="kw">AS</span> clean_pearson,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(heixiong_spearman(rf_reflect_w, depths_nm):<span class="ch">:numeric</span>, <span class="dv">4</span>) <span class="kw">AS</span> clean_spearman,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(heixiong_kendall(rf_reflect_w, depths_nm):<span class="ch">:numeric</span>, <span class="dv">4</span>) <span class="kw">AS</span> clean_kendall,</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(heixiong_corr(rf_noisy, depths_noisy):<span class="ch">:numeric</span>, <span class="dv">4</span>) <span class="kw">AS</span> noisy_pearson,</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(heixiong_spearman(rf_noisy, depths_noisy):<span class="ch">:numeric</span>, <span class="dv">4</span>) <span class="kw">AS</span> noisy_spearman,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(heixiong_kendall(rf_noisy, depths_noisy):<span class="ch">:numeric</span>, <span class="dv">4</span>) <span class="kw">AS</span> noisy_kendall</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> ch2_plus_noise;</span></code></pre></div>
+<p>一行六個數字，讓戰情室裡原本還帶著懷疑的兩位主管徹底沉默了：</p>
+<ul>
+<li>含那兩筆瞬態雜訊時，皮爾森相關係數被狠狠拖垮到
+<code>0.0918</code>，在任何自動化報表裡都會被當成無關雜訊直接略過。</li>
+<li>可是對同一份完全沒清洗的雜訊資料，斯皮爾曼等級相關依然守在
+<code>0.6312</code>，肯德爾秩相關更是高達 <code>0.7273</code>。</li>
+<li>把開關腔門那兩筆瞬態尖峰濾掉之後，皮爾森跳回
+<code>0.9982</code>，斯皮爾曼與肯德爾雙雙達到 <code>1.0000</code>。</li>
+</ul>
+<p>「我們整整浪費了三天。」志銘看著螢幕上的 <code>0.0918</code> 與
+<code>0.7273</code>，聲音聽得出自責，「早上看到看板寫
+<code>0.09</code>，我連二號腔體的射頻匹配箱都沒去拆，還一直以為是三號腔體老舊。」</p>
+<p>「皮爾森看的是線性距離，只要尾巴有兩顆遠離主體的離群點，槓桿力矩就能把整條相關係數折斷。」張友謙語氣依然平穩，「等級相關看的是順序。只要反射功率每往上爬一階、蝕刻深度就跟著加深一階，就算感測器偶爾打進兩筆髒值，斯皮爾曼跟肯德爾一樣會把警報拉響。」</p>
+<p>小芸一邊在筆記本上抄下這組對照數字，一邊低聲說：「如果這三支函式本來就在資料庫裡，每天早上看板查詢多加兩欄只要幾毫秒，根本不需要把資料倒出去。」</p>
+<p>「先別急著改看板。」陳國棟站起身，雙手撐在桌緣，「現在距離客戶要的八
+D
+報告剩三十九小時。既然鎖定是二號腔體的射頻反射功率在漂移，我需要知道兩件事：第一，反射功率超過幾瓦會撞穿
+<code>123.5 nm</code>
+規格紅線，好讓我立刻在機台端設自動互鎖停機；第二，到底是匹配箱裡的哪個零件壞了。」</p>
+<h1 id="第九章六點零瓦的紅線">第九章：六點零瓦的紅線</h1>
+<p>要給產線設自動互鎖停機門檻，不能靠老師傅拍腦袋喊一個大概的數字。設得太低，機台三天兩頭誤停，產能直接掉一截；設得太高，不良品還是會漏出去。</p>
+<p>RustBoy 直接對 <code>CH-2</code>
+的蝕刻深度陣列與射頻反射功率陣列呼叫台灣黑熊的線性迴歸函式
+<code>heixiong_ols</code> 與預測函式
+<code>heixiong_ols_predict</code>。</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    o.n,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(o.slope:<span class="ch">:numeric</span>, <span class="dv">4</span>) <span class="kw">AS</span> slope_nm_per_w,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(o.intercept:<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> intercept_nm,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(o.r2:<span class="ch">:numeric</span>, <span class="dv">4</span>) <span class="kw">AS</span> r2,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(o.residual_stddev:<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> resid_sd,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(heixiong_ols_predict(c.depths_nm, c.rf_reflect_w, <span class="fl">5.5</span>):<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> pred_at_5_5w,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(heixiong_ols_predict(c.depths_nm, c.rf_reflect_w, <span class="fl">6.0</span>):<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> pred_at_6_0w,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(((<span class="fl">123.5</span> <span class="op">-</span> o.intercept) <span class="op">/</span> o.slope):<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> spec_limit_rf_w</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> chamber_runs c</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="kw">CROSS</span> <span class="kw">JOIN</span> LATERAL heixiong_ols(c.depths_nm, c.rf_reflect_w) o</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> c.chamber_id <span class="op">=</span> <span class="st">&#39;CH-2&#39;</span>;</span></code></pre></div>
+<p>資料庫回傳的迴歸參數精準得像游標卡尺量出來的一樣：</p>
+<ul>
+<li>樣本數 <code>n = 24</code>。</li>
+<li>斜率
+<code>0.7741 nm/W</code>：射頻反射功率每多飄一瓦，蝕刻深度就穩穩多吃進
+<code>0.7741 nm</code>。</li>
+<li>截距 <code>118.858 nm</code>。</li>
+<li>判定係數 <code>R² = 0.9963</code>，殘差標準差只有
+<code>0.138 nm</code>。</li>
+<li>預測值：反射功率在 <code>5.5 W</code> 時，預測蝕刻深度為
+<code>123.12 nm</code>；反射功率一到
+<code>6.0 W</code>，預測深度正好落到
+<code>123.50 nm</code>。反推的規格紅線門檻就是準確的
+<code>6.00 W</code>。</li>
+</ul>
+<p>「殘差標準差只有零點一三八奈米。」建華盯著 <code>R² = 0.9963</code>
+那一格，語氣裡已經沒有半點防衛，只剩工程師看到乾淨物理規律時的專注，「如果我們留三倍殘差當保護帶，把機台警報線設在
+<code>5.0 W</code>、強制互鎖停機設在 <code>5.5 W</code>，在還沒碰觸
+<code>6.00 W</code> 規格上限之前就能百分之百攔下來。」</p>
+<p>「而且你們機台規格書原本寫的反射功率紅線是多少。」林承恩問。</p>
+<p>志銘臉色有點尷尬：「原廠手冊寫的是 <code>15 W</code>
+保護停機。那是為了保護射頻產生器不燒毀，不是為了保我們的蝕刻深度良率。」</p>
+<p>「這就是為什麼機台完全沒跳警報。」陳國棟點點頭，語氣果斷，「射頻反射功率從
+<code>1.1 W</code> 飄到 <code>10.7 W</code>，對原廠硬體來說離
+<code>15 W</code>
+還很遠，所以機台一路亮綠燈跑完二十四片；對我們的製程規格來說，從跨過
+<code>6.00 W</code> 的那一刻起，每一片都已經超標了。」</p>
+<p>他轉向志銘：「可是二號腔體停機拆檢要六個小時，開腔前你總得先知道備料要領哪一顆。射頻反射功率升高，可能是匹配箱電容老化、可能是氣體噴淋頭堵塞造成電漿阻抗偏移，也可能是靜電吸盤溫控不均。你打算先領哪一顆備品。」</p>
+<p>「不用盲拆。」張友謙把目光移回終端機，「每片晶圓上面不是都有十二個從中心到邊緣的徑向量測點嗎。這三種故障留在晶圓表面的形狀，完全不一樣。」</p>
+<h1 id="第十章十二個點的舊檔案">第十章：十二個點的舊檔案</h1>
+<p>晶曜精密過去五年發生過的所有重大製程異常，品保部都留過一組標準化的十二點晶圓徑向偏差剖面（從晶圓中心第一點一路量到邊緣第十二點）。以前這張歷史故障指紋表只被拿來當簡報插圖，沒有人把它拿來跟即時量測做向量比對。</p>
+<p>RustBoy 把本次 <code>CH-2</code> 異常批的十二點徑向偏差陣列
+<code>{0.2, 0.3, 0.5, 0.8, 1.2, 1.7, 2.3, 3.0, 3.8, 4.6, 5.5, 6.4}</code>，直接跟歷史故障指紋庫裡的三種已知模式——射頻匹配箱電容老化（<code>RF_MATCHER_DRIFT</code>）、氣體噴淋頭堵塞（<code>GAS_FLOW_CLOG</code>）、靜電吸盤溫控傾斜（<code>CHUCK_TEMP_TILT</code>）——同時跑
+<code>heixiong_cosine_sim</code>（餘弦相似度）與
+<code>heixiong_l2_distance</code>（歐氏距離）。</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> obs <span class="kw">AS</span> (</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> profile_nm <span class="kw">FROM</span> fault_fingerprints <span class="kw">WHERE</span> signature_id <span class="op">=</span> <span class="st">&#39;OBS_CH2_FAIL&#39;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    f.signature_id,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    f.description,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(heixiong_cosine_sim(obs.profile_nm, f.profile_nm):<span class="ch">:numeric</span>, <span class="dv">6</span>) <span class="kw">AS</span> cosine_sim,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(heixiong_l2_distance(obs.profile_nm, f.profile_nm):<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> l2_dist</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> fault_fingerprints f, obs</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> f.signature_id <span class="op">&lt;&gt;</span> <span class="st">&#39;OBS_CH2_FAIL&#39;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> l2_dist <span class="kw">ASC</span>;</span></code></pre></div>
+<p>三列排序結果跳出來時，全場幾乎同時鬆了一口氣：</p>
+<ul>
+<li><code>RF_MATCHER_DRIFT</code>（射頻匹配箱電容老化，邊緣電場過強）：餘弦相似度
+<code>0.999917</code>，歐氏距離僅 <code>0.300</code>。</li>
+<li><code>CHUCK_TEMP_TILT</code>（靜電吸盤溫控傾斜，對稱雙端微飄）：餘弦相似度
+<code>0.809377</code>，歐氏距離 <code>7.425</code>。</li>
+<li><code>GAS_FLOW_CLOG</code>（氣體噴淋頭堵塞，中心偏深、邊緣偏淺）：餘弦相似度
+<code>0.196153</code>，歐氏距離 <code>13.703</code>。</li>
+</ul>
+<p>「<code>0.999917</code>。」志銘盯著那個數字，立刻從椅子上站起來，「中心只飄零點二奈米，越往晶圓外緣越深、最邊緣拉到六點四奈米，跟去年十月一號腔體那次匹配箱真空可變電容老化的形狀幾乎完全重疊。」</p>
+<p>「不用拆噴淋頭，也不用動靜電吸盤。」志銘轉頭問陳國棟，「倉庫裡還有一組原廠真空可變電容備品。如果現在停二號腔體、只換匹配箱電容加做射頻阻抗歸零，不用六小時，三個小時就能上線複測。」</p>
+<p>陳國棟看了一眼牆上的電子鐘：上午十一點零五分。距離八 D
+報告死線還有四十五小時五十五分鐘。</p>
+<p>「批了。」陳國棟當場簽下工單，「志銘帶隊去領料換電容。建華立刻把二號腔體與其他三座腔體的反射功率互鎖門檻同步下修到
+<code>5.5 W</code>。三號腔體下游那台四點探針的七號、十九號槽夾爪也一併校正。」</p>
+<p>戰情室的門被快速拉開。剛剛還劍拔弩張的三個部門主管，這一次走出去的方向完全一致。</p>
+<h1 id="第十一章夜班機台旁的電容">第十一章：夜班機台旁的電容</h1>
+<p>下午兩點四十分，無塵室二樓 B
+區，志銘把從二號腔體射頻匹配箱拆下來的真空可變電容放進靜電袋，遞給一旁穿著無塵服的建華。</p>
+<p>不用等電橋儀器報讀值，肉眼就能看見電容驅動軸承內側有一層細微的微放電積碳。每當腔體連續加工超過十片、腔溫略微上升，步進馬達推動電容微調阻抗時就會打滑半格，造成反射功率從第一片的
+<code>1.1 W</code> 一路爬升到第二十四片的
+<code>10.7 W</code>，邊緣電場跟著過強，把後半批晶圓的外緣全蝕穿了規格上限。</p>
+<p>下午四點半，新電容裝配完成，射頻匹配歸零通過。</p>
+<p>晚上八點，二號腔體跑完修復後的第一批二十四片驗證晶圓，量測陣列寫進
+PostgreSQL 19.0。小芸沒有打開 Jupyter Notebook，也沒有拉
+CSV，直接在戰情室的投影幕上跑出最後一段驗證查詢：把外緣高敏感區的權重調高（前十二片權重
+<code>1.0</code>、中段六片 <code>1.5</code>、最易受熱漂移影響的尾段六片
+<code>2.0</code>），用石虎 <code>shihu_weighted_mean</code> 搭配
+<code>shihu_median</code>、<code>shihu_iqr</code>，再與修復前的
+<code>CH-2</code> 跑一次無母數 <code>heixiong_mann_whitney</code>
+顯著性檢定。</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(shihu_mean(p.depths_nm):<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> post_mean_nm,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(shihu_weighted_mean(p.depths_nm, p.zone_weights):<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> post_weighted_nm,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(shihu_median(p.depths_nm):<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> post_median_nm,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(shihu_iqr(p.depths_nm):<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> post_iqr_nm,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(mw.z_stat:<span class="ch">:numeric</span>, <span class="dv">3</span>) <span class="kw">AS</span> pre_vs_post_mw_z,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">round</span>(mw.p_value:<span class="ch">:numeric</span>, <span class="dv">6</span>) <span class="kw">AS</span> pre_vs_post_mw_p</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> ch2_post_fix p</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> chamber_runs c <span class="kw">ON</span> c.chamber_id <span class="op">=</span> <span class="st">&#39;CH-2&#39;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="kw">CROSS</span> <span class="kw">JOIN</span> LATERAL heixiong_mann_whitney(c.depths_nm, p.depths_nm) mw;</span></code></pre></div>
+<p>螢幕上回傳的數字乾淨俐落：</p>
+<ul>
+<li>修復後算術平均 <code>120.025 nm</code>，加權平均
+<code>120.026 nm</code>，中位數 <code>120.000 nm</code>。</li>
+<li>四分位距從修復前的 <code>3.275 nm</code> 驟降回
+<code>0.125 nm</code>，尾段漂移徹底消失。</li>
+<li>修復前後的 <code>Mann-Whitney U</code>
+檢定：<code>z = 3.609</code>、<code>p = 0.000307</code>，改善效果具高度統計顯著性。</li>
+</ul>
+<p>整批二十四片全數落在 <code>119.8 nm</code> 到 <code>120.2 nm</code>
+之間，A 線良率重回九十九點四個百分點。</p>
+<p>建華把這八段 SQL 查詢與原始輸出直接貼進八 D
+報告的根因分析與驗證章節裡。每一筆數字都附帶可重現的語法，沒有任何一張是手工剪貼或黑箱外掛跑出來的圖表。</p>
+<p>晚上十點整，距離客戶規定的週四早上九點截止線還剩整整三十五個小時，晶曜精密把完整的八
+D 報告傳回竹科代工大廠的品保系統。</p>
+<h1 id="第十二章留在資料庫裡的算盤">第十二章：留在資料庫裡的算盤</h1>
+<p>週三上午十點，竹科客戶端的品保窗口回信了，核准解除出貨觀察名單，還特別在回覆欄裡加了一句：八
+D
+報告裡的無母數檢定、迴歸門檻反推與十二點徑向指紋比對非常紮實，希望能保留這套即時監控規格。</p>
+<p>戰情室裡終於有人把桌上微涼的咖啡端起來喝。</p>
+<p>小芸已經把原本每天早上要跑快一小時的 Python
+批次排程拆掉一大半，只留下繪圖與產出 PDF
+簡報的最後一哩；所有四腔體的穩健中位數、四分位距、MAD
+異常偵測、斯皮爾曼與肯德爾等級相關、以及與歷史故障指紋庫的餘弦相似度比對，全部改寫成
+PostgreSQL 19.0 裡的視圖，直接呼叫石虎 <code>shihu</code> 與台灣黑熊
+<code>heixiong</code>。</p>
+<p>「昨天早上我本來以為，資料庫裡裝統計擴充只是為了省幾分鐘時間。」小芸把新看板的執行時間亮給大家看：四座腔體全部八項檢定加起來，總耗時不到一百毫秒，「跑完這趟才發現，差的不是幾分鐘，是大家在會議室裡願不願意多問一個『萬一』。」</p>
+<p>「以前每次提出一個新假設，要等四十分鐘把資料搬去
+Python，大家就不敢亂問，只能硬著頭皮拿手上現有的平均數圖表互相推責。」建華接過話頭，自己也笑了，「昨天要是沒有在現場十毫秒就拆穿三號腔體的探針髒值，我們差點把無辜的藥水退掉、把好好的腔體停下來。」</p>
+<p>張友謙合上筆電，把轉接線收進舊電腦包裡。</p>
+<p>「很多人把資料庫當成只負責存檔的硬碟，習慣把大量資料序列化搬出去、在應用層算完再搬回來。」張友謙說，「其實像石虎、台灣黑熊這類純函式擴充，最大的價值就是讓運算直接在
+PostgreSQL
+的記憶體裡貼近資料發生。資料不必過網卡、不必換語言封裝、也沒有狀態污染，誰在會議室裡提出懷疑，當場一條
+SQL 就能把答案攤在桌面上。」</p>
+<p>林承恩送張友謙和 RustBoy
+走到一樓大廳。門外后里園區的風已經轉暖，遠處廠房冷卻塔冒出淡淡的白煙。</p>
+<p>「下一批產線的感測器資料量還會翻倍。」林承恩笑著揮手，「這次總算不用再去跟老闆要預算買大記憶體分析機了。」</p>
+<p>「把算盤留在帳本旁邊，」張友謙回頭看了一眼機房大樓，「本來就是最省力的做法。」</p>
+</body>
+</html>
