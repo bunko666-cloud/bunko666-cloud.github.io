@@ -1,11 +1,11 @@
 ---
-title: "技術小說：PostgreSQL 19 台灣實戰八部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全八部共 97 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+title: "技術小說：PostgreSQL 19 台灣實戰九部曲"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全九部共 109 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
 
-八間不同產業的台灣企業與機構、八場在真實機房、產線與查核現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
+九間不同產業的台灣企業與機構、九場在真實機房、產線、查核與山區調度現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
 
 ### [第一部：島嶼百貨的最後一個中秋](/novel/island-mall/)
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
@@ -38,3 +38,7 @@ ShowToc: false
 ### [第八部：不能離開機房的樣本](/novel/baibixin-privacy-deid/)
 一紙距離覆核只剩 48 小時的資安預檢報告、一份不能外洩個資卻必須跨表追蹤的 500 萬筆研究樣本，以及兩座規則截然不同的機房。
 - 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-baibixin-privacy-deid-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-baibixin-privacy-deid-results.txt)
+
+### [第九部：合歡線上的兩張地圖](/novel/shanyang-mountain-dispatch/)
+一趟在台 14 甲線白跑的冷藏車、兩座在螢幕上飄出外海兩百公里的離島試辦站，以及四十二小時後不能延期的跨縣市聯合演練。
+- 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-shanyang-mountain-dispatch-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-shanyang-mountain-dispatch-results.txt)
