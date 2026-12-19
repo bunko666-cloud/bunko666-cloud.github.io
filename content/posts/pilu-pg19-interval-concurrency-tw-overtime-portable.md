@@ -1,6 +1,6 @@
 ---
 title: "黑面琵鷺 pilu 與可攜版 pilu_portable 0.1.0：時間區間集合代數、掃描線併發峰值、跨日切分與台灣勞基法加班／輪班合規"
-date: 2026-12-20T05:55:00+08:00
+date: 2026-12-20T05:50:00+08:00
 draft: false
 categories: ["PostgreSQL 19 實戰"]
 tags: ["PostgreSQL", "PostgreSQL 19", "pilu", "黑面琵鷺", "pilu_portable", "tstzrange", "時間區間", "併發峰值", "掃描線", "勞基法", "加班費", "輪班間隔", "PL/pgSQL", "pg_tle", "Rust", "pgrx", "台灣原生動物擴充系列"]
