@@ -6,6 +6,15 @@ hideMeta: true
 ShowToc: false
 ---
 
+### 台灣水鹿（`shuilu`）— PostgreSQL 19 台灣官方證號、2023 新制統編、發票載具、條碼、NCC 電話正規化與宣告式資料品質閘門擴充套件
+
+- **GitHub**：[bunko666-cloud/shuilu](https://github.com/bunko666-cloud/shuilu)（`v0.1.0`）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 12 號成員（系列累計 12 款）。用 Rust / `pgrx 0.19.5` 打造 16 支 `IMMUTABLE STRICT PARALLEL SAFE` 純函式，可直接進入 `CHECK` 約束、`GENERATED ALWAYS AS (...) STORED` 與 Expression Index，涵蓋台灣身分證（26 個現行與歷史縣市碼）、新舊居留證、財政部 2023 新制模 5 與第 7 碼為 7 統編對照、統一發票字軌與雲端載具（手機條碼／愛心碼／自然人憑證）、Luhn／GTIN 國際條碼、12 個 NCC 區碼市話與手機 E.164 正規化、Email 語法與拼字建議、文字潔淨度以及宣告式 JSONB 資料品質閘門與加權計分；PG 19.0 + `pg_tle 1.5.3` 真三路 Test Oracle 1,536 × 3 = 4,608 次 100% `::text` 位元一致、0 失敗。
+- **專文介紹**：[台灣水鹿 shuilu 與可攜版 shuilu_portable 0.1.0：台灣官方證號、2023 新制統編、發票載具、條碼、NCC 電話正規化與宣告式資料品質閘門](/posts/shuilu-pg19-tw-data-quality-id-validation-portable/)
+- **可攜版**（純 SQL / PL/pgSQL，0 個非 `pg_catalog` 依賴，供 RDS、Aurora、Supabase、AlloyDB 等託管服務使用）：[github.com/bunko666-cloud/shuilu_portable](https://github.com/bunko666-cloud/shuilu_portable)（`v0.1.0`）· [PG 14–19 CI 18 種組合全數通過](https://github.com/bunko666-cloud/shuilu_portable/actions/workflows/ci.yml)
+
+---
+
 ### 黑面琵鷺（`pilu`）— PostgreSQL 19 時間區間集合代數、掃描線併發峰值、跨日切分與台灣勞基法加班／輪班合規擴充套件
 
 - **GitHub**：[bunko666-cloud/pilu](https://github.com/bunko666-cloud/pilu)（`v0.1.0`）
