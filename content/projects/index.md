@@ -6,6 +6,15 @@ hideMeta: true
 ShowToc: false
 ---
 
+### 白鼻心（`baibixin`）— PostgreSQL 19 台灣個資原位脫敏、確定性假名與 JSONB 批次遮罩擴充套件
+
+- **GitHub**：[bunko666-cloud/baibixin](https://github.com/bunko666-cloud/baibixin)（`v0.1.0`）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 8 號成員。用 Rust / `pgrx 0.19.5` 打造 15 支 `IMMUTABLE PARALLEL SAFE` 純函式，涵蓋台灣在地 10 類個資格式遮罩（身分證／居留證格式、42 個台灣複姓中文名、手機／市話、三層地址、Email、卡號、銀行帳號、車牌、發票條碼、統編）、純 Rust RFC 2104 HMAC-SHA256 確定性假名（支援跨表 `JOIN`、不產生有效身分證號）、日期與數值泛化、確定性加噪，以及 `baibixin_mask_jsonb` 規則驅動遞迴脫敏。
+- **專文介紹**：[白鼻心 baibixin 與可攜版 baibixin_portable 0.1.0：台灣個資原位脫敏、確定性假名與 JSONB 批次遮罩](/posts/baibixin-pg19-tw-masking-pseudonym-portable/)
+- **可攜版**（純 SQL / PL/pgSQL，零 `pgcrypto` 依賴，供 RDS、Cloud SQL 等託管服務使用）：[github.com/bunko666-cloud/baibixin_portable](https://github.com/bunko666-cloud/baibixin_portable)（`v0.1.0`）· [PG 14–19 CI 18 種組合全數通過](https://github.com/bunko666-cloud/baibixin_portable/actions/workflows/ci.yml)
+
+---
+
 ### 穿山甲（`chuanshanjia`）— PostgreSQL 19 零展開 JSONB 深度處理擴充套件
 
 - **GitHub**：[bunko666-cloud/chuanshanjia](https://github.com/bunko666-cloud/chuanshanjia)（`v0.1.0`）
