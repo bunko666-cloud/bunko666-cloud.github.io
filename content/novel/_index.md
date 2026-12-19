@@ -24,5 +24,5 @@ ShowToc: false
 - 全 12 章線上閱讀 ｜ [EPUB 下載](/files/pg19-yunbao-cold-chain-novel.epub) ｜ [單檔 HTML](/files/pg19-yunbao-cold-chain-novel.html) ｜ [可重現 SQL](/files/pg19-yunbao-cold-chain-repro.sql)
 
 ### [第五部：蝕刻腔體裡的羅生門](/novel/shihu-heixiong-yield/)
-一封來自竹科代工大廠的四十八小時八 D 通告、三張互相打架的廠務報表，和一個沒人願意停線的週二早晨。
+一封來自竹科代工大廠的48 小時 8D 通告、三張互相打架的廠務報表，和一個沒人願意停線的週二早晨。
 - 全 12 章線上閱讀 ｜ [EPUB 下載](/files/pg19-shihu-heixiong-yield-novel.epub) ｜ [單檔 HTML](/files/pg19-shihu-heixiong-yield-novel.html) ｜ [可重現 SQL](/files/pg19-shihu-heixiong-yield-repro.sql)

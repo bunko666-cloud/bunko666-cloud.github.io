@@ -6,7 +6,7 @@ hideMeta: true
 ShowToc: false
 ---
 
-一封來自竹科代工大廠的四十八小時八 D 通告、三張互相打架的廠務報表，和一個沒人願意停線的週二早晨。
+一封來自竹科代工大廠的 48 小時 8D 通告、三張互相打架的廠務報表，和一個沒人願意停線的週二早晨。
 
 ### 電子書與可重現測試套件下載
 
@@ -17,15 +17,15 @@ ShowToc: false
 
 ### 章節目錄
 
-- [第一章：四十八小時的八 D 通知](/novel/shihu-heixiong-yield/ch01/)
+- [第一章：48 小時的 8D 通知](/novel/shihu-heixiong-yield/ch01/)
 - [第二章：會議室裡的三張圖](/novel/shihu-heixiong-yield/ch02/)
 - [第三章：卡在記憶體裡的半小時](/novel/shihu-heixiong-yield/ch03/)
 - [第四章：被拉歪的平均值](/novel/shihu-heixiong-yield/ch04/)
 - [第五章：第七片與第十九片](/novel/shihu-heixiong-yield/ch05/)
 - [第六章：清白的白色藥桶](/novel/shihu-heixiong-yield/ch06/)
 - [第七章：躲在安全數字背後的尾巴](/novel/shihu-heixiong-yield/ch07/)
-- [第八章：消失在零點零九裡的線索](/novel/shihu-heixiong-yield/ch08/)
-- [第九章：六點零瓦的紅線](/novel/shihu-heixiong-yield/ch09/)
+- [第八章：消失在 0.09 裡的線索](/novel/shihu-heixiong-yield/ch08/)
+- [第九章：6.0 W 的紅線](/novel/shihu-heixiong-yield/ch09/)
 - [第十章：十二個點的舊檔案](/novel/shihu-heixiong-yield/ch10/)
 - [第十一章：夜班機台旁的電容](/novel/shihu-heixiong-yield/ch11/)
 - [第十二章：留在資料庫裡的算盤](/novel/shihu-heixiong-yield/ch12/)
