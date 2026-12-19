@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-Hant-TW" xml:lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="張友謙（謙哥） × RustBoy" />
+  <meta name="dcterms.date" content="2026-12-19" />
+  <title>PostgreSQL 19 台灣電商實戰（進階篇）：凌晨三點的數據中台</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+@media print {
+html {
+color-scheme: light only;
+}
+html, body, pre, code {
+background-color: transparent;
+}
+body, a, a:visited, blockquote {
+color: black;
+}
+pre, code {
+padding: 0;
+}
+p, h2, h3 {
+orphans: 3;
+widows: 3;
+}
+h2, h3, h4 {
+page-break-after: avoid;
+}
+} </style>
+  <style type="text/css">body {
+font-family: "Noto Serif CJK TC", "Source Han Serif TC", Georgia, serif;
+line-height: 1.9;
+color: #1f2328;
+max-width: 780px;
+margin: 0 auto;
+padding: 2rem 1.5rem 4rem;
+background: #faf9f6;
+}
+h1, h2, h3 {
+font-family: "Noto Sans CJK TC", "PingFang TC", sans-serif;
+color: #111827;
+line-height: 1.35;
+}
+h1 { font-size: 1.65rem; margin-top: 2.8rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.45rem; }
+p { margin: 1.05rem 0; text-align: justify; }
+pre {
+background: #161b22;
+color: #e6edf3;
+padding: 1rem 1.15rem;
+border-radius: 8px;
+overflow-x: auto;
+font-size: 0.88rem;
+line-height: 1.55;
+}
+code {
+font-family: "JetBrains Mono", "Fira Code", monospace;
+font-size: 0.9em;
+}
+nav#TOC {
+background: #f3f1ec;
+padding: 1.2rem 1.5rem;
+border-radius: 8px;
+margin: 1.5rem 0 2.5rem;
+}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">PostgreSQL 19
+台灣電商實戰（進階篇）：凌晨三點的數據中台</h1>
+<p class="subtitle">六十間門市、三座資料庫，與一場不用大搬家的凌晨四點半</p>
+<p class="author">張友謙（謙哥） × RustBoy</p>
+<p class="date">2026-12-19</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-1-章-九十分鐘的簡報" id="toc-第-1-章-九十分鐘的簡報">第
+1 章　九十分鐘的簡報</a></li>
+<li><a href="#第-2-章-凌晨三點的批次" id="toc-第-2-章-凌晨三點的批次">第
+2 章　凌晨三點的批次</a></li>
+<li><a href="#第-3-章-三份不一樣的毛利" id="toc-第-3-章-三份不一樣的毛利">第 3 章　三份不一樣的毛利</a></li>
+<li><a href="#第-4-章-不搬資料的聯邦" id="toc-第-4-章-不搬資料的聯邦">第
+4 章　不搬資料的聯邦</a></li>
+<li><a href="#第-5-章-同一條商品列" id="toc-第-5-章-同一條商品列">第 5
+章　同一條商品列</a></li>
+<li><a href="#第-6-章-一張報表看八個維度" id="toc-第-6-章-一張報表看八個維度">第 6 章　一張報表看八個維度</a></li>
+<li><a href="#第-7-章-每五分鐘一次的心跳" id="toc-第-7-章-每五分鐘一次的心跳">第 7 章　每五分鐘一次的心跳</a></li>
+<li><a href="#第-8-章-那三萬筆重複的品名" id="toc-第-8-章-那三萬筆重複的品名">第 8 章　那三萬筆重複的品名</a></li>
+<li><a href="#第-9-章-三年的舊帳與誰能看誰" id="toc-第-9-章-三年的舊帳與誰能看誰">第 9
+章　三年的舊帳與誰能看誰</a></li>
+<li><a href="#第-10-章-董事會的兩張簡報" id="toc-第-10-章-董事會的兩張簡報">第 10 章　董事會的兩張簡報</a></li>
+<li><a href="#第-11-章-深夜兩點半的誤刪" id="toc-第-11-章-深夜兩點半的誤刪">第 11 章　深夜兩點半的誤刪</a></li>
+<li><a href="#第-12-章-不關門的換心手術" id="toc-第-12-章-不關門的換心手術">第 12 章　不關門的換心手術</a></li>
+</ul>
+</nav>
+<h1 id="第-1-章-九十分鐘的簡報">第 1 章　九十分鐘的簡報</h1>
+<p>一月下旬的星期二上午九點半，內湖瑞光路八樓的大會議室坐滿了人。</p>
+<p>青嶼集團在全台有六十家生活選物與生鮮門市，加上兩年前擴張起來的線上商城與
+B2B
+企業採購線，去年的總訂單數剛跨過三百四十萬筆。規模上來了，總經理每個星期一早上開經營會卻越來越煩躁——門市部、電商部、財務部三個主管，每次都會各自抱著一張
+Excel 進來，三張表上的單月毛利率從來沒有對齊過。</p>
+<p>今天這場九十分鐘的專案簡報，就是為了這件事開的。</p>
+<p>站在投影幕前面的不是常來拜訪的顧問 Kevin，而是 Kevin
+特意請來坐鎮的總顧問，業界習慣稱他<strong>方老師</strong>。方老師看起來約莫六十歲，一頭修剪得整齊的銀髮，嗓音帶著長年演講留下的微啞，說話不疾不徐。</p>
+<p>他的投影片沒有花俏的動畫，白底黑字，每一頁最多只有兩行字或一張手繪風格的流程圖。</p>
+<p>「很多企業以為資料對不起來，是系統不夠新，或是工程師不夠快。」方老師把雷射筆放在講桌上，雙手自然交疊，語氣像在跟老朋友聊天，「其實大多數時候，問題不在單一一行程式，而在組織還沒看見全貌。部門各自為政，資料就各自長出自己的語言。」</p>
+<p>主位上的總經理輕輕點了頭。這句話正好打在他這半年最痛的地方。</p>
+<p>接下來的六十分鐘，方老師從需求變化談到價值流，從跨部門協作談到精實看板，最後把所有線頭收在一個詞上——<strong>數據中台</strong>。他沒有講任何晦澀的資料庫術語，只用幾個生動的現場案例說明，當一家公司把各條業務線的資料收攏到統一的中台層，讓營運、採購、財務看同一份指標口徑，高層才真正能做出即時判斷。</p>
+<p>會議室裡沒有人滑手機。連平常最務實的財務長，都在筆記本上記了兩頁。</p>
+<p>十點半，方老師喝了口溫水，退回側邊座位，把簡報的最後三十分鐘交給
+Kevin。</p>
+<p>Kevin
+接過簡報筆，投影幕切出一張色彩分明的三層架構圖，標題寫著《青嶼集團數據中台第一期建置規劃》。</p>
+<p>「方老師幫我們把組織跟口徑的頂層設計定好了，接下來我跟各位報告落地的技術路線。」Kevin
+指著螢幕左側的三個藍色方塊——線上商城、門市
+POS、倉儲物流，「這三套系統原本各自獨立，為了不干擾前線交易，我們會在每天凌晨三點啟動自動化
+ETL 批次管線，把三邊的資料整批抽出來，依序寫進數據中台的三個分層。」</p>
+<p>他用雷射筆由左往右劃過三個方塊：</p>
+<ul>
+<li><strong>ODS（貼源層）</strong>：每天原樣承接三套業務系統抽出的原始表。</li>
+<li><strong>DWD（明細層）</strong>：由排程腳本清洗格式、補齊欄位、展開成統一訂單明細。</li>
+<li><strong>DWS（匯總層）</strong>：按門市、通路、品類預先算好毛利與週轉率，直接供給主管看板。</li>
+</ul>
+<p>「這套做法的好處很明確。」Kevin
+收起雷射筆，臉上帶著從容的微笑，「交易跟分析徹底解耦。以後公司要接大數據湖倉、要做
+AI 預測模型，全部直接長在中台上面，完全不會動到原本的業務系統。」</p>
+<p>簡報停在最後一頁的時程與預算表。第一期四個月，預算三百八十萬，另加每月雲端中台節點與排程主機費用。</p>
+<p>總經理環視會議室一圈：「各位主管，針對這套規劃有沒有什麼問題？」</p>
+<p>前排一片安靜。門市部協理和財務長交換了一個眼神，先後點頭表示同意。</p>
+<p>坐在後排靠窗位置的營運分析主管<strong>美玲</strong>，稍微舉了一下手。</p>
+<p>「總經理，我只有一個實務上的問題。」美玲的聲音不高，但吐字很清楚，「我們門市部的促銷檔期是前一天晚上十一點打烊結帳、零點完成對帳入庫；我這邊每天早上八點半，必須把前一天的全通路毛利跟生鮮庫存週轉表交到您跟採購部桌上。如果凌晨三點才開始做三套系統的全表抽取跟三層轉換，遇到月底結帳或者年菜、母親節大檔，八點半以前跑得完嗎？」</p>
+<p>Kevin
+立刻笑著接話：「美玲經理放心，我們不是用傳統單線程腳本慢慢拖。這套 ETL
+管線會開多執行緒平行抽取，搭配雲端彈性運算節點。幾百萬筆訂單對現代數據中台來說只是小量級，平常大概四十分鐘就能收工，大檔期頂多一個小時出頭，絕對趕得上您早上八點半看報表。」</p>
+<p>美玲看著投影幕上那張三層方塊圖，沒有再追問，只是微微點了一下頭。</p>
+<p>坐在她旁邊的資深系統工程師<strong>志豪</strong>，從頭到尾沒有舉手。他低著頭，在筆電的終端機裡連進內網的唯讀檢視介面，順手查了一眼三座正式資料庫目前的體積與估計列數。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> relname <span class="kw">AS</span> table_name,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>       reltuples:<span class="ch">:bigint</span> <span class="kw">AS</span> est_rows,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>       pg_size_pretty(pg_total_relation_size(<span class="kw">oid</span>)) <span class="kw">AS</span> total_size</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> pg_class</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> relname <span class="kw">IN</span> (<span class="st">&#39;orders&#39;</span>, <span class="st">&#39;order_items&#39;</span>, <span class="st">&#39;pos_receipts&#39;</span>, <span class="st">&#39;stock_movements&#39;</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> relkind <span class="op">=</span> <span class="st">&#39;r&#39;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> pg_total_relation_size(<span class="kw">oid</span>) <span class="kw">DESC</span>;</span></code></pre></div>
+<p>終端機回傳的數字安靜地躺在黑色畫面上：線上商城的 <code>orders</code>
+與 <code>order_items</code> 合計四千兩百萬列，門市 POS 的
+<code>pos_receipts</code> 三千八百萬列，倉儲的
+<code>stock_movements</code> 兩千六百萬列。</p>
+<p>總合超過一億列，佔用空間將近九十 GB。而且三座資料庫全都是
+PostgreSQL——商城是 19 版，門市與倉儲是 16
+版，三台機器就並排在公司同一個機櫃裡，彼此之間隔著一條 10GbE
+的內網光纖。</p>
+<p>十一點半，總經理當場簽字批准第一期專案啟動。</p>
+<p>散會的人潮往門口移動時，志豪收起筆電，走到正在拔轉接頭的 Kevin
+身旁，壓低聲音問了一句：「Kevin，有個小地方我想先確認一下。我們那三座正式庫其實全都是
+PostgreSQL，也在同一個內網裡，真的需要每天半夜寫程式把幾千萬筆資料搬出去、轉三層再寫進第四座庫嗎？不能直接在資料庫層打通來查？」</p>
+<p>Kevin 把轉接頭收進公事包，轉身拍了拍志豪的肩膀，笑得很自然。</p>
+<p>「志豪，你平常管線上系統，可能比較習慣從單庫的角度看事情。」他說，「資料庫本來就只負責存跟寫，不適合拿來做跨庫大數據分析。只要碰到跨系統彙總，一律走夜間
+ETL
+進數據中台，這是現在大廠的標準架構。等下週架構啟動會，我再請團隊把規格書寄給你對接。」</p>
+<p>說完，Kevin 提著公事包快步追上走在前面的方老師。</p>
+<p>方老師剛好經過後排，停下腳步，對正準備離開的美玲和志豪禮貌地點了點頭。他的神情始終溫和，沒有一絲架子。</p>
+<p>「兩位平常在第一線最辛苦。」方老師微笑著說，「流程先跑起來，有什麼不順手的地方，我們邊跑邊調，不用怕試錯。」</p>
+<p>會議室裡的人很快走空了。</p>
+<p>美玲站在桌邊，低頭把剛才打開的筆記本合上。在那一頁幾乎空白的右下角，她用藍色原子筆寫著一行很小的字：</p>
+<p><strong>「早上八點半要交表。」</strong></p>
+<p>窗外內湖的冬雨剛停，瑞光路的柏油路面上還泛著一層灰白的水光。</p>
+<h1 id="第-2-章-凌晨三點的批次">第 2 章　凌晨三點的批次</h1>
+<p>三月初，青嶼集團的數據中台第一期正式上線。</p>
+<p>上線前兩週，一切看起來確實如 Kevin
+簡報裡說的那樣平順。每天凌晨三點零分，排程主機準時啟動，三支 Python
+抽取腳本分頭連進線上商城、門市 POS
+與倉儲三座資料庫，把前一天的資料分批倒進中台的 ODS、DWD、DWS
+三個分層。四點二十分，排程回報綠燈；早上八點半，美玲準時打開 BI
+看板，總經理在週會上還特地稱讚了這套新系統。</p>
+<p>轉折發生在三月二十日，春季生鮮預購加上六十家門市聯合會員日的第一天。</p>
+<p>那天早上七點四十，志豪剛刷卡進辦公室，手機就連續震動了五次。告警不是來自數據中台，而是來自線上商城的結帳服務——原本平均四十五毫秒的結帳寫入，從清晨五點半起一路飆到四秒以上，部分會員在付款頁直接看到逾時畫面。</p>
+<p>志豪衝回座位打開監控，第一眼就愣住了。</p>
+<p>清晨七點四十，凌晨三點起跑的 ETL 批次根本還沒跑完。三支 Python
+抽取腳本開了十二條平行連線，正死死咬著商城的 <code>orders</code> 與
+<code>order_items</code> 做全表掃描；更糟的是，為了確保「不漏單」，Kevin
+的外包團隊把抽取條件寫成對 <code>updated_at</code>
+套函數轉換後再比對，讓原本建在時間欄上的索引徹底失效。</p>
+<p>志豪立刻抓出當下最耗資源的查詢統計：</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="kw">left</span>(<span class="kw">query</span>, <span class="dv">90</span>) <span class="kw">AS</span> sql_head,</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>       calls,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(total_exec_time:<span class="ch">:numeric</span>, <span class="dv">1</span>) <span class="kw">AS</span> total_ms,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>       shared_blks_hit,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>       shared_blks_read</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> pg_stat_statements</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> shared_blks_read <span class="kw">DESC</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> <span class="dv">5</span>;</span></code></pre></div>
+<p>畫面上的數字讓他背脊發涼。那條由中台腳本發出的抽取查詢，短短四個小時就從磁碟硬生生讀了超過四百萬個資料頁，把商城資料庫原本留在記憶體裡的熱商品與會員緩衝區（Shared
+Buffers）洗得一乾二淨。前線客人每按一次結帳，資料庫都得重新去硬碟撈資料。</p>
+<p>他再把那條抽取 SQL 丟進 <code>EXPLAIN (ANALYZE, BUFFERS)</code>
+看了一眼：</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">EXPLAIN</span> (<span class="kw">ANALYZE</span>, BUFFERS)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> order_id, store_id, total_amount, updated_at</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> orders</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="fu">to_char</span>(updated_at <span class="kw">AT</span> <span class="dt">TIME</span> <span class="dt">ZONE</span> <span class="st">&#39;Asia/Taipei&#39;</span>, <span class="st">&#39;YYYY-MM-DD&#39;</span>) <span class="op">=</span> <span class="st">&#39;2027-03-19&#39;</span>;</span></code></pre></div>
+<p>執行計畫第一行清清楚楚寫著
+<code>Seq Scan on orders</code>，<code>Buffers: shared read=...</code>，一條本該用範圍索引零點幾毫秒掃完的查詢，硬是被
+<code>to_char()</code> 逼成了全表掃描。</p>
+<p>八點十五分，美玲快步走到志豪座位旁。她手裡拿著還沒列印出來的早報草稿，眉頭緊鎖：「志豪，DWS
+匯總層還是空的。再過十五分鐘總經理就要進會議室了。」</p>
+<p>「我現在如果放任它繼續跑，線上商城九點早鳥開賣會直接掛掉。」志豪盯著終端機，手指停在鍵盤上，「但如果我現在把中台的抽取連線砍掉，你八點半就交不出報表。」</p>
+<p>兩個人對看了一秒，誰都沒先開口。</p>
+<p>八點十八分，志豪撥通了 Kevin
+的電話。電話響了七聲才接起，背景裡隱約有咖啡機的蒸氣聲。</p>
+<p>「Kevin，你們凌晨三點的 ETL
+到現在還在掃我們正式商城庫，緩衝區被洗空，結帳已經卡到四秒了。」志豪語氣還算克制，「而且你們
+WHERE 條件對時間欄包了 <code>to_char()</code>，索引完全沒走到。」</p>
+<p>電話那頭靜了兩秒，Kevin
+的聲音聽起來依然平穩：「志豪，這很正常，大檔期資料量暴增嘛。你們先把商城主庫的雲端規格升一級，或者把我們中台的連線導去開一台專屬唯讀備庫，中台
+ETL 才不會跟前線搶資源。」</p>
+<p>「升規格跟開備庫都要走採購簽核，而且你這條 SQL
+就算搬去備庫，照樣要把幾千萬列從頭掃一遍，八點半一樣跑不完。」</p>
+<p>「那先把今天的批次優先權放低，晚點跑完再補報表就好。」Kevin
+說完便以九點還有另一場客戶會議為由，先掛了電話。</p>
+<p>八點二十二分，線上商城的逾時告警跳過了門檻。</p>
+<p>志豪咬了咬牙，先用 <code>pg_terminate_backend()</code>
+終止了那十二條卡死商城的 ETL
+連線。五分鐘內，結帳延遲回落到五十毫秒。</p>
+<p>八點三十分，美玲空著雙手走進八樓會議室。</p>
+<p>總經理看著螢幕上依然停留在前一天日期的 BI
+看板，轉頭問了一句：「數據中台不是說大檔期最多一個小時出頭嗎？」</p>
+<p>會議室裡沒有人回答。投影幕右下角那行灰色的「最後更新時間：昨日
+04:18」，在冷白的燈光下顯得格外刺眼。</p>
+<h1 id="第-3-章-三份不一樣的毛利">第 3 章　三份不一樣的毛利</h1>
+<p>三月二十四日，星期三上午。</p>
+<p>經過前幾天的緊急止血，志豪把 Kevin 團隊腳本裡那段
+<code>to_char(updated_at)</code>
+改回了半開區間範圍查詢，凌晨三點的批次終於勉強能在早上七點五十分左右收工。</p>
+<p>但美玲並沒有因此鬆一口氣。相反地，她在這天早上的週會前，把三張印出來的報表並排攤在自己的辦公桌上，看了足足二十分鐘。</p>
+<p>三張表統計的都是同一個區間——三月二十日至二十二日春季會員日的三天全通路毛利——數字卻各自說著不同的故事：</p>
+<ul>
+<li>門市 POS 系統直接彙總的毛利報表：<code>NT$ 4,812,600</code></li>
+<li>數據中台 DWS 匯總層看板顯示的毛利：<code>NT$ 5,194,200</code></li>
+<li>財務部依實際入帳與退貨折讓核對的試算表：<code>NT$ 4,768,900</code></li>
+</ul>
+<p>三份表之間，中台看板竟然比財務部高出了四十二萬五千多元。如果採購部照中台數字去追單補貨、行銷部照中台數字去算檔期
+ROI，整季預算都會跟著失準。</p>
+<p>九點半的跨部門對帳會上，美玲把三張紙直接推到會議桌中央。</p>
+<p>Kevin
+坐在長桌對面，看了一眼數字，神態自若地推了推眼鏡：「美玲經理，這個現象在大型數據中台導入初期很常見，業界叫做<strong>最終一致性</strong>。三套源頭系統的入帳時間點不同，加上退貨單在
+POS 跟商城的狀態碼定義不太一樣，DWD
+層在凌晨三點切資料的時候，有些跨午夜的折讓還沒流過來，過兩天批次重算就會慢慢收斂。」</p>
+<p>「過兩天？」財務部的林襄理忍不住開口，「我們每週三就要給銀行跟供應商對帳，而且差的是四十二萬，不是四百二十塊。」</p>
+<p>坐在主位旁的方老師這時緩緩開口。他沒有偏向任何一方，語氣一貫地溫和沉穩：「大家先別急著歸責哪一層程式。資料會長出三個數字，往往不是技術做錯，而是組織裡原本就有三種毛利口徑。數據中台的價值，正是把這個平常藏在暗處的口徑差異暴露出來。我們這個星期可以開一場跨部門的工作坊，用看板把各部門的口徑逐條對齊。」</p>
+<p>這番話聽起來滴水不漏。門市協理點了頭，連原本皺著眉的總經理也暫時緩和了臉色，只交代週五下午前要把差異原因查清楚。</p>
+<p>散會後，美玲沒有等工作坊，直接拉著志豪回到機房旁的座位，把中台 DWD
+層跟商城、POS 兩座源頭庫的原始紀錄一條一條拉出來比對。</p>
+<p>不到四十分鐘，志豪就抓出了第一個藏在 ETL 腳本裡的漏洞。</p>
+<p>原來 Kevin 的外包團隊在把門市 POS 退貨單寫進中台 ODS
+層時，為了避免主鍵衝突，在 Python 裡寫了
+<code>ON CONFLICT DO NOTHING</code>——結果只要同一筆交易在隔天補登部分退貨或折讓，中台腳本就會直接把新紀錄悄悄丟掉，不報錯、也不更新；再加上
+DWD
+層在串聯倉儲成本表時，漏掉了促銷贈品成本的歸屬規則，硬生生把四十多萬的退貨與成本蒸發成了帳面毛利。</p>
+<p>美玲盯著螢幕上那行安靜無聲的
+<code>DO NOTHING</code>，半晌沒說話。</p>
+<p>「也就是說，」她低聲開口，「我們花了三百八十萬，每天半夜把三座資料庫的資料搬出來複製三次，不只沒有得到單一事實來源，還多養了一座會自己吞掉退貨單的第四份帳本。」</p>
+<p>「而且只要源頭任何一張表多加一個欄位、或者財務多一條折讓規則，三層
+Python
+腳本就得跟著全改一遍。」志豪靠在椅背上，揉了揉發酸的眉心，「只要有一支腳本沒同步，數字又會再飄一次。」</p>
+<p>那天晚上七點，美玲下班後沒有直接回家。她搭捷運繞到大稻埕，走進巷子裡一家已經掛上打烊牌、但門還沒鎖緊的小咖啡館——山嵐焙豆所。</p>
+<p>店裡的老闆曉嵐是美玲大學時期的社團學妹。美玲原本只是想找個安靜的地方喝杯手沖喘口氣，聊著聊著，忍不住提起了公司最近為了「跨三座
+PostgreSQL 做毛利對帳」花大錢蓋夜間 ETL
+中台、結果對出三份毛利的煩心事。</p>
+<p>正在吧檯邊幫忙擦杯子的曉嵐聽完，動作頓了一下，笑著看向長桌最裡頭那兩個剛喝完咖啡、正在收筆電的男人。</p>
+<p>「學姊，你這件事問對地方了。」曉嵐朝裡頭抬了抬下巴，「我們以前合作過的島嶼百貨，還有現在的海灣生活，資料庫的事都是找那兩位。那位是謙哥，旁邊那位是
+RustBoy。」</p>
+<p>長桌裡頭，謙哥抬起頭，禮貌地點了點頭，沒有急著推銷自己，只問了美玲一句很短的話：</p>
+<p>「你們那三座庫，都在同一個內網裡，而且都是 PostgreSQL？」</p>
+<p>美玲愣了一下，點頭：「對，商城是 19，POS 跟倉儲是 16。」</p>
+<p>謙哥把杯子放回木盤上，語氣平靜：「那你們明天不用重寫
+ETL。先別把資料搬出資料庫。」</p>
+<h1 id="第-4-章-不搬資料的聯邦">第 4 章　不搬資料的聯邦</h1>
+<p>星期四下午兩點，青嶼集團七樓的測試室裡，沒有人開簡報投影。</p>
+<p>美玲沒有驚動董事會，只先以「週五對帳前技術協作」的名義，請謙哥和
+RustBoy 過來，跟志豪一起在隔離的內網測試機上驗證一件事：如果不寫半行夜間
+Python
+ETL，也不把幾千萬筆資料搬來搬去，到底能不能在早上八點半前，跨三座資料庫算出跟財務部一毛不差的毛利。</p>
+<p>Kevin
+聽到風聲，也順道進來坐在一旁。他手上拿著咖啡，態度依然客氣，但在看見謙哥的那一瞬間，笑容明顯僵了半秒——去年秋天在島嶼百貨的會議室裡，他見過這個人。</p>
+<p>謙哥像是什麼舊事都沒發生過一樣，只平靜地點了個頭，便轉身看志豪的螢幕。</p>
+<p>「三座庫都在同一個 10GbE 內網，而且全是 PostgreSQL。」RustBoy
+拉過一張椅子坐到志豪旁邊，「PostgreSQL 原生就內建
+<code>postgres_fdw</code>（外部資料包裝器）。我們不用每天半夜把一億列搬出去再寫回來，只要在分析用的
+PostgreSQL 19
+實體上掛上外部伺服器，把過濾與聚合條件直接推下去給源頭庫算，只把算好的幾十列結果拉回來合併。」</p>
+<p>Kevin 眉頭微皺：「外部資料包裝器？那不是會把整張遠端表拉回本地做
+JOIN，把網路跟記憶體全塞爆嗎？」</p>
+<p>「那是十年前沒開條件推下時的舊印象。」RustBoy
+沒多爭辯，直接請志豪在測試機上敲下建立聯邦連線與外部表的指令：</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> EXTENSION <span class="cf">IF</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> postgres_fdw;</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> SERVER pos_srv</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FOREIGN</span> <span class="kw">DATA</span> WRAPPER postgres_fdw</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  OPTIONS (host <span class="st">&#39;10.20.1.16&#39;</span>, port <span class="st">&#39;5432&#39;</span>, dbname <span class="st">&#39;pos_prod&#39;</span>, use_remote_estimate <span class="st">&#39;true&#39;</span>);</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="fu">USER</span> MAPPING <span class="cf">FOR</span> analytics_ro</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  SERVER pos_srv</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  OPTIONS (<span class="fu">user</span> <span class="st">&#39;fdw_reader&#39;</span>, <span class="kw">password</span> <span class="st">&#39;...&#39;</span>);</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">SCHEMA</span> <span class="cf">IF</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> fdw_pos;</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>IMPORT <span class="kw">FOREIGN</span> <span class="kw">SCHEMA</span> <span class="kw">public</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="kw">LIMIT</span> <span class="kw">TO</span> (pos_receipts, pos_returns)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> SERVER pos_srv <span class="kw">INTO</span> fdw_pos;</span></code></pre></div>
+<p>整個設定從敲完到掛上倉儲庫與 POS 庫的外部表，只花了不到十分鐘。</p>
+<p>接著，RustBoy 寫了一段把「三月二十日至二十二日」三天區間、門市 POS
+淨營收、退貨折讓與倉儲實際單位成本一次勾稽的查詢，並先加上
+<code>EXPLAIN (VERBOSE)</code> 讓全場看執行計畫：</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">EXPLAIN</span> (VERBOSE)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> r.store_id,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>       <span class="fu">sum</span>(r.net_amount) <span class="kw">AS</span> gross_sales,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>       <span class="fu">coalesce</span>(<span class="fu">sum</span>(ret.refund_amount), <span class="dv">0</span>) <span class="kw">AS</span> total_refunds</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> fdw_pos.pos_receipts r</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> fdw_pos.pos_returns ret</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>       <span class="kw">ON</span> ret.receipt_id <span class="op">=</span> r.receipt_id</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> r.biz_date <span class="op">&gt;=</span> <span class="dt">date</span> <span class="st">&#39;2027-03-20&#39;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> r.biz_date <span class="op">&lt;</span>  <span class="dt">date</span> <span class="st">&#39;2027-03-23&#39;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> r.store_id;</span></code></pre></div>
+<p>螢幕上跳出的 <code>Remote SQL:</code>
+那一行，讓志豪忍不住微微前傾身體。</p>
+<p>PostgreSQL 19 優化器把 <code>WHERE</code>
+日期篩選、<code>LEFT JOIN</code> 甚至 <code>GROUP BY store_id</code>
+的聚合，全部整段推下到遠端 POS 庫本地執行；透過 10GbE
+內網傳回來的，根本不是幾千萬筆原始交易，而是<strong>六十家門市的六十列彙總數字</strong>。</p>
+<p>志豪按下正式執行鍵，碼表還沒數到三秒，結果就出來了。</p>
+<p>美玲把終端機最底下那行總計數字，跟手裡財務部林襄理昨天剛對好的試算表放在一起。</p>
+<p><code>NT$ 4,768,900</code>。</p>
+<p>連個位數都沒有差。而且這份數字不是凌晨三點切下來的舊快照，只要門市剛剛刷進一筆退貨折讓，三秒後重新執行就是最新事實。</p>
+<p>測試室裡安靜了好幾秒。</p>
+<p>Kevin 盯著螢幕上那行 <code>Foreign Scan</code> 與
+<code>Remote SQL</code>，喉結動了一下。他嘴上講了一整年的 ETL
+與數據中台，卻從來不知道 PostgreSQL 原生就能這樣跨庫推下聚合。</p>
+<p>「這……這只是六十家門市的單日查詢。」Kevin
+很快穩住語氣，「如果同時有五十個主管進來看多維毛利看板、還要跨三年歷史資料跑趨勢分析，直接打在正式
+POS 庫上，前線收銀不會受影響嗎？」</p>
+<p>「你問到重點了。」這一次開口的是謙哥。他聲音平穩，完全沒有反駁的火氣，「所以沒人叫你拿
+<code>FDW</code>
+直接讓五十個主管對著交易主庫狂掃三年舊帳。<code>FDW</code>
+是拿來對接唯讀備庫、抓即時增量、消滅無謂的全表搬運跟
+<code>DO NOTHING</code>
+漏單；至於多維分析、三年歷史分區、高併發看板，全部留在本機 PostgreSQL 19
+裡用分區表跟物化檢視表接住。」</p>
+<p>謙哥頓了頓，看向美玲：「美玲經理，明天週五對帳會，這份三秒跑出來的數字你可以直接帶進去。至於你們線上商城下週要開跑的春季大檔，志豪剛才給我看了一眼商城庫的鎖跟索引狀態——那邊才是接下來真正會先出事的地方。」</p>
+<p>志豪心頭一跳，轉頭看向自己另一台開著商城監控的螢幕。</p>
+<p>測試室外頭，走廊上傳來總經理秘書通知明天對帳會提前半小時的腳步聲。Kevin
+沒再多說什麼，收起筆記本先走出了門。</p>
+<h1 id="第-5-章-同一條商品列">第 5 章　同一條商品列</h1>
+<p>三月三十一日，春季生鮮大檔晚間八點整開搶。</p>
+<p>這一次，青嶼集團把主打放在限量五百組的「產地直送玉荷包與手沖禮盒」。系統在七點五十九分還平穩如常，八點零分零三秒，瞬間湧進一千兩百名會員同時點下結帳按鈕。</p>
+<p>沒有超賣，但整個線上商城卻在十秒內集體卡死——連只是想逛衛生紙、查歷史訂單的普通客人，畫面也全部轉圈逾時。</p>
+<p>志豪在機房監控室裡看著連線數衝到兩百上限，第一反應是回頭檢查自己前兩天為了加速報表而加的那兩張複合索引。他明明照標準做法建了索引，為什麼寫入反而抖得更厲害，連原本沒搶禮盒的人都跟著卡住？</p>
+<p>坐在旁邊的 RustBoy
+沒有急著猜，只請志豪先跑一段鎖等待與阻塞鏈查詢：</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> a.pid,</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>       a.state,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>       a.wait_event_type,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>       a.wait_event,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>       pg_blocking_pids(a.pid) <span class="kw">AS</span> blocked_by,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>       <span class="kw">left</span>(a.<span class="kw">query</span>, <span class="dv">70</span>) <span class="kw">AS</span> sql_head</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> pg_stat_activity a</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> a.datname <span class="op">=</span> current_database()</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> a.pid <span class="op">&lt;&gt;</span> pg_backend_pid()</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> a.state <span class="op">&lt;&gt;</span> <span class="st">&#39;idle&#39;</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> <span class="fu">cardinality</span>(pg_blocking_pids(a.pid)) <span class="kw">DESC</span>, a.query_start</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> <span class="dv">10</span>;</span></code></pre></div>
+<p>螢幕上一長串幾乎一模一樣的紀錄，把真相直接攤開：超過一百四十條應用程式連線，全部排隊卡在同一條
+<code>SELECT ... FROM sku_inventory WHERE sku_id = 8801 FOR UPDATE</code>
+後面，苦等著同一筆熱點商品列釋放列鎖；而在隊伍最前面握著鎖的那筆交易，竟然在呼叫外部金流驗證
+API 時卡了十二秒，硬生生把整條連線池全數拖下水。</p>
+<p>「一顆熱點商品，加上一筆帶著鎖跑去等外部網路的長交易，就把整座連線池塞滿了。」RustBoy
+指了指旁邊另一組表膨脹數字，「而且你前兩天在 <code>orders</code>
+頻繁更新的 <code>status</code> 欄上多加了複合索引，讓 PostgreSQL
+原本可以原地重複利用同一個資料頁的 <strong>HOT（Heap-Only
+Tuple）更新</strong>徹底失效。每次改狀態都得連帶改所有索引，這兩週下來死元組累積了兩百多萬列，單表空間膨脹了一倍半。」</p>
+<p>志豪盯著 <code>pg_stat_user_tables</code> 裡的
+<code>n_dead_tup</code> 與 <code>n_tup_hot_upd</code>
+欄位，一時說不出話。原來那些看似無害的「多加幾個索引比較保險」，在高頻更新表上竟然會連環引爆寫入放大與表膨脹。</p>
+<p>隔天早上，趁著下一波母親節早鳥開賣前，謙哥與 RustBoy
+帶志豪做了三刀精準的外科手術，全程沒有停機一秒鐘：</p>
+<p>第一刀，切斷「帶著鎖等外部
+API」的壞習慣，把庫存扣減拆成短交易預留單，並替佇列型派工與搶購名額池改用
+<code>FOR UPDATE SKIP LOCKED</code>，加上
+<code>idle_in_transaction_session_timeout = &#39;15s&#39;</code>
+防止死交易永遠卡住 <code>autovacuum</code>。</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> picked <span class="kw">AS</span> (</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> slot_id</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> promo_inventory_slots</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> sku_id <span class="op">=</span> <span class="dv">8801</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">AND</span> claimed_by <span class="kw">IS</span> <span class="kw">NULL</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ORDER</span> <span class="kw">BY</span> slot_id</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">LIMIT</span> <span class="dv">1</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">FOR</span> <span class="kw">UPDATE</span> <span class="kw">SKIP</span> <span class="kw">LOCKED</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> promo_inventory_slots s</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> claimed_by <span class="op">=</span> <span class="dv">10492</span>,</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    claimed_at <span class="op">=</span> now()</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> picked</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> s.slot_id <span class="op">=</span> picked.slot_id</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="kw">RETURNING</span> s.slot_id;</span></code></pre></div>
+<p>第二刀，拿掉冗餘索引、幫高頻更新表設定 <code>fillfactor = 80</code>
+預留資料頁空間讓 HOT 更新重新生效，同時單獨調緊這張表的
+<code>autovacuum</code> 門檻，不再等死元組堆到百分之二十才清理：</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> orders <span class="kw">SET</span> (</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  fillfactor <span class="op">=</span> <span class="dv">80</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  autovacuum_vacuum_scale_factor <span class="op">=</span> <span class="fl">0.02</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  autovacuum_analyze_scale_factor <span class="op">=</span> <span class="fl">0.01</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<p>第三刀，把原本白天差點堵死全站的標準建索引與加約束，全部改成零停機三步法——加上
+<code>SET LOCAL lock_timeout = &#39;2s&#39;</code>、用
+<code>CREATE INDEX CONCURRENTLY</code>、外鍵與檢查約束一律先
+<code>NOT VALID</code> 再 <code>VALIDATE CONSTRAINT</code>。</p>
+<p>四月三日第二波限時禮盒開搶，同樣一千五百人瞬間湧入。</p>
+<p>五百組名額在六點四秒內全數合法售罄，連線池使用率最高只爬到三成二；同一時間，買衛生紙的客人結帳耗時依然穩穩停在四十二毫秒。</p>
+<p>志豪看著平緩得幾乎像一條直線的監控曲線，把前一天抄滿整頁的筆記本合上。這一次，沒有人半夜被叫起床，也沒有半個主管打來問網站是不是掛了。</p>
+<h1 id="第-6-章-一張報表看八個維度">第 6 章　一張報表看八個維度</h1>
+<p>四月上旬，青嶼集團的週一經營會出現了一個新的難題。</p>
+<p>總經理在看過美玲用 <code>FDW</code>
+拉出來的精準毛利後，胃口打開了。他請美玲從下週起，每個星期一早上除了總毛利，還要能同時切換「區域
+× 門市型態 × 商品大類 × 銷售通路」的交叉小計與總計，並且要比較「常溫品
+vs 生鮮品」的毛利結構。</p>
+<p>美玲把這份需求丟給 Kevin 的數據中台團隊評估。</p>
+<p>兩天後，Kevin 回了一份變更單：為了滿足八種維度組合，DWS
+匯總層必須新增十二張預先算好的寬表、再多寫六支夜間 Python
+彙總腳本；開發加測試需要三週，額外報價四十五萬，而且每多加一個交叉維度，凌晨三點的批次就要再多跑二十五分鐘。</p>
+<p>美玲看著那份四十五萬的變更單，直接轉身走進測試室找 RustBoy
+和志豪。</p>
+<p>「我們真的要為了看不同角度的小計，多養十二張表嗎？」美玲問。</p>
+<p>「一張都不用多養。」RustBoy
+笑著把螢幕轉向她，「你現在要看的這八種組合，全部都在同一批事實明細裡。PostgreSQL
+原生就支援標準 SQL
+的多維彙總語法——<code>GROUPING SETS</code>、<code>ROLLUP</code> 和
+<code>CUBE</code>，搭配 <code>FILTER (WHERE ...)</code>
+條件聚合，掃一次資料就能把所有階層小計跟總計一次吐出來。」</p>
+<p>志豪在 PostgreSQL 19
+測試庫上把近三個月的合併銷售事實拉成一段查詢，當場跑給美玲看：</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">coalesce</span>(region_name, <span class="st">&#39;全區合計&#39;</span>)       <span class="kw">AS</span> region_name,</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>       <span class="fu">coalesce</span>(channel_name, <span class="st">&#39;全通路合計&#39;</span>)    <span class="kw">AS</span> channel_name,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>       <span class="fu">coalesce</span>(category_name, <span class="st">&#39;全品類合計&#39;</span>)   <span class="kw">AS</span> category_name,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>       <span class="fu">count</span>(<span class="op">*</span>)                                <span class="kw">AS</span> order_cnt,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>       <span class="fu">sum</span>(gross_margin)                       <span class="kw">AS</span> total_margin,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>       <span class="fu">sum</span>(gross_margin) <span class="kw">FILTER</span> (<span class="kw">WHERE</span> is_fresh)     <span class="kw">AS</span> fresh_margin,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>       <span class="fu">sum</span>(gross_margin) <span class="kw">FILTER</span> (<span class="kw">WHERE</span> <span class="kw">NOT</span> is_fresh) <span class="kw">AS</span> ambient_margin</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> mv_channel_sales_daily</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> biz_date <span class="op">&gt;=</span> <span class="dt">date</span> <span class="st">&#39;2027-01-01&#39;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> biz_date <span class="op">&lt;</span>  <span class="dt">date</span> <span class="st">&#39;2027-04-01&#39;</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> <span class="fu">GROUPING</span> SETS (</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  (region_name, channel_name, category_name),</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  (region_name, channel_name),</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  (region_name),</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  ()</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> <span class="fu">grouping</span>(region_name), region_name,</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>         <span class="fu">grouping</span>(channel_name), channel_name,</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>         <span class="fu">grouping</span>(category_name), category_name;</span></code></pre></div>
+<p>查詢執行完畢的耗時顯示在畫面右下角：<strong><code>148 ms</code></strong>。</p>
+<p>不到零點二秒，從「北區 × 線上商城 ×
+生鮮」的細項小計，到各區合計、再到全集團總毛利，以及生鮮與常溫的毛利拆解，整張表一次成形，沒有任何重複掃描，也沒有十二張各自為政的預彙總表。</p>
+<p>接著，RustBoy
+再帶志豪把底層那張日粒度彙總建成了<strong>物化檢視表（Materialized
+View）</strong>並補上唯一索引，讓排程每十五分鐘執行一次不鎖查詢的增量刷新：</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">UNIQUE</span> <span class="kw">INDEX</span> idx_mv_channel_sales_daily_pk</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ON</span> mv_channel_sales_daily (biz_date, region_name, channel_name, category_name, is_fresh);</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="kw">REFRESH</span> <span class="kw">MATERIALIZED</span> <span class="kw">VIEW</span> CONCURRENTLY mv_channel_sales_daily;</span></code></pre></div>
+<p>「因為加了
+<code>CONCURRENTLY</code>，刷新的時候主管們打開看板完全不會被鎖住。」RustBoy
+補充，「而且從源頭進來到這裡，只有一條經過驗證的計算口徑。財務部、門市部跟總經理看到的數字，永遠來自同一份事實。」</p>
+<p>隔天下午的進度會上，美玲沒有動用那份四十五萬的變更單，直接把現場跑出來的多維毛利看板接上投影幕。</p>
+<p>總經理試著點了幾下，從北區切到中區、再展開生鮮品類的毛利占比，畫面幾乎都是秒開。他轉頭問財務長：「這份數字跟你們帳上對得起來嗎？」</p>
+<p>財務長翻開手裡的試算表核了三個數字，點頭：「全數一致。」</p>
+<p>坐在長桌另一側的 Kevin，看著螢幕上那張沒有經過他任何一張 DWS
+寬表就跑出來的多維看板，手裡的原子筆在筆記本邊緣輕輕敲了兩下，沒有說話。</p>
+<p>方老師則是微微瞇起眼睛，看著志豪和美玲，第一次在會議室裡露出略帶好奇的神情。</p>
+<h1 id="第-7-章-每五分鐘一次的心跳">第 7 章　每五分鐘一次的心跳</h1>
+<p>四月中旬，母親節檔期的預購頁面正式上架。</p>
+<p>有了前兩週的基礎，美玲現在每天早上八點半交表已經不再心驚膽跳。但營運長緊接著拋出了一個更貼近前線的新問題：</p>
+<p>「我們現在每天早上有昨天的毛利，這很好。但母親節大檔開跑的時候，我不可能等到隔天早上才發現某家門市收銀異常、或者某個時段線上轉換率突然腰斬。我們能不能看每小時的銷售節奏，直接跟過去七天移動平均、還有去年同期對照，只要哪裡突然掉拍，馬上就知道？」</p>
+<p>Kevin
+聽完立刻眼睛一亮，把這件事收進自己的二期提案裡：「營運長，這個需求已經超出傳統關聯式資料庫的範疇了。要做每五分鐘的即時脈動跟同比異常偵測，我們必須另外採購一套專用時序資料庫，前面再架一層串流訊息佇列跟即時運算引擎。」</p>
+<p>會議室裡又浮起一陣熟悉的沉默——光是採購授權、機器跟維運人力，一年就得再多燒掉兩百多萬。</p>
+<p>總經理這回沒有立刻點頭，反而轉頭看向坐在角落的謙哥：「謙哥，您看這件事，我們現有的
+PostgreSQL 19 撐得住嗎？」</p>
+<p>謙哥喝了一口清茶，語氣照舊平靜：「青嶼集團全台六十家門市加線上商城，每五分鐘彙總一次，一天全公司不過一萬七千多筆時序點，一年也才六百多萬列。為了六百萬列資料多養兩套分散式叢集，就像為了每天煮兩壺開水而在陽台蓋一座鍋爐房。」</p>
+<p>他朝身旁的 RustBoy 點了個頭。</p>
+<p>當天下午，RustBoy 帶志豪直接用 PostgreSQL 19
+原生的進階視窗函數，把「過去七天同小時滑動平均」與「去年同期同比（YoY）」寫進同一段查詢裡，讓營運長打開看板就能看見每小時的真實節奏：</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> hourly_sales <span class="kw">AS</span> (</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> date_trunc(<span class="st">&#39;hour&#39;</span>, paid_at <span class="kw">AT</span> <span class="dt">TIME</span> <span class="dt">ZONE</span> <span class="st">&#39;Asia/Taipei&#39;</span>) <span class="kw">AS</span> biz_hour,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>         store_id,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>         <span class="fu">sum</span>(net_amount) <span class="kw">AS</span> hour_rev</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> pos_and_web_events</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> paid_at <span class="op">&gt;=</span> now() <span class="op">-</span> <span class="dt">interval</span> <span class="st">&#39;35 days&#39;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">GROUP</span> <span class="kw">BY</span> <span class="dv">1</span>, <span class="dv">2</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> biz_hour,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>       store_id,</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>       hour_rev,</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>         <span class="fu">avg</span>(hour_rev) <span class="kw">OVER</span> (</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>           <span class="kw">PARTITION</span> <span class="kw">BY</span> store_id</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>           <span class="kw">ORDER</span> <span class="kw">BY</span> biz_hour</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>           <span class="kw">RANGE</span> <span class="kw">BETWEEN</span> <span class="dt">interval</span> <span class="st">&#39;7 days&#39;</span> <span class="kw">PRECEDING</span> <span class="kw">AND</span> <span class="dt">interval</span> <span class="st">&#39;1 hour&#39;</span> <span class="kw">PRECEDING</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>         ), <span class="dv">2</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>       ) <span class="kw">AS</span> rolling_7d_avg</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> hourly_sales</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> biz_hour <span class="kw">DESC</span>, store_id</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> <span class="dv">20</span>;</span></code></pre></div>
+<p>接著，針對六十家門市每五分鐘回傳一次的收銀心跳與異常波動偵測，RustBoy
+從台灣動物系列裡裝上了專為 PostgreSQL
+設計的時序分析可攜套件——<strong>雲豹（<code>yunbao_portable</code>）</strong>。</p>
+<p>「這套純 SQL 可攜版不需要重新編譯伺服器，直接就能在現有的 PostgreSQL
+19 裡跑時序降採樣、LTTB 曲線壓縮跟時間加權平均。」RustBoy 把一段結合
+<code>yunbao</code>
+時序統計與異常偏差的查詢敲上螢幕，讓美玲和營運長現場看成效：</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> hb <span class="kw">AS</span> (</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> store_id,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>         yunbao_portable.time_weight(<span class="st">&#39;linear&#39;</span>, ts, active_orders) <span class="kw">AS</span> tw,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>         yunbao_portable.<span class="fu">first</span>(active_orders, ts)                 <span class="kw">AS</span> first_val,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>         yunbao_portable.<span class="fu">last</span>(active_orders, ts)                  <span class="kw">AS</span> last_val</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> store_heartbeat_5m</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> ts <span class="op">&gt;=</span> now() <span class="op">-</span> <span class="dt">interval</span> <span class="st">&#39;6 hours&#39;</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">GROUP</span> <span class="kw">BY</span> store_id</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> store_id,</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>       <span class="fu">round</span>(yunbao_portable.average(tw):<span class="ch">:numeric</span>, <span class="dv">2</span>) <span class="kw">AS</span> twa_orders,</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>       first_val,</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>       last_val</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> hb</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> last_val <span class="op">&lt;</span> <span class="fl">0.5</span> <span class="op">*</span> yunbao_portable.average(tw)</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> store_id;</span></code></pre></div>
+<p>查詢跑完不到半秒，畫面立刻跳出兩家門市代碼——其中一家正是板橋大遠百旁的分店，半小時前因為門市刷卡機網路線路鬆動，結帳筆數突然跌到平常時段的一半以下，門市人員忙著應付排隊客人還沒來得及回報總部，資料庫裡這條五分鐘心跳查詢已經先一步亮起提示。</p>
+<p>營運長立刻撥了通電話給板橋店長確認，三分鐘後線路重新接穩，收銀流量在下一輪五分鐘心跳裡穩穩彈回常軌。</p>
+<p>掛上電話，營運長看著螢幕上那條簡短的
+SQL，笑著搖了搖頭：「剛才差點就要簽兩百萬的時序叢集預算了。」</p>
+<p>那天傍晚，志豪把這套五分鐘心跳檢視表接進美玲的儀表板，還順手把整個架構圖列印出來貼在機房白板上——沒有多買一台機器，沒有多養一套串流叢集，所有的數字都在同一座
+PostgreSQL 19 裡平穩地跳動著。</p>
+<h1 id="第-8-章-那三萬筆重複的品名">第 8 章　那三萬筆重複的品名</h1>
+<p>四月下旬，青嶼集團啟動「全通路商品主檔統一」計畫。</p>
+<p>原本大家以為這只是一次單純的資料整併，結果一拉開六十家門市、線上商城跟四百多家供應商的商品清單，採購主管和美玲同時倒抽了一口涼氣。</p>
+<p>同一包大稻埕烘焙的手沖咖啡豆，在不同門市與供應商報價單裡，竟然長出了八種寫法——「山嵐耶加雪菲濾掛
+10 入」、「山嵐
+耶加雪菲濾掛(十入)」、「山嵐濾掛咖啡-耶加雪非10包」，甚至連字都打錯了一半；整份五萬多筆商品主檔裡，光是疑似重複建檔與名稱拼錯的品項就高達三萬多筆。</p>
+<p>更讓志豪頭痛的是商品規格書。青嶼賣的東西橫跨小家電、生鮮蔬果、進口美妝，家電要記電壓、功率與保固月數，生鮮要記產地、冷鏈溫層與賞味期，美妝要記批號與成分表——原本試圖把所有規格硬塞進幾十個平鋪欄位，結果九成欄位全是
+<code>NULL</code>；後來改塞進
+<code>jsonb</code>，又遇到各供應商鍵名大小寫亂飄、深層查詢越跑越慢。</p>
+<p>Kevin 的團隊之前替數據中台寫了三千多行 Python
+正規表示式清洗腳本，每遇到一個新的錯字或新的家電規格欄位，就得改一次程式、重跑一次半夜的
+DWD 清洗批次，結果越洗越髒。</p>
+<p>「中文主檔去重、錯字搜尋，加上異質商品規格書稽核，這兩件事在
+PostgreSQL 19 裡有非常乾淨的原生解法。」RustBoy
+打開終端機，先帶著志豪處理商品搜尋與中文去重。</p>
+<p>第一步，啟用 PostgreSQL 內建的 <code>pg_trgm</code> 搭配 GIN
+三元組索引，並加上台灣動物系列裡專門處理中文模糊比對與主檔清理的<strong>櫻花鉤吻鮭（<code>guimeiyu_portable</code>）</strong>。</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> EXTENSION <span class="cf">IF</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> pg_trgm;</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">INDEX</span> CONCURRENTLY idx_products_name_trgm</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ON</span> products <span class="kw">USING</span> gin (product_name gin_trgm_ops);</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> a.sku_code <span class="kw">AS</span> sku_a,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>       b.sku_code <span class="kw">AS</span> sku_b,</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>       a.product_name <span class="kw">AS</span> name_a,</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>       b.product_name <span class="kw">AS</span> name_b,</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>       guimeiyu_jaro_winkler(guimeiyu_normalize_cjk(a.product_name), guimeiyu_normalize_cjk(b.product_name)) <span class="kw">AS</span> cjk_sim</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> products a</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> products b</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ON</span> a.sku_code <span class="op">&lt;</span> b.sku_code</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a> <span class="kw">AND</span> a.product_name % b.product_name</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> guimeiyu_jaro_winkler(guimeiyu_normalize_cjk(a.product_name), guimeiyu_normalize_cjk(b.product_name)) <span class="op">&gt;=</span> <span class="fl">0.72</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> cjk_sim <span class="kw">DESC</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> <span class="dv">20</span>;</span></code></pre></div>
+<p>不到三秒鐘，原本分散在三個系統裡、連「耶加雪菲」和「耶加雪非」這種錯別字都混在一起的重複商品，全數成對列了出來，讓採購部直接照相似度由高到低一鍵合併主檔；而前線商城的搜尋欄加上
+<code>pg_trgm</code>
+索引後，客人打錯一個字照樣能在二十毫秒內找到正確商品，不必為此額外架設一座昂貴的外部搜尋引擎。</p>
+<p>第二步，處理家電、生鮮、美妝三條線的異質規格書。</p>
+<p>RustBoy 沒有叫志豪把 <code>jsonb</code>
+退回平鋪欄位，而是教他用「高頻熱鍵實體化＋其餘規格走
+<code>jsonb_path_ops</code> GIN 索引」的混合設計：</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> products</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ADD</span> <span class="kw">COLUMN</span> cold_chain_temp text</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> (specs <span class="op">-&gt;&gt;</span> <span class="st">&#39;temp_zone&#39;</span>) STORED;</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">INDEX</span> CONCURRENTLY idx_products_specs_gin</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ON</span> products <span class="kw">USING</span> gin (specs jsonb_path_ops);</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">INDEX</span> CONCURRENTLY idx_products_cold_chain</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ON</span> products (cold_chain_temp)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> cold_chain_temp <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span>;</span></code></pre></div>
+<p>針對供應商上傳的新版規格書到底改了哪些深層欄位、有沒有漏掉必填鍵，RustBoy
+再補上台灣動物系列的<strong>穿山甲（<code>chuanshanjia_portable</code>）</strong>，直接在資料庫裡做
+JSONB 結構比對與差異稽核：</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> p.sku_code, d.path, d.op, d.old_val, d.new_val</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> products p</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> supplier_spec_staging s <span class="kw">ON</span> s.sku_code <span class="op">=</span> p.sku_code</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="kw">CROSS</span> <span class="kw">JOIN</span> LATERAL csj_diff(p.specs, s.incoming_specs) <span class="kw">AS</span> d</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> p.specs <span class="kw">IS</span> <span class="kw">DISTINCT</span> <span class="kw">FROM</span> s.incoming_specs;</span></code></pre></div>
+<p>三千多行脆弱的 Python 清洗腳本，最後濃縮成了四段乾淨、可重複驗證的
+SQL 與索引規則。</p>
+<p>那天下午，美玲把整理完畢、沒有重複品名與錯字的採購主檔交給財務與倉儲部時，連平常不愛誇人的採購協理都忍不住多問了一句：「這套搜尋跟去重，是跟哪家新創買的
+AI 服務？」</p>
+<p>美玲笑了笑，只回了五個字：「原本的資料庫。」</p>
+<h1 id="第-9-章-三年的舊帳與誰能看誰">第 9 章　三年的舊帳與誰能看誰</h1>
+<p>五月二日，母親節大檔開跑前十天，青嶼集團接連撞上兩件不能拖延的事。</p>
+<p>第一件事來自法務與加盟部。為了讓十八家重點加盟店長與聯名商戶能自助查詢每日對帳單，Kevin
+團隊在數據中台前端開了一套商戶自助儀表板。上線不到四十八小時，大安區的加盟店長突然打電話給美玲，客氣地提醒：「美玲經理，你們系統好像有點怪，我剛剛點進月報匯出，畫面裡多出三頁信義區分店的進貨成本跟毛利。」</p>
+<p>查下去原因簡單得讓人心涼：後端工程師寫報表匯出 API 時，少帶了一行
+<code>WHERE store_id = ?</code>。靠應用程式記性守權限，只要百支 API
+裡漏了一支，整個隔離防線就直接破洞。</p>
+<p>第二件事則來自機房本身。青嶼把近三年累積的三千多萬筆歷史訂單全堆在同一張單表裡，索引體積已經撐破記憶體，每次夜間備份得跑將近四個小時；查今年五月的當月銷售，卻得背著前兩年半的歷史包袱一起維護。</p>
+<p>「這兩件事都是標準的資料庫底層治理問題，不該靠外層程式硬補。」謙哥在測試室裡白板前只寫下兩個詞：<strong>宣告式分區</strong>，與
+<strong>RLS（列級安全控制）</strong>。</p>
+<p>志豪先跟著 RustBoy
+把訂單事實表重構成按月切割的宣告式分區表。查詢只要帶上日期條件，PostgreSQL
+19 優化器會直接執行分區剪枝（Partition
+Pruning），只掃描當月分區；至於超過兩年的冷資料，可以在完全不鎖前線交易的情況下用
+<code>DETACH PARTITION CONCURRENTLY</code> 平滑卸載歸檔：</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> sales_facts (</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  sale_id      bigint <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> IDENTITY,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  biz_date     <span class="dt">date</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  store_id     <span class="dt">int</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  net_amount   <span class="dt">numeric</span>(<span class="dv">12</span>,<span class="dv">2</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  gross_margin <span class="dt">numeric</span>(<span class="dv">12</span>,<span class="dv">2</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (biz_date, sale_id)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>) <span class="kw">PARTITION</span> <span class="kw">BY</span> <span class="kw">RANGE</span> (biz_date);</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> sales_facts_2027_05</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  <span class="kw">PARTITION</span> <span class="kw">OF</span> sales_facts</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">FOR</span> <span class="kw">VALUES</span> <span class="kw">FROM</span> (<span class="st">&#39;2027-05-01&#39;</span>) <span class="kw">TO</span> (<span class="st">&#39;2027-06-01&#39;</span>);</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="co">-- 歷史冷資料平滑卸載歸檔，不阻塞當月讀寫</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> sales_facts</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>  DETACH <span class="kw">PARTITION</span> sales_facts_2024_04 CONCURRENTLY;</span></code></pre></div>
+<p>接著，針對加盟主與商戶絕對不能越權窺帳的紅線，RustBoy
+帶著志豪把權限隔離直接刻進 PostgreSQL 19 底層的 <strong>RLS（Row-Level
+Security）</strong>
+政策裡，並替自助報表系統建立無特權的專屬連線角色：</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> sales_facts <span class="kw">ENABLE</span> <span class="kw">ROW</span> <span class="kw">LEVEL</span> SECURITY;</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> sales_facts <span class="kw">FORCE</span> <span class="kw">ROW</span> <span class="kw">LEVEL</span> SECURITY;</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> POLICY store_isolation_policy <span class="kw">ON</span> sales_facts</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">FOR</span> <span class="kw">SELECT</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">TO</span> partner_portal_ro</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">USING</span> (store_id <span class="op">=</span> <span class="fu">nullif</span>(current_setting(<span class="st">&#39;app.current_store_id&#39;</span>, <span class="kw">true</span>), <span class="st">&#39;&#39;</span>):<span class="ch">:int</span>);</span></code></pre></div>
+<p>志豪親自拿那支「漏寫
+<code>WHERE store_id = ?</code>」的匯出查詢，在設定好
+<code>SET LOCAL app.current_store_id = &#39;102&#39;</code> 後重跑了一次。</p>
+<p>就算 SQL 裡一個過濾條件都沒寫，資料庫自己只吐出 102
+號店的資料；如果應用程式連 <code>app.current_store_id</code>
+都忘了設，整張表回傳零列，絕不會把別家店的帳漏出去。</p>
+<p>隔天早上，負責集團年度預查的外部林會計師進駐會議室，親自抽測了三組加盟主帳號與一筆空參數匯出請求。看著終端機乾淨回傳的零越權結果，林會計師合上查核夾，只對總經理說了一句：「這套隔離放在資料庫底層，才算真正過得了稽核。」</p>
+<p>美玲看著這半年來始終緊繃的肩膀終於微微放了下來。同一時間，秘書推門進來通知：明天上午九點，期中專案檢討董事會正式召開，方老師與
+Kevin 會親自簡報數據中台第二期預算。</p>
+<h1 id="第-10-章-董事會的兩張簡報">第 10 章　董事會的兩張簡報</h1>
+<p>五月四日，星期二上午九點，八樓大會室再次坐滿。</p>
+<p>這一次，長桌兩側的氣場和一月下旬那場啟動會完全不同。方老師與 Kevin
+坐在右側，帶來了一份厚達六十頁的《數據中台第二期：分散式大數據湖倉升級提案》，預算報價八百二十萬；左側坐著美玲、志豪，以及首度正式列席青嶼集團董事會的謙哥與
+RustBoy。</p>
+<p>Kevin
+先花二十分鐘總結第一期成果，接著順理成章切進二期提案——他說，第一期之所以在三月底遇到批次延遲與報表差異，是因為資料量成長太快、關聯式資料庫天生有瓶頸，所以第二期必須引入獨立的分散式湖倉引擎、專用時序叢集與商業搜尋節點，才能徹底解決大數據分析問題。</p>
+<p>隨後，方老師站起身來做總結陳述。</p>
+<p>他的語氣依然從容溫和，不帶一絲攻擊性。他談企業成長的必然陣痛，談平台工程與團隊認知負荷，談「先求架構解耦，才能讓組織在未來三年裡與不確定性共舞」。短短十五分鐘，幾位原本對預算有些猶豫的董事，神色又開始動搖。</p>
+<p>方老師講完坐下後，總經理把視線轉向長桌左側：「謙哥，這一個多月謝謝您跟團隊幫忙把母親節前的系統穩住。針對剛才的二期升級提案，您這邊有什麼看法？」</p>
+<p>會議室安靜下來。所有人都以為會看到一場針鋒相對的架構辯論。</p>
+<p>但謙哥沒有站起來，也沒有反駁方老師剛才講的任何一句話。他只是朝
+RustBoy
+點了點頭，請志豪把測試室整理好的<strong>唯一一頁投影片</strong>切上大螢幕。</p>
+<p>那頁投影片上沒有任何架構名詞、沒有標語，只有左右並列的一張實測對照表，每一行數字都標註了青嶼集團過去四十五天的真實記錄日期：</p>
+<ul>
+<li><strong>每日早報（全通路毛利＋八維交叉）</strong>：
+<ul>
+<li>數據中台夜間三層 ETL：耗時 75 至 260 分鐘；曾發生 3 次逾時、1 次因
+<code>DO NOTHING</code> 漏算退貨 42.5 萬元。</li>
+<li>PG 19
+原生方案（<code>postgres_fdw</code>＋<code>GROUPING SETS</code>＋物化檢視表）：即時刷新
+148 毫秒；財務勾稽差額 <code>0.00</code>。</li>
+</ul></li>
+<li><strong>六十家門市每五分鐘即時心跳與異常偵測</strong>：
+<ul>
+<li>二期提案估算：另購時序庫與串流平台，年增軟硬體與維運成本 240
+萬元。</li>
+<li>PG 19 原生方案（視窗函數＋雲豹可攜版）：單次查詢 390
+毫秒，零新增主機，已實際提早抓出板橋門市刷卡線路異常。</li>
+</ul></li>
+<li><strong>五萬筆中文商品主檔去重、錯字搜尋與異質規格書</strong>：
+<ul>
+<li>中台方案：3,100 行 Python
+正規表示式腳本，每次改規格需重跑夜間批次。</li>
+<li>PG 19
+原生方案（<code>pg_trgm</code>＋櫻花鉤吻鮭＋<code>jsonb_path_ops</code>＋穿山甲）：搜尋
+18 毫秒，規則全數留在庫內。</li>
+</ul></li>
+<li><strong>多租戶加盟主權限隔離與三年舊帳</strong>：
+<ul>
+<li>中台方案：應用層漏寫條件導致鄰店毛利外洩。</li>
+<li>PG 19 原生方案（月分區＋底層 RLS）：已通過外部林會計師抽測，越權回傳
+0 列。</li>
+</ul></li>
+</ul>
+<p>謙哥等在場每個人都把這頁數字看完，才平靜地開口，前後只說了三句話：</p>
+<p>「方老師剛才講的組織透明與看見全貌，我都同意。只是青嶼集團目前的總資料量是一億多列、不到一百
+GB，在一台調校好的 PostgreSQL 19
+面前，這還遠遠稱不上需要多養四座分散式叢集的大數據問題。」</p>
+<p>他頓了一下，看著總經理：「與其花八百二十萬把同一份資料搬來搬去、再多養四套半夜會斷掉的管線，不如把預算留給前線門市跟供應商，把現有的
+PostgreSQL 19 做到高可用、時間點還原跟不停機升級。」</p>
+<p>Kevin
+張了張嘴，正想反駁「那未來資料量漲十倍怎麼辦」，坐在他身旁的方老師卻輕輕抬起右手，示意他不用再說了。</p>
+<p>方老師盯著投影幕上那組實機測出來的
+<code>148 ms</code>、<code>0.00</code> 差額與
+<code>0 列越權</code>，看了整整五秒鐘。</p>
+<p>這位在業界走過四十年的老顧問，沒有替那份八百二十萬的提案強辯，只是輕輕嘆了一口極短的氣，伸手安靜地合上了自己面前的筆記型電腦。</p>
+<p>「這頁數字很扎實。」方老師轉頭對總經理微笑了一下，語氣依然體面，「既然青嶼目前的量級用單一核心就能跑得這麼乾淨，二期湖倉確實沒有現在就上的必要。第一期我們把文件交接給志豪跟美玲團隊，做到這裡剛剛好。」</p>
+<p>十點十五分，董事會散場。總經理當場宣布終止二期擴充，改由志豪與美玲接手主導
+PG 19 核心收斂計畫，並請謙哥與 RustBoy
+協助完成最後兩關——母親節前的高可用災難防線，以及年中不停機跨版遷移。</p>
+<h1 id="第-11-章-深夜兩點半的誤刪">第 11 章　深夜兩點半的誤刪</h1>
+<p>五月九日，母親節前三天，凌晨兩點三十七分。</p>
+<p>志豪在睡夢中被急促的手機震動驚醒。打來的是行銷部剛入職半年的值班工程師，聲音發抖：「志豪哥，我剛才幫母親節滿額贈跑批次折價更新，腳本裡的
+<code>WHERE</code>
+條件複製錯了一行，把所有四萬兩千筆五月預購單的折扣金額全部蓋成零了……」</p>
+<p>志豪瞬間完全清醒。</p>
+<p>如果是兩個月前，這通電話意味著一場無法挽回的災難——前一次
+<code>pg_dump</code>
+邏輯備份停在昨天凌晨兩點，如果要整庫倒回，昨天一整天湧進來的六千多筆真實母親節預購單全都會蒸發。</p>
+<p>但這一次，志豪沒有慌。兩個星期前，海灣生活的阿哲受許副總之託來交流機房演練時，曾跟
+RustBoy 一起幫志豪把青嶼商城的 <strong>WAL 連續歸檔</strong>與
+<strong>串流複製（Streaming Replication）</strong>
+全部配齊並親手跑過一遍。</p>
+<p>志豪一邊套上外套趕回機房，一邊在電話裡交代：「現在立刻鎖住那支批次腳本，不要做任何補救更新，把你執行誤蓋的精準時間點抄下來。」</p>
+<p>三點十分，志豪坐進機房控制台，阿哲和 RustBoy
+也透過遠端語音上了線。誤蓋發生的精準時間是
+<code>2027-05-09 02:34:18+08</code>。</p>
+<p>志豪從前一天基礎備份（<code>pg_basebackup</code>）在旁邊那台獨立演練機上啟動
+<strong>PITR（時間點還原）</strong>，把恢復目標精準鎖定在誤刪發生的前兩秒：</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode ini"><code class="sourceCode ini"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># recovery configuration in postgresql.auto.conf</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="dt">restore_command </span><span class="ot">=</span><span class="st"> &#39;cp /var/backups/pg19_wal/%f %p&#39;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="dt">recovery_target_time </span><span class="ot">=</span><span class="st"> &#39;2027-05-09 02:34:16+08&#39;</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="dt">recovery_target_action </span><span class="ot">=</span><span class="st"> &#39;promote&#39;</span></span></code></pre></div>
+<p>十二分鐘後，演練機順利升格為可讀實體。志豪連進去一查，四萬兩千筆母親節預購單原本正確的折扣金額，一筆不漏地完好躺在那裡。</p>
+<p>他沒有動正式庫上昨天與今天凌晨新進來的任何一筆訂單，而是把演練機上正確的
+<code>(order_id, discount_amount)</code>
+匯出成暫存表，用一筆單一交易對正式庫做精準差異回補，並同步重算勾稽總額。</p>
+<p>四點零五分，四萬兩千筆預購單全數復原，差額
+<code>0.00</code>，今天凌晨的新訂單零遺失。</p>
+<p>還沒等志豪喘過氣，真正的考驗在五月十二日母親節當天上午十一點半來了。</p>
+<p>機房監控室裡，主庫的儲存陣列突然亮起硬體降級紅燈，磁碟寫入延遲瞬間從兩毫秒飆升到八百毫秒。</p>
+<p>「不要等它徹底掛掉才被迫切換。」電話那頭阿哲的聲音跟當年自己在島嶼百貨時判若兩人，冷靜得像教科書外的老手，「確認同步備庫的複製落差，直接做受控切換。」</p>
+<p>志豪立刻在主庫查了一遍串流複製狀態與複製槽安全線（他們早已配好
+<code>max_slot_wal_keep_size = &#39;10GB&#39;</code>
+防止異常複製槽把主庫硬碟塞爆）：</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> application_name,</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>       state,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>       sync_state,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>       pg_wal_lsn_diff(sent_lsn, replay_lsn) <span class="kw">AS</span> replay_lag_bytes</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> pg_stat_replication;</span></code></pre></div>
+<p>回傳結果顯示同步備庫的 <code>replay_lag_bytes</code> 為
+<code>0</code>，代表最新一筆母親節結帳交易已經一字不差寫進備庫磁碟。</p>
+<p>志豪深吸一口氣，依演練清單暫停應用程式入口流量八秒、優雅關閉異常主庫、將同步備庫執行
+<code>pg_ctl promote</code> 升格為新主庫，再把連線池虛擬 IP 切過去。</p>
+<p>從紅燈亮起到新主庫接手全站流量，實際中斷時間只有十一秒。母親節當天全集團創下單日營收新高，前線六十家門市與線上商城幾乎沒人察覺機房剛經歷過一次硬體故障。</p>
+<p>晚上十點收工時，志豪看著恢復平靜的綠色機櫃燈，發了則簡短的訊息給阿哲：「謝謝你上個月硬逼我練那兩次演練。」</p>
+<p>阿哲很快回了一行字：「我也是被逼著練過一次，才知道關鍵時刻手才不會抖。」</p>
+<h1 id="第-12-章-不關門的換心手術">第 12 章　不關門的換心手術</h1>
+<p>六月下旬，青嶼集團迎來最後一塊拼圖。</p>
+<p>線上商城已經跑在穩健的 PostgreSQL 19 高可用集群上，但全台六十家門市的
+POS 總庫還停在舊版 PostgreSQL
+16。為了徹底統一版本、收掉最後幾支還在夜間零星運作的舊中台同步腳本，並讓全台門市與商城共用一套零延遲核心，公司決定把
+POS 總庫跨大版本升級並併入新的 PostgreSQL 19 叢集。</p>
+<p>總經理只開了一個條件：「週末生意最好，我們不能掛維修公告。整場切換停機不能超過三十秒。」</p>
+<p>這一次，謙哥和 RustBoy
+只是坐在機房後排喝咖啡，全程由志豪主導、美玲負責最終帳務勾稽。</p>
+<p>「跨大版本又不能停機，傳統 <code>pg_dump</code>
+倒資料要跑兩個小時，一定超時。」志豪在白板上畫出最後一張切換流程圖，「所以我們改用
+PostgreSQL 原生的<strong>邏輯複製（Logical
+Replication）</strong>——先在不停機的前提下，讓舊的 PG 16
+主庫持續把每一筆門市結帳即時串流到新的 PG
+19，等兩邊資料追平，切換瞬間只停幾秒同步序列值，直接切流量。」</p>
+<p>星期五晚上，志豪在舊版 PG 16 確認 <code>wal_level = logical</code>
+後建立發布端（Publication），並在新的 PG 19
+建好同結構資料表與訂閱端（Subscription）：</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- 舊版 PG 16（發布端）</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> PUBLICATION pos_migration_pub</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">FOR</span> <span class="kw">TABLE</span> pos_receipts, pos_returns, pos_daily_close;</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- 新版 PG 19（訂閱端）</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> SUBSCRIPTION pos_migration_sub</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  CONNECTION <span class="st">&#39;host=10.20.1.16 port=5432 dbname=pos_prod user=rep_user&#39;</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>  PUBLICATION pos_migration_pub;</span></code></pre></div>
+<p>週六凌晨，五千多萬列歷史門市資料在背景安靜地完成了初始快照同步，並無縫切換成逐筆即時串流。整個週六白天，六十家門市照常收銀結帳，客人渾然不知每一筆發票在寫進舊庫的零點幾秒後，就已經同步落進了新的
+PostgreSQL 19 裡。</p>
+<p>星期日清晨五點五十五分，切換時刻到來。</p>
+<p>志豪先將門市收銀彙整閘道切換為唯讀維護態，確認
+<code>pg_stat_subscription</code>
+落差歸零後，用預先寫好的腳本把所有自增序列（Sequence）推進到最新值加一千避免主鍵碰撞，解除訂閱、執行美玲準備好的三條總帳勾稽查詢，確認筆數與金額與舊庫差額皆為
+<code>0.00</code>，隨即將閘道指向新的 PostgreSQL 19。</p>
+<p>碼表停在 <strong>19 秒</strong>。</p>
+<p>同一時間，志豪在終端機裡停用了那台從三月起每晚凌晨三點準時折磨機房的舊
+ETL 排程主機。</p>
+<p>早上八點半，美玲準時在辦公桌前打開瀏覽器。全台六十家門市、線上商城、B2B
+企業採購的即時毛利、八維交叉小計、五分鐘心跳與加盟主隔離報表，在不到半秒內一次展開，每一個數字都與財務部一毛不差。</p>
+<hr />
+<p>上午十點，謙哥獨自下樓，準備去瑞光路轉角那家獨立咖啡店買杯美式再搭捷運回大稻埕。</p>
+<p>推開玻璃門的時候，櫃檯邊正好站著一位滿頭銀髮的男人，手裡剛接過一杯熱黑咖啡。</p>
+<p>是方老師。他今天剛好也在內湖園區替另一家企業上課。</p>
+<p>兩個人在狹窄的櫃檯走道擦肩而過，彼此都認出了對方。沒有劍拔弩張，也沒有勝敗者的客套寒暄，只是兩個在同一個行業走了大半輩子的人，自然地彼此點了點頭。</p>
+<p>方老師笑了笑，聲音依然帶著長年演講留下的微啞：「青嶼那邊收得很漂亮。聽說你們最後連停機都不到二十秒。」</p>
+<p>「志豪跟美玲他們自己扛下來的。」謙哥語氣平靜，「底層打穩了，系統就會自己安靜下來。」</p>
+<p>方老師點了點頭，轉身準備推門離開。就在玻璃門拉開一半的那一瞬間，謙哥像是忽然想起一件很遠的事，淡淡地補了一句：</p>
+<p>「對了，方老師。我以前寫過 6502 組合語言。」</p>
+<p>方老師推門的手頓了半秒。</p>
+<p>他回過頭來看著謙哥，眼角的皺紋舒展開來，露出一個跟在董事會或大講台上完全不同的笑容——那是一種只有從同一個八零年代走過來、親手數過每一個暫存器與位元組重量的人，才聽得懂的暗號。</p>
+<p>方老師沒有多說什麼，只舉起手裡的紙杯朝謙哥輕輕致意了一下，便推門走進六月明亮的陽光裡。</p>
+<p>玻璃門緩緩合上。咖啡店裡飄著深焙豆的香氣，窗外內湖的車流安安靜靜地往前開去。</p>
+</body>
+</html>

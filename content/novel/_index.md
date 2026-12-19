@@ -29,3 +29,7 @@ ShowToc: false
 11. [第 11 章　連假與購物車](/novel/ch11/)
 12. [第 12 章　平均數與那一百二十盒](/novel/ch12/)
 13. [第 13 章　跨年夜的備份](/novel/ch13/)
+
+## 續作（進階篇）
+
+- [《PostgreSQL 19 台灣電商實戰（進階篇）：凌晨三點的數據中台》](/novel/midnight-etl/)（全書十二章免費線上閱讀，附 EPUB／HTML 下載）
