@@ -6,6 +6,15 @@ hideMeta: true
 ShowToc: false
 ---
 
+### 台灣長鬃山羊（`shanyang`）— PostgreSQL 19 台灣門牌正規化、TWD97 座標轉換與免 PostGIS 輕量空間運算擴充套件
+
+- **GitHub**：[bunko666-cloud/shanyang](https://github.com/bunko666-cloud/shanyang)（`v0.1.0`）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 9 號成員。用 Rust / `pgrx 0.19.5` 打造 16 支 `IMMUTABLE STRICT PARALLEL SAFE` 純函式，免 PostGIS 涵蓋台灣門牌拆解與正規化（內政部正式寫法、舊制縣市改名、中文數字、16 鍵 JSONB、跨表門牌鍵）、TWD97 TM2（121°／119°）↔ WGS84 高精度雙向轉換（11×11 網格來回誤差 `< 1e-6` m，與 PostGIS 3.7 一致）、度分秒解析、Haversine 球面距離、初始方位角、外接矩形、點在多邊形內與 Geohash 編解碼。
+- **專文介紹**：[台灣長鬃山羊 shanyang 與可攜版 shanyang_portable 0.1.0：台灣門牌正規化、TWD97 座標轉換與免 PostGIS 輕量空間運算](/posts/shanyang-pg19-tw-address-twd97-spatial-portable/)
+- **可攜版**（純 SQL / PL/pgSQL，免 PostGIS 與 `pgcrypto`，供 RDS、Cloud SQL 等託管服務使用）：[github.com/bunko666-cloud/shanyang_portable](https://github.com/bunko666-cloud/shanyang_portable)（`v0.1.0`）· [PG 14–19 CI 18 種組合全數通過](https://github.com/bunko666-cloud/shanyang_portable/actions/workflows/ci.yml)
+
+---
+
 ### 白鼻心（`baibixin`）— PostgreSQL 19 台灣個資原位脫敏、確定性假名與 JSONB 批次遮罩擴充套件
 
 - **GitHub**：[bunko666-cloud/baibixin](https://github.com/bunko666-cloud/baibixin)（`v0.1.0`）
