@@ -1,0 +1,429 @@
+Pager usage is off.
+Timing is on.
+SET
+Time: 0.149 ms
+SET
+Time: 0.033 ms
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+Time: 0.329 ms
+ debug_assertions 
+------------------
+ off
+(1 row)
+
+Time: 0.045 ms
+ pggql_version 
+---------------
+ 1.0.0
+(1 row)
+
+Time: 0.806 ms
+    amname     | amtype 
+---------------+--------
+ graph_edge_am | t
+ graph_node_am | t
+(2 rows)
+
+Time: 0.863 ms
+DO
+Time: 1.139 ms
+psql:/workspace/2026/12/19/novel-book10-pggql/sql/verify_book10_scenarios.sql:31: WARNING:  GQL graph "aml_typed" does not exist, skipping
+ execute_ddl 
+-------------
+ 
+(1 row)
+
+Time: 0.292 ms
+psql:/workspace/2026/12/19/novel-book10-pggql/sql/verify_book10_scenarios.sql:32: WARNING:  GQL graph "aml_ring" does not exist, skipping
+ execute_ddl 
+-------------
+ 
+(1 row)
+
+Time: 0.075 ms
+psql:/workspace/2026/12/19/novel-book10-pggql/sql/verify_book10_scenarios.sql:33: NOTICE:  GQL graph type public.aml_type does not exist, skipping
+ execute_ddl 
+-------------
+ 
+(1 row)
+
+Time: 0.077 ms
+psql:/workspace/2026/12/19/novel-book10-pggql/sql/verify_book10_scenarios.sql:35: NOTICE:  table "core_alert_queue" does not exist, skipping
+DROP TABLE
+Time: 1.038 ms
+psql:/workspace/2026/12/19/novel-book10-pggql/sql/verify_book10_scenarios.sql:36: NOTICE:  table "core_transfers" does not exist, skipping
+DROP TABLE
+Time: 0.323 ms
+psql:/workspace/2026/12/19/novel-book10-pggql/sql/verify_book10_scenarios.sql:37: NOTICE:  table "core_accounts" does not exist, skipping
+DROP TABLE
+Time: 0.454 ms
+=== SCENARIO 1: Closed Graph Type & CHECK Constraint Enforcement ===
+BEGIN
+Time: 0.030 ms
+SET
+Time: 0.023 ms
+SET
+Time: 0.018 ms
+ execute_ddl 
+-------------
+ 
+(1 row)
+
+Time: 1.043 ms
+ execute_ddl 
+-------------
+ 
+(1 row)
+
+Time: 25.714 ms
+      src      |      dst      
+---------------+---------------
+ "ACC-TEST-01" | "ACC-TEST-02"
+(1 row)
+
+Time: 3.190 ms
+psql:/workspace/2026/12/19/novel-book10-pggql/sql/verify_book10_scenarios.sql:90: NOTICE:  BLOCKED_MISSING_COL | SQLSTATE=23514 | MSG=new row for relation "nodes" violates check constraint "gql_graph_type"
+DO
+Time: 0.561 ms
+psql:/workspace/2026/12/19/novel-book10-pggql/sql/verify_book10_scenarios.sql:104: NOTICE:  BLOCKED_WRONG_TYPE | SQLSTATE=23514 | MSG=new row for relation "edges" violates check constraint "gql_graph_type"
+DO
+Time: 1.107 ms
+COMMIT
+Time: 1.159 ms
+=== SCENARIO 2: Build AML Network & gql.compact(65536) Storage Anatomy ===
+BEGIN
+Time: 0.141 ms
+SET
+Time: 0.028 ms
+SET
+Time: 0.017 ms
+CREATE TABLE
+Time: 1.345 ms
+CREATE TABLE
+Time: 1.402 ms
+CREATE INDEX
+Time: 0.494 ms
+CREATE INDEX
+Time: 0.460 ms
+CREATE TABLE
+Time: 1.456 ms
+INSERT 0 1000
+Time: 2.617 ms
+INSERT 0 10
+Time: 0.161 ms
+INSERT 0 3000
+Time: 26.622 ms
+INSERT 0 12
+Time: 0.248 ms
+INSERT 0 1
+Time: 0.134 ms
+ execute_ddl 
+-------------
+ 
+(1 row)
+
+Time: 13.270 ms
+CREATE TABLE
+Time: 1.026 ms
+INSERT 0 1010
+Time: 87.928 ms
+UPDATE 1010
+Time: 8.312 ms
+ edges_loaded 
+--------------
+         3012
+(1 row)
+
+Time: 852.736 ms
+ tablename  
+------------
+ _adj_base
+ _adj_delta
+ _graph
+ _ids
+ edges
+ nodes
+(6 rows)
+
+Time: 0.734 ms
+ nodes_cnt | edges_cnt | adj_delta_before | adj_base_before 
+-----------+-----------+------------------+-----------------
+      1010 |      3012 |             6024 |               0
+(1 row)
+
+Time: 0.679 ms
+ compacted_chunks 
+------------------
+             2016
+(1 row)
+
+Time: 62.119 ms
+ adj_delta_after | adj_base_after 
+-----------------+----------------
+               0 |           2016
+(1 row)
+
+Time: 0.824 ms
+COMMIT
+Time: 3.798 ms
+ANALYZE
+Time: 2.374 ms
+ANALYZE
+Time: 4.072 ms
+ANALYZE
+Time: 1.809 ms
+ANALYZE
+Time: 2.597 ms
+ANALYZE
+Time: 1.512 ms
+=== SCENARIO 3: Path Modes (ACYCLIC vs TRAIL vs SIMPLE vs WALK) on Cyclic Mule Ring ===
+BEGIN
+Time: 0.028 ms
+SET
+Time: 0.028 ms
+SET
+Time: 0.018 ms
+ path_mode | path_cnt | min_hops | max_hops 
+-----------+----------+----------+----------
+ ACYCLIC   |        5 |        2 |        5
+(1 row)
+
+Time: 3.968 ms
+ path_mode | path_cnt | min_hops | max_hops 
+-----------+----------+----------+----------
+ TRAIL     |        6 |        2 |        7
+(1 row)
+
+Time: 3.945 ms
+ path_mode | path_cnt | min_hops | max_hops 
+-----------+----------+----------+----------
+ WALK_1_5  |        5 |        2 |        5
+(1 row)
+
+Time: 2.828 ms
+   path_mode    | loop_cnt | min_hops | max_hops 
+----------------+----------+----------+----------
+ SIMPLE_LOOP_M1 |        1 |        3 |        3
+(1 row)
+
+Time: 2.798 ms
+COMMIT
+Time: 0.044 ms
+=== SCENARIO 4: SHORTEST Selectors (pggql) vs Native WITH RECURSIVE ... CYCLE ===
+BEGIN
+Time: 0.018 ms
+SET
+Time: 0.026 ms
+SET
+Time: 0.017 ms
+   selector   | hops 
+--------------+------
+ ANY_SHORTEST |    2
+(1 row)
+
+Time: 1.748 ms
+     selector      | hops | paths_at_hop 
+-------------------+------+--------------
+ SHORTEST_2_GROUPS |    2 |            1
+ SHORTEST_2_GROUPS |    4 |            2
+(2 rows)
+
+Time: 2.439 ms
+     selector      | hops | paths_at_hop 
+-------------------+------+--------------
+ SHORTEST_3_GROUPS |    2 |            1
+ SHORTEST_3_GROUPS |    4 |            2
+ SHORTEST_3_GROUPS |    5 |            2
+(3 rows)
+
+Time: 2.603 ms
+        engine        | hops | paths_at_hop 
+----------------------+------+--------------
+ NATIVE_RECURSIVE_CTE |    2 |            1
+ NATIVE_RECURSIVE_CTE |    4 |            2
+ NATIVE_RECURSIVE_CTE |    5 |            2
+(3 rows)
+
+Time: 0.550 ms
+COMMIT
+Time: 0.041 ms
+=== SCENARIO 5: CROSS JOIN LATERAL gql.query(...) + Core Relational Ledger ===
+BEGIN
+Time: 0.023 ms
+SET
+Time: 0.024 ms
+SET
+Time: 0.018 ms
+   alert_id    |           alert_rule           |  src_acct  | src_branch |  dst_acct  | dst_branch | kyc_tier | freeze_flag | balance_ntd | min_hops | acyclic_paths 
+---------------+--------------------------------+------------+------------+------------+------------+----------+-------------+-------------+----------+---------------
+ ALT-2026-8801 | SMURFING_SPLIT_RECONVERGE_5HOP | ACC-SRC-01 | 迪化分行   | ACC-DST-99 | 信義分行   | CORP-L2  | f           |     4860000 |        2 |             5
+(1 row)
+
+Time: 3.842 ms
+COMMIT
+Time: 0.045 ms
+=== SCENARIO 6: Per-Hop RLS (aml_senior_role vs aml_branch_role) ===
+BEGIN
+Time: 0.017 ms
+SET
+Time: 0.026 ms
+SET
+Time: 0.017 ms
+CREATE ROLE
+Time: 0.085 ms
+CREATE ROLE
+Time: 0.027 ms
+GRANT
+Time: 0.415 ms
+GRANT
+Time: 0.433 ms
+GRANT
+Time: 4.673 ms
+ALTER TABLE
+Time: 0.318 ms
+CREATE POLICY
+Time: 0.226 ms
+CREATE POLICY
+Time: 0.296 ms
+COMMIT
+Time: 0.795 ms
+SET
+Time: 0.224 ms
+   active_role   | shortest_hops 
+-----------------+---------------
+ aml_senior_role |             2
+(1 row)
+
+Time: 2.193 ms
+   active_role   | sealed_node_visible 
+-----------------+---------------------
+ aml_senior_role |                   1
+(1 row)
+
+Time: 1.595 ms
+RESET
+Time: 0.038 ms
+SET
+Time: 0.032 ms
+   active_role   | shortest_hops 
+-----------------+---------------
+ aml_branch_role |             4
+(1 row)
+
+Time: 1.955 ms
+   active_role   | sealed_node_visible 
+-----------------+---------------------
+ aml_branch_role |                   0
+(1 row)
+
+Time: 1.542 ms
+   active_role   | hops | public_acyclic_paths 
+-----------------+------+----------------------
+ aml_branch_role |    4 |                    2
+ aml_branch_role |    5 |                    2
+(2 rows)
+
+Time: 3.314 ms
+RESET
+Time: 0.037 ms
+=== SCENARIO 7: Zero T+1 Sync Gap & Atomic MVCC Rollback ===
+BEGIN
+Time: 0.018 ms
+SET
+Time: 0.024 ms
+SET
+Time: 0.017 ms
+INSERT 0 1
+Time: 0.132 ms
+     src      |      dst       
+--------------+----------------
+ "ACC-DST-99" | "ACC-EXIT-NEW"
+(1 row)
+
+Time: 2.549 ms
+     stage     | hops_to_exit 
+---------------+--------------
+ IN_TX_VISIBLE |            3
+(1 row)
+
+Time: 1.777 ms
+COMMIT
+Time: 0.130 ms
+BEGIN
+Time: 0.020 ms
+SET
+Time: 0.023 ms
+SET
+Time: 0.017 ms
+INSERT 0 1
+Time: 0.095 ms
+   src    |      dst       
+----------+----------------
+ "ACC-M5" | "ACC-EXIT-NEW"
+(1 row)
+
+Time: 1.841 ms
+      stage      | aborted_edge_cnt 
+-----------------+------------------
+ BEFORE_ROLLBACK |                1
+(1 row)
+
+Time: 5.098 ms
+ROLLBACK
+Time: 0.061 ms
+     stage      | ledger_cnt | graph_cnt 
+----------------+------------+-----------
+ AFTER_ROLLBACK |          0 |         0
+(1 row)
+
+Time: 5.020 ms
+=== SCENARIO 8: Operational Boundary (1-2 Hop Native SQL vs Multi-Hop pggql) ===
+BEGIN
+Time: 0.034 ms
+SET
+Time: 0.026 ms
+SET
+Time: 0.018 ms
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=38.50..38.51 rows=3 width=48) (actual time=0.020..0.020 rows=3.00 loops=1)
+   Sort Key: t.tx_ts
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=11
+   ->  Nested Loop  (cost=4.58..38.48 rows=3 width=48) (actual time=0.011..0.016 rows=3.00 loops=1)
+         Buffers: shared hit=11
+         ->  Bitmap Heap Scan on core_transfers t  (cost=4.30..13.59 rows=3 width=38) (actual time=0.008..0.009 rows=3.00 loops=1)
+               Recheck Cond: (src_acct = 'ACC-SRC-01'::text)
+               Heap Blocks: exact=2
+               Buffers: shared hit=4
+               ->  Bitmap Index Scan on idx_core_transfers_src  (cost=0.00..4.30 rows=3 width=0) (actual time=0.004..0.004 rows=3.00 loops=1)
+                     Index Cond: (src_acct = 'ACC-SRC-01'::text)
+                     Index Searches: 1
+                     Buffers: shared hit=2
+         ->  Index Scan using core_accounts_pkey on core_accounts a  (cost=0.28..8.29 rows=1 width=21) (actual time=0.001..0.001 rows=1.00 loops=3)
+               Index Cond: (acct_code = t.dst_acct)
+               Index Searches: 3
+               Buffers: shared hit=7
+ Planning:
+   Buffers: shared hit=38
+ Planning Time: 0.223 ms
+ Execution Time: 0.034 ms
+(22 rows)
+
+Time: 0.489 ms
+                                                 QUERY PLAN                                                  
+-------------------------------------------------------------------------------------------------------------
+ Function Scan on query t  (cost=0.00..10.00 rows=1000 width=4) (actual time=2.536..2.536 rows=5.00 loops=1)
+   Buffers: shared hit=440
+ Planning Time: 0.020 ms
+ Execution Time: 2.541 ms
+(4 rows)
+
+Time: 2.639 ms
+COMMIT
+Time: 0.039 ms
+=== ALL 8 SCENARIOS COMPLETED ===
