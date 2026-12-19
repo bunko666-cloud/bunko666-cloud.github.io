@@ -6,6 +6,15 @@ hideMeta: true
 ShowToc: false
 ---
 
+### 帝雉（`dizhi`）— PostgreSQL 19 精確商業分攤、台灣營業稅、累進階梯費率、等額本息攤還與中文大寫金額擴充套件
+
+- **GitHub**：[bunko666-cloud/dizhi](https://github.com/bunko666-cloud/dizhi)（`v0.1.0`）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 10 號成員。用 Rust / `pgrx 0.19.5` 與零浮點誤差 `BigUint` + `BigDec` 任意精度十進位核心打造 16 支 `IMMUTABLE STRICT PARALLEL SAFE` 純函式，涵蓋最大餘數法精確分攤、均分、銀行家捨入、台灣稅法四捨五入、台灣 5% 營業稅含稅拆算與未稅外加、累進階梯費率與實質有效費率、等額本息攤還（末期自動尾差調平）、NPV／CAGR、台灣法定中文大寫金額、對帳差異分析與按日比例計費；PG 19.0 三路對照 1,894 × 3 = 5,682 次 100% 位元一致、0 失敗。
+- **專文介紹**：[帝雉 dizhi 與可攜版 dizhi_portable 0.1.0：精確商業分攤、台灣營業稅、累進階梯費率、等額本息攤還與中文大寫金額](/posts/dizhi-pg19-tw-commercial-math-allocation-portable/)
+- **可攜版**（純 SQL / PL/pgSQL，零外部擴充依賴，供 RDS、Aurora、Supabase、AlloyDB 等託管服務使用）：[github.com/bunko666-cloud/dizhi_portable](https://github.com/bunko666-cloud/dizhi_portable)（`v0.1.0`）· [PG 14–19 CI 18 種組合全數通過](https://github.com/bunko666-cloud/dizhi_portable/actions/workflows/ci.yml)
+
+---
+
 ### 台灣長鬃山羊（`shanyang`）— PostgreSQL 19 台灣門牌正規化、TWD97 座標轉換與免 PostGIS 輕量空間運算擴充套件
 
 - **GitHub**：[bunko666-cloud/shanyang](https://github.com/bunko666-cloud/shanyang)（`v0.1.0`）
