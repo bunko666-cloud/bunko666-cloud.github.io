@@ -10,9 +10,7 @@ cover:
   alt: "白鼻心 baibixin 與可攜版 baibixin_portable：PostgreSQL 台灣個資原位脫敏與確定性假名"
 ---
 
-<p align="center">
-  <img src="/images/baibixin-logo.png" alt="白鼻心 baibixin Logo" width="200" />
-</p>
+![白鼻心 baibixin Logo](/images/baibixin-logo.png)
 
 企業在做測試環境建置、資料分析、跨部門報表或客服查詢時，經常面臨同一個兩難：正式庫裡有大量姓名、手機、地址、統一編號、卡號與 JSONB 紀錄，把原始資料直接匯給分析端或測試環境會有個資法合規風險；但如果先透過 ETL 把上百萬筆資料序列化搬出資料庫、在應用層跑完遮罩再寫回新表，不僅多出一層網路傳輸與記憶體開銷，而且不同系統各自寫一套遮罩規則，往往連「複姓該遮哪個字」或「跨表 JOIN 怎麼對起來」都不一致。
 
