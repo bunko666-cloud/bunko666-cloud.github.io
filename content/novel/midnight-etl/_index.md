@@ -1,6 +1,7 @@
 ---
-title: "PostgreSQL 19 台灣電商實戰（進階篇）：凌晨三點的數據中台"
-description: "一部寫給台灣企業架構師與經營者的技術商戰小說。全書十二章免費線上閱讀，並提供 EPUB 與單檔 HTML 電子書下載。"
+title: "第二部：凌晨三點的數據中台"
+description: "PostgreSQL 19 台灣實戰小說第二部。全書十二章免費線上閱讀，並提供 EPUB 與單檔 HTML 電子書下載。"
+weight: 2
 hideMeta: true
 ShowToc: false
 ---
@@ -29,4 +30,4 @@ ShowToc: false
 
 ---
 
-[← 第一部（基本篇）：《島嶼百貨的最後一個中秋》](/novel/) ｜ [第三部（架構篇）：《四座資料庫與一個錯誤報價》 →](/novel/ai-truth/)
+[← 回到技術小說總覽](/novel/) ｜ [← 第一部：島嶼百貨的最後一個中秋](/novel/island-mall/) ｜ [第三部：四座資料庫與一個錯誤報價 →](/novel/ai-truth/)
