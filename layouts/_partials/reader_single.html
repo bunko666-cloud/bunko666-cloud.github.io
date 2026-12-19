@@ -1,0 +1,179 @@
+{{- $page := .page -}}
+{{- $backHref := .backHref -}}
+{{- $backLabel := .backLabel -}}
+{{- $shelfName := .shelfName -}}
+{{- $tocLabel := .tocLabel -}}
+{{- $mobileTocTitle := .mobileTocTitle -}}
+
+{{- $chapters := $page.Parent.RegularPages.ByWeight -}}
+{{- $total := len $chapters -}}
+{{- $idx := -1 -}}
+{{- range $i, $p := $chapters -}}
+  {{- if eq $p.RelPermalink $page.RelPermalink -}}
+    {{- $idx = $i -}}
+  {{- end -}}
+{{- end -}}
+{{- $prev := false -}}
+{{- if gt $idx 0 -}}
+  {{- $prev = index $chapters (sub $idx 1) -}}
+{{- end -}}
+{{- $next := false -}}
+{{- if and (ge $idx 0) (lt (add $idx 1) $total) -}}
+  {{- $next = index $chapters (add $idx 1) -}}
+{{- end -}}
+
+<div class="reader-shell" data-reader-section="{{ $page.Section }}" data-font-size="md">
+  <aside class="reader-sidebar" aria-label="{{ $mobileTocTitle }}">
+    <div class="reader-sidebar-inner">
+      <a class="reader-back-link" href="{{ $backHref }}">{{ $backLabel }}</a>
+      <div class="reader-book-header">
+        <a class="reader-book-title" href="{{ $page.Parent.RelPermalink }}">{{ $page.Parent.Title }}</a>
+        <div class="reader-book-progress">
+          {{- if ge $idx 0 -}}第 {{ add $idx 1 }} / {{ $total }} 章{{- else -}}共 {{ $total }} 章{{- end -}}
+        </div>
+      </div>
+      <nav class="reader-toc-nav" aria-label="{{ $mobileTocTitle }}">
+        <ol class="reader-toc-list">
+          {{- range $i, $p := $chapters }}
+          {{- $isCurrent := eq $p.RelPermalink $page.RelPermalink }}
+          <li class="reader-toc-item{{ if $isCurrent }} is-active{{ end }}">
+            <a href="{{ $p.RelPermalink }}"{{ if $isCurrent }} aria-current="page"{{ end }}>{{ $p.Title }}</a>
+          </li>
+          {{- end }}
+        </ol>
+      </nav>
+    </div>
+  </aside>
+
+  <article class="reader-main post-single">
+    <div class="reader-toolbar">
+      <nav class="reader-breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ $backHref }}">{{ $shelfName }}</a>
+        <span class="reader-breadcrumb-sep" aria-hidden="true">/</span>
+        <a href="{{ $page.Parent.RelPermalink }}">{{ $page.Parent.Title }}</a>
+      </nav>
+      <div class="reader-font-controls" role="group" aria-label="字體大小">
+        <button type="button" class="reader-font-btn" data-font-size="sm" aria-pressed="false" title="較小字體">A-</button>
+        <button type="button" class="reader-font-btn is-active" data-font-size="md" aria-pressed="true" title="標準字體">A</button>
+        <button type="button" class="reader-font-btn" data-font-size="lg" aria-pressed="false" title="較大字體">A+</button>
+      </div>
+    </div>
+
+    <details class="reader-mobile-toc">
+      <summary>
+        <span>{{ $mobileTocTitle }}（{{- if ge $idx 0 -}}{{ add $idx 1 }}/{{ $total }}{{- else -}}{{ $total }}{{- end -}}）</span>
+      </summary>
+      <div class="reader-mobile-toc-body">
+        <div class="reader-mobile-toc-links">
+          <a class="reader-back-link" href="{{ $backHref }}">{{ $backLabel }}</a>
+          <a class="reader-mobile-book-link" href="{{ $page.Parent.RelPermalink }}">{{ $tocLabel }}</a>
+        </div>
+        <ol class="reader-toc-list">
+          {{- range $i, $p := $chapters }}
+          {{- $isCurrent := eq $p.RelPermalink $page.RelPermalink }}
+          <li class="reader-toc-item{{ if $isCurrent }} is-active{{ end }}">
+            <a href="{{ $p.RelPermalink }}"{{ if $isCurrent }} aria-current="page"{{ end }}>{{ $p.Title }}</a>
+          </li>
+          {{- end }}
+        </ol>
+      </div>
+    </details>
+
+    <header class="post-header reader-header">
+      <h1 class="post-title entry-hint-parent">
+        {{ $page.Title }}
+      </h1>
+      {{- if $page.Description }}
+      <div class="post-description">
+        {{ $page.Description }}
+      </div>
+      {{- end }}
+      {{- if not ($page.Param "hideMeta") }}
+      <div class="post-meta">
+        {{- partial "post_meta.html" $page -}}
+      </div>
+      {{- end }}
+    </header>
+
+    {{- $isHidden := ($page.Param "cover.hiddenInSingle") | default ($page.Param "cover.hidden") | default false }}
+    {{- partial "cover.html" (dict "cxt" $page "IsSingle" true "isHidden" $isHidden) }}
+
+    {{- if $page.Content }}
+    <div class="post-content md-content reader-content">
+      {{- if not ($page.Param "disableAnchoredHeadings") }}
+      {{- partial "anchored_headings.html" $page.Content -}}
+      {{- else }}{{ $page.Content }}{{ end }}
+    </div>
+    {{- end }}
+
+    <footer class="reader-footer">
+      <nav class="reader-pager" aria-label="章節導覽">
+        {{- if $prev }}
+        <a class="reader-pager-card reader-pager-prev" href="{{ $prev.RelPermalink }}">
+          <span class="reader-pager-label">« 上一章</span>
+          <span class="reader-pager-title">{{ $prev.Title }}</span>
+        </a>
+        {{- else }}
+        <a class="reader-pager-card reader-pager-prev reader-pager-index" href="{{ $page.Parent.RelPermalink }}">
+          <span class="reader-pager-label">« {{ $tocLabel }}</span>
+          <span class="reader-pager-title">{{ $page.Parent.Title }}</span>
+        </a>
+        {{- end }}
+
+        {{- if $next }}
+        <a class="reader-pager-card reader-pager-next" href="{{ $next.RelPermalink }}">
+          <span class="reader-pager-label">下一章 »</span>
+          <span class="reader-pager-title">{{ $next.Title }}</span>
+        </a>
+        {{- else }}
+        <a class="reader-pager-card reader-pager-next reader-pager-index" href="{{ $page.Parent.RelPermalink }}">
+          <span class="reader-pager-label">{{ $tocLabel }} »</span>
+          <span class="reader-pager-title">{{ $page.Parent.Title }}</span>
+        </a>
+        {{- end }}
+      </nav>
+      <div class="reader-footer-links">
+        <a class="reader-toc-pill" href="{{ $page.Parent.RelPermalink }}">{{ $tocLabel }}</a>
+        <a class="reader-toc-pill" href="{{ $backHref }}">{{ $backLabel }}</a>
+      </div>
+    </footer>
+  </article>
+</div>
+
+<script>
+(function () {
+  var shell = document.querySelector(".reader-shell");
+  if (!shell) return;
+  var KEY = "rb-reader-font";
+  var valid = { sm: true, md: true, lg: true };
+  var btns = shell.querySelectorAll(".reader-font-btn");
+
+  function applySize(sz) {
+    if (!valid[sz]) sz = "md";
+    shell.setAttribute("data-font-size", sz);
+    btns.forEach(function (b) {
+      var active = b.getAttribute("data-font-size") === sz;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  try {
+    var saved = localStorage.getItem(KEY);
+    if (saved && valid[saved]) applySize(saved);
+  } catch (e) {}
+
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var sz = b.getAttribute("data-font-size");
+      applySize(sz);
+      try { localStorage.setItem(KEY, sz); } catch (e) {}
+    });
+  });
+
+  var activeItem = shell.querySelector(".reader-sidebar .reader-toc-item.is-active");
+  if (activeItem && typeof activeItem.scrollIntoView === "function") {
+    activeItem.scrollIntoView({ block: "nearest" });
+  }
+})();
+</script>

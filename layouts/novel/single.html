@@ -1,0 +1,10 @@
+{{- define "main" }}
+{{- partial "reader_single.html" (dict
+  "page" .
+  "backHref" "/novel/"
+  "backLabel" "← 全部小說"
+  "shelfName" "技術小說"
+  "tocLabel" "本書目錄"
+  "mobileTocTitle" "本書章節目錄"
+) }}
+{{- end }}
