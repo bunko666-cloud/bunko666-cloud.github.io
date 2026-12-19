@@ -32,4 +32,4 @@ ShowToc: false
 
 ---
 
-[← 回到技術小說總覽](/novel/) ｜ [← 第五部：蝕刻腔體裡的羅生門](/novel/shihu-heixiong-yield/)
+[← 回到技術小說總覽](/novel/) ｜ [← 第五部：蝕刻腔體裡的羅生門](/novel/shihu-heixiong-yield/) ｜ [第七部：董事會前的七十二小時 →](/novel/meihualu-lanque-sla/)

@@ -1,11 +1,11 @@
 ---
-title: "技術小說：PostgreSQL 19 台灣實戰六部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全六部共 73 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+title: "技術小說：PostgreSQL 19 台灣實戰七部曲"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全七部共 85 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
 
-六間不同產業的台灣企業、六場在真實機房、產線與查核現場發生的難題，全系列免費線上閱讀與電子書下載。
+七間不同產業的台灣企業、七場在真實機房、產線與查核現場發生的難題，全系列免費線上閱讀與電子書下載。
 
 ### [第一部：島嶼百貨的最後一個中秋](/novel/island-mall/)
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
@@ -30,3 +30,7 @@ ShowToc: false
 ### [第六部：三套帳本與十天補件](/novel/guimeiyu-chuanshanjia-ma/)
 一紙來自會計師事務所的 10 天補件通知、三家各自經營 20 年的併購帳本，和一場不能延後送件的上櫃查核。
 - 全 12 章線上閱讀 ｜ [EPUB 下載](/files/pg19-guimeiyu-chuanshanjia-ma-novel.epub) ｜ [單檔 HTML](/files/pg19-guimeiyu-chuanshanjia-ma-novel.html) ｜ [可重現 SQL](/files/pg19-guimeiyu-chuanshanjia-ma-repro.sql)
+
+### [第七部：董事會前的七十二小時](/novel/meihualu-lanque-sla/)
+一份來自董事會的 4,800 萬元預算檢討提案、四筆橫跨清明連假的企業團險理賠違約公文，和最後七十二小時內必須攤開的真相。
+- 全 12 章線上閱讀 ｜ [EPUB 下載](/files/pg19-meihualu-lanque-sla-novel.epub) ｜ [單檔 HTML](/files/pg19-meihualu-lanque-sla-novel.html) ｜ [可重現 SQL](/files/pg19-meihualu-lanque-sla-repro.sql)

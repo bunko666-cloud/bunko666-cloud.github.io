@@ -1,0 +1,172 @@
+Timing is on.
+SET
+Time: 0.128 ms
+SET
+Time: 0.030 ms
+SET
+Time: 0.046 ms
+CREATE EXTENSION
+Time: 0.100 ms
+CREATE EXTENSION
+Time: 0.027 ms
+                                                     pg_version                                                     
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+Time: 0.242 ms
+ extname  | extversion 
+----------+------------
+ lanque   | 0.1.0
+ meihualu | 0.1.1
+(2 rows)
+
+Time: 0.551 ms
+DROP SCHEMA
+Time: 3.474 ms
+CREATE SCHEMA
+Time: 0.187 ms
+SET
+Time: 0.030 ms
+CREATE TABLE
+Time: 2.204 ms
+INSERT 0 36
+Time: 0.560 ms
+CREATE TABLE
+Time: 1.148 ms
+INSERT 0 4
+Time: 0.384 ms
+=== Q1: Naive Marketing Funnel vs Naive Wall-Clock SLA ===
+  event_name   | naive_users 
+---------------+-------------
+ quote_start   |           8
+ form_fill     |           7
+ otp_verify    |           6
+ pay_done      |           3
+ underwrite_ok |           3
+(5 rows)
+
+Time: 0.342 ms
+   ticket_id   | naive_wall_minutes | naive_wall_hours | sla_target_min | naive_breached 
+---------------+--------------------+------------------+----------------+----------------
+ CLM-2026-0401 |             6840.0 |           114.00 |            240 | t
+ CLM-2026-0402 |              300.0 |             5.00 |            240 | t
+ CLM-2026-0403 |             7050.0 |           117.50 |            240 | t
+ CLM-2026-0404 |             1470.0 |            24.50 |            240 | t
+(4 rows)
+
+Time: 0.358 ms
+=== Q2: Meihualu Sessionization (1800s Timeout) ===
+ user_id | sessions | session_durations_sec | bounce_rate_pct 
+---------+----------+-----------------------+-----------------
+ U01     |        3 | {330,0,0}             |            66.7
+ U02     |        3 | {290,0,0}             |            66.7
+ U03     |        3 | {0,310,0}             |            66.7
+ U04     |        1 | {600}                 |             0.0
+ U05     |        1 | {630}                 |             0.0
+ U06     |        1 | {300}                 |             0.0
+ U07     |        2 | {0,0}                 |           100.0
+ U08     |        1 | {200}                 |             0.0
+(8 rows)
+
+Time: 1.068 ms
+=== Q3: Meihualu Window Funnel Modes & Aggregate Step Counts ===
+ user_id | step_default | step_strict_order | step_strict_increase 
+---------+--------------+-------------------+----------------------
+ U01     |            5 |                 5 |                    5
+ U02     |            5 |                 5 |                    5
+ U03     |            5 |                 5 |                    5
+ U04     |            3 |                 3 |                    3
+ U05     |            3 |                 3 |                    3
+ U06     |            3 |                 3 |                    2
+ U07     |            1 |                 1 |                    1
+ U08     |            2 |                 2 |                    2
+(8 rows)
+
+Time: 0.339 ms
+ strict_increase_counts 
+------------------------
+ {8,7,5,3,3}
+(1 row)
+
+Time: 0.298 ms
+=== Q4: Meihualu Funnel Step Times & Event-to-Event Latency ===
+ user_id |   step_times_sec    | form_to_otp_sec | otp_to_uw_sec 
+---------+---------------------+-----------------+---------------
+ U01     | {0,130,180,225,330} |              50 |            45
+ U02     | {0,100,140,185,290} |              40 |            45
+ U03     | {0,120,170,210,310} |              50 |            40
+ U04     | {0,120,600}         |             480 |              
+ U05     | {0,90,630}          |             540 |              
+ U06     | {0,300,300}         |               0 |              
+ U07     | {0}                 |                 |              
+ U08     | {0,200}             |                 |              
+(8 rows)
+
+Time: 0.228 ms
+=== Q5: Meihualu Path Compact, Transitions & Sequence Match ===
+ user_id |                                    compact_path                                    | hit_otp_retry_loop 
+---------+------------------------------------------------------------------------------------+--------------------
+ U01     | quote_start -> form_fill -> otp_verify -> underwrite_ok -> pay_done -> policy_view | f
+ U02     | quote_start -> form_fill -> otp_verify -> underwrite_ok -> pay_done -> policy_view | f
+ U03     | quote_start -> form_fill -> otp_verify -> underwrite_ok -> pay_done -> policy_view | f
+ U04     | quote_start -> form_fill -> otp_retry -> otp_verify                                | t
+ U05     | quote_start -> form_fill -> otp_retry -> otp_verify                                | t
+ U06     | quote_start -> form_fill -> otp_verify                                             | f
+ U07     | quote_start                                                                        | f
+ U08     | quote_start -> form_fill                                                           | f
+(8 rows)
+
+Time: 0.150 ms
+            edge             | freq 
+-----------------------------+------
+ quote_start -> form_fill    |    7
+ form_fill -> otp_verify     |    4
+ otp_verify -> underwrite_ok |    3
+ underwrite_ok -> pay_done   |    3
+ form_fill -> otp_retry      |    2
+ otp_retry -> otp_verify     |    2
+(6 rows)
+
+Time: 0.280 ms
+=== Q6: Meihualu 7-Day Policy View Retention After pay_done ===
+ user_id | d0_to_d6_retention 
+---------+--------------------
+ U01     | {t,t,f,f,f,t,f}
+ U02     | {t,t,t,f,f,f,f}
+ U03     | {t,f,f,f,t,f,f}
+(3 rows)
+
+Time: 0.183 ms
+=== Q7: Lanque Taiwan 2026 Holidays & Business-Hour SLA Audit ===
+ apr02_biz | apr03_biz | apr06_biz | next_biz_after_apr02 | biz_days_apr02_to_07 
+-----------+-----------+-----------+----------------------+----------------------
+ t         | f         | f         | 2026-04-07           |                    2
+(1 row)
+
+Time: 2.343 ms
+   ticket_id   | gross_biz_sla_min | gross_breach_min |   gross_sla_deadline   
+---------------+-------------------+------------------+------------------------
+ CLM-2026-0401 |             150.0 |              0.0 | 2026-04-07 12:00:00+08
+ CLM-2026-0402 |             210.0 |              0.0 | 2026-04-02 16:30:00+08
+ CLM-2026-0403 |             360.0 |            120.0 | 2026-04-07 09:30:00+08
+ CLM-2026-0404 |             450.0 |            210.0 | 2026-04-01 15:30:00+08
+(4 rows)
+
+Time: 1.064 ms
+=== Q8: Lanque Range Merge & Pause Subtraction -> Final Net SLA Verdict ===
+   ticket_id   | gross_biz_min | pause_biz_min | net_sla_min | net_breach_min | final_verdict | payable_penalty_twd 
+---------------+---------------+---------------+-------------+----------------+---------------+---------------------
+ CLM-2026-0401 |         150.0 |           0.0 |       150.0 |            0.0 | COMPLIANT     |                   0
+ CLM-2026-0402 |         210.0 |           0.0 |       210.0 |            0.0 | COMPLIANT     |                   0
+ CLM-2026-0403 |         360.0 |         150.0 |       210.0 |            0.0 | COMPLIANT     |                   0
+ CLM-2026-0404 |         450.0 |           0.0 |       450.0 |          210.0 | BREACHED      |           900000.00
+(4 rows)
+
+Time: 0.927 ms
+                apr02_active_handling_ranges                 
+-------------------------------------------------------------
+ {"[\"2026-04-02 14:00:00+08\",\"2026-04-02 15:00:00+08\")"}
+(1 row)
+
+Time: 0.265 ms
