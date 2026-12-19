@@ -1,11 +1,11 @@
 ---
-title: "技術小說：PostgreSQL 19 台灣實戰十部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全十部共 121 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+title: "技術小說：PostgreSQL 19 台灣實戰十一部曲"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全十一部共 133 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
 
-十間不同產業的台灣企業與機構、十場在真實機房、產線、查核與山區調度現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
+十一間不同產業的台灣企業與機構、十一場在真實機房、產線、查核、帳務與山區調度現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
 
 ### [第一部：島嶼百貨的最後一個中秋](/novel/island-mall/)
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
@@ -46,3 +46,7 @@ ShowToc: false
 ### [第十部：迪化街到信義區的五道門](/novel/dadaocheng-five-hops/)
 一封週五傍晚五點寄到的七十二小時洗錢防制覆核函、一筆在兩座資料庫之間消失二十四小時的資金流向，和一道不該被分行看見的檢調秘密帳戶。
 - 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-dadaocheng-five-hops-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-dadaocheng-five-hops-results.txt)
+
+### [第十一部：一塊錢的對帳單](/novel/dizhi-one-dollar-ledger/)
+一張每筆少算一塊錢的跨品牌對帳單、一份因差了六元而被退件的 1,200 萬企業禮盒分期表，以及七十二小時內必須完成撥款的四十家商戶月結帳本。
+- 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-dizhi-one-dollar-ledger-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-dizhi-one-dollar-ledger-results.txt)
