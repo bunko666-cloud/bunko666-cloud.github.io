@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-TW" xml:lang="zh-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="謙哥" />
+  <meta name="dcterms.date" content="2026-12-19" />
+  <title>PostgreSQL 19 台灣電商實戰：島嶼百貨的最後一個中秋</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+em, em em em, em em em em em {
+font-style: italic;
+}
+em em, em em em em {
+font-style: normal;
+}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+@media print {
+html {
+color-scheme: light only;
+}
+html, body, pre, code {
+background-color: transparent;
+}
+body, a, a:visited, blockquote {
+color: black;
+}
+pre, code {
+padding: 0;
+}
+p, h2, h3 {
+orphans: 3;
+widows: 3;
+}
+h2, h3, h4 {
+page-break-after: avoid;
+}
+} </style>
+  <style type="text/css">
+body {
+font-family: "Noto Serif CJK TC", "PingFang TC", "Microsoft JhengHei", serif;
+line-height: 1.9;
+color: #1e293b;
+background-color: #faf9f6;
+max-width: 44em;
+margin: 0 auto;
+padding: 2rem 1.4rem;
+}
+h1, h2, h3 {
+font-family: "Noto Serif CJK TC", serif;
+color: #0f172a;
+line-height: 1.4;
+}
+h1 {
+border-bottom: 1px solid #cbd5e1;
+padding-bottom: 0.4em;
+margin-top: 2.2em;
+}
+p {
+margin: 0 0 1.15em 0;
+text-align: justify;
+}
+code, pre {
+font-family: "Sarasa Mono TC", "Noto Sans Mono CJK TC", monospace;
+font-size: 0.9em;
+}
+pre {
+background: #0f172a;
+color: #e2e8f0;
+padding: 1rem 1.2rem;
+border-radius: 8px;
+overflow-x: auto;
+line-height: 1.55;
+}
+blockquote {
+border-left: 3px solid #ca8a04;
+margin: 1.4em 0;
+padding: 0.4em 1em;
+color: #334155;
+background: #fefce8;
+}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">PostgreSQL 19
+台灣電商實戰：島嶼百貨的最後一個中秋</h1>
+<p class="subtitle">一部寫給台灣開發團隊與經營者的資料庫商戰小說</p>
+<p class="author">謙哥</p>
+<p class="date">2026-12-19</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#第-1-章-第一期驗收" id="toc-第-1-章-第一期驗收">第 1
+章　第一期驗收</a></li>
+<li><a href="#第-2-章-早鳥之後" id="toc-第-2-章-早鳥之後">第 2
+章　早鳥之後</a></li>
+<li><a href="#第-3-章-第二期的第一週" id="toc-第-3-章-第二期的第一週">第
+3 章　第二期的第一週</a></li>
+<li><a href="#第-4-章-預購首日" id="toc-第-4-章-預購首日">第 4
+章　預購首日</a></li>
+<li><a href="#第-5-章-星期三上午九點" id="toc-第-5-章-星期三上午九點">第
+5 章　星期三上午九點</a></li>
+<li><a href="#第-6-章-新的架構師" id="toc-第-6-章-新的架構師">第 6
+章　新的架構師</a></li>
+<li><a href="#第-7-章-十一月一號" id="toc-第-7-章-十一月一號">第 7
+章　十一月一號</a></li>
+<li><a href="#第-8-章-五十盒與兩百個連線" id="toc-第-8-章-五十盒與兩百個連線">第 8 章　五十盒與兩百個連線</a></li>
+<li><a href="#第-9-章-最後兩張便利貼" id="toc-第-9-章-最後兩張便利貼">第
+9 章　最後兩張便利貼</a></li>
+<li><a href="#第-10-章-大稻埕的星期五晚上" id="toc-第-10-章-大稻埕的星期五晚上">第 10
+章　大稻埕的星期五晚上</a></li>
+<li><a href="#第-11-章-連假與購物車" id="toc-第-11-章-連假與購物車">第
+11 章　連假與購物車</a></li>
+<li><a href="#第-12-章-平均數與那一百二十盒" id="toc-第-12-章-平均數與那一百二十盒">第 12
+章　平均數與那一百二十盒</a></li>
+<li><a href="#第-13-章-跨年夜的備份" id="toc-第-13-章-跨年夜的備份">第
+13 章　跨年夜的備份</a></li>
+</ul>
+</nav>
+<h1 id="第-1-章-第一期驗收">第 1 章　第一期驗收</h1>
+<p>星期五下午四點半，會議室的冷氣開得很強。</p>
+<p>投影片停在最後一頁，標題寫著「島嶼百貨數位轉型暨雲端化專案：第一期交付確認」。這家做台灣在地選物與企業禮盒的公司，過去十年靠一套老舊的單機系統和十幾個共用
+Excel
+撐了下來。今年初老闆拍板要數位轉型、把系統搬上雲端，透過朋友介紹找來外聘顧問
+Kevin 主持專案。</p>
+<p>Kevin
+不寫程式。他是那種在簡報前站得很穩、很會把複雜流程切分成「第一期、第二期、第三期」的人。合約簽下來之後，他才從自己的人脈裡拉來兩位合作夥伴進場——負責後端的阿豪，和負責前端的
+Tony。</p>
+<p>坐在會議桌另一側的，則是島嶼百貨自己的三個人：營運主管淑芬、做了快二十年的會計老周，還有公司裡唯一一位內部工程師阿哲。等專案結案、外包團隊撤場之後，整套系統就會交到阿哲手上。</p>
+<p>「各位請看，這是剛剛導入的首批四十筆真實試跑單。」Kevin 示意 Tony
+切換畫面，「從前台下單、金流回傳到後台報表，全部都在雲端環境跑通了。回應時間平均三十毫秒，錯誤率是零。」</p>
+<p>淑芬看著投影幕上整齊跳動的數字，點了點頭。老闆早上才在走廊上問她，中秋檔期前能不能順利切換上雲。照現在的畫面來看，進度比預期還快了一週。</p>
+<p>「我比較關心之後維運。」淑芬轉向
+Kevin，「阿哲以前只管過公司內網的舊系統，搬上雲端之後，資料庫跟伺服器會不會很難顧？」</p>
+<p>「完全不會。」Kevin
+語氣篤定，「這正是我們這次導入容器化的重點。阿豪，你把部署架構給淑芬跟阿哲看一下。」</p>
+<p>阿豪打開終端機，螢幕上是一個不到三十行的
+<code>docker-compose.yml</code>。前端、後端
+API、還有底層的資料庫，三個服務整齊地排在同一個設定檔裡。</p>
+<p>「我們全部都跑在雲端主機的 Docker
+裡面。」阿豪說，「包括資料庫也直接包成一個容器。以後阿哲要重開、搬機、或開一台測試機，只要打一行
+<code>docker compose up -d</code>，三分鐘全部起來，環境一模一樣。」</p>
+<p>阿哲看了一眼檔案，停在資料庫那一欄，小聲問：「正式環境的資料庫也直接跑在
+Docker 裡嗎？我們當初有比較過要選哪一套資料庫嗎？」</p>
+<p>「沒有必要花兩個禮拜開會比資料庫。」Kevin
+接過話，口氣很從容，「在雲端開機器的時候，安裝清單排在第一個的預設選項直接選起來包進
+Docker
+就好了。我們這套架構是標準的分層設計，商業邏輯全部留在應用程式裡，資料庫就只是個存檔的地方。方法論夠強，底層隨便換哪一種資料庫都一樣。」</p>
+<p>阿哲把「<code>docker compose up -d</code>」寫進筆記本裡。對面三個人都做過不少外案，他自己才出社會不久，聽起來確實省事很多。</p>
+<p>接著輪到 Tony
+展示營運後台。他點開「本月訂單」、篩選「已付款」、再切到「各商戶小計」，畫面幾乎沒有延遲。</p>
+<p>「後台查詢我全部用 ORM 寫。」Tony
+把程式碼切出來給阿哲看，最上面是一行很俐落的
+<code>Order.findAll()</code>，後面串著幾段 <code>.filter()</code> 和
+<code>.reduce()</code>，「你看，裡面沒有半行手寫的資料庫語法。」</p>
+<p>「這樣一次把整張表拉回來，以後單量大了不會慢嗎？」阿哲問。</p>
+<p>「現在才幾十筆，就算以後幾千筆，記憶體也吃得下來。」Tony
+說得很自然，「用 ORM
+的核心精神就是不要被特定資料庫綁死。一旦你在裡面寫了資料庫的專屬語法，以後要換底層，整套系統就動不了。資料單純拉出來，篩選和加總在前端做，改一行設定檔就能抽換資料庫，這才是標準做法。」</p>
+<p>「對了，剛剛試跑有兩筆一元的測試單，我待會可以直接按刪除嗎？」淑芬指著列表問。</p>
+<p>「放心按，我們全站都做軟刪除。」阿豪把資料表結構切出來，每張表最底下都掛著一個
+<code>is_deleted</code>，預設值是 <code>0</code>，「按刪除只是把
+<code>is_deleted</code> 改成
+<code>1</code>，資料不會真的不見。萬一哪天營運手滑按錯，紀錄都還躺在裡面，最安全。」</p>
+<p>淑芬鬆了一口氣。公司以前在共用資料夾裡誤刪過報價單，大家翻了一整個下午才救回來。聽說不會真的刪掉，她覺得這個設計很貼心。</p>
+<p>阿哲盯著阿豪螢幕上的表結構，注意到 <code>orders</code> 和
+<code>order_items</code>
+之間沒有任何外鍵限制，忍不住多問了一句：「豪哥，表跟表之間不用設外鍵嗎？」</p>
+<p>「不要設。」阿豪回答得很乾脆，「外鍵只會卡死開發。以後行銷臨時改活動、或是要從舊系統匯入資料，外鍵動不動就跳錯擋寫入。關聯跟檢查寫在後端程式的
+<code>if</code> 裡面，要調整隨時改程式就好，彈性大得多。」</p>
+<p>「那訂單明細表裡面，不用順便存一份下單當時的商品名稱和單價嗎？」淑芬忽然想到一件事，「萬一中秋過後我們調價，或是商戶改了品名呢？」</p>
+<p>「不用重複存。」阿豪笑了笑，「明細只存
+<code>product_id</code>，顯示的時候去商品主檔對出來就好。同樣的文字跟價格存兩份既浪費空間，又容易兩邊不一致。剛才就有家商戶品名打錯一個字，後台改完主檔，四十筆訂單畫面立刻全部修正，多方便。」</p>
+<p>阿哲的目光移到 <code>created_at</code> 欄位，型別寫著
+<code>integer</code>，裡面是一串十位數的數字：<code>1788510614</code>。</p>
+<p>「日期時間不是用資料庫的日期型別嗎？」</p>
+<p>「存整數才單純。」阿豪說，「這就是時間戳，從 1970
+年算到現在的秒數。不同資料庫的日期格式跟時區規則都不太一樣，搞不好哪天換環境就亂掉。存整數最乾淨，要顯示台北時間，程式裡加個
+<code>28800</code> 再轉字串；要算三天後出貨，直接加 <code>86400</code>
+乘以三就好，完全不用管資料庫的時區設定。」</p>
+<p>Tony 在旁邊附和：「前端拿整數直接相減比大小也最快。」</p>
+<p>五點十分，一直坐在會議桌末端的老周終於把金流後台印出來的明細核對完了。</p>
+<p>老周在島嶼百貨管了二十年帳，從來不插手系統架構。他把四十筆金額一筆一筆對完，把紙折好放回資料夾裡。</p>
+<p>「四十筆，總金額四萬六千一百八十元，跟金流後台一毛不差。」老周抬起頭，語氣平淡但明確。</p>
+<p>會議室裡明顯輕鬆了起來。第一期驗收最硬的一關就是老周的帳。</p>
+<p>老周正準備收起資料夾，目光掃過投影幕上 <code>orders</code>
+表的欄位清單，停在 <code>amount</code> 那一行。</p>
+<p>「存金額的這一欄，你們現在用浮點數？」</p>
+<p>「對，先用標準的浮點數。」阿豪說，「剛剛四十筆對起來完全沒誤差。」</p>
+<p>老周搖了搖頭。「四十筆當然沒感覺。電腦算小數點，跑久了會飄，差個一兩分，月底關帳你會查到半夜。」</p>
+<p>阿豪怔了一下：「那周哥以前遇過的系統怎麼處理？每次算完四捨五入嗎？」</p>
+<p>「四捨五入只會越捨越偏。」老周淡淡地說，「我以前待過的貿易公司，金額全部不存小數點。一百塊就存
+<code>10000</code>，四百八十塊五毛就存
+<code>48050</code>，一律乘一百存成整數。電腦算整數不會飄，要印報表、要給客人看的時候，再除一百就好。這招我們用了十幾年，最穩。」</p>
+<p>阿豪聽完覺得非常順手——又是整數，不用碰任何陌生的資料庫型別，而且老周點頭認可。</p>
+<p>「沒問題，這個好改。」阿豪在待辦清單裡記上一筆，「明天星期六我順手把金額欄跟報表統一換成乘一百的整數，趁現在剛驗收、資料量還小，半小時就能改完重包一次容器上線。」</p>
+<p>老周點點頭，沒再多說什麼。</p>
+<p>Kevin
+適時把一份兩頁的驗收確認書推到淑芬面前。「那如果各位對第一期交付沒有其他問題，我們這邊先請淑芬簽收，下週一就正式進入第二期，配合中秋檔期全面導入商戶。」</p>
+<p>淑芬看了一眼老周，老周微微頷首。她拿起筆，在驗收單最底下簽上名字，蓋了部門章。</p>
+<p>五點三十五分，會議結束。Kevin
+把簽好字的副本收進公事包，笑著招呼阿豪和 Tony
+一起去附近吃晚飯，臨走前還拍了拍阿哲的肩膀，說有問題隨時在群組裡叫人。</p>
+<p>老周收拾完報表也準時下班了。淑芬接起一通商戶的電話，邊講邊往走廊外走。</p>
+<p>會議室安靜下來。阿哲沒有急著離開，他把剛拿到手的那份一頁交接文件壓在筆電旁邊，重新打開遠端終端機。</p>
+<p>雲端主機上，三個 Docker
+容器的狀態整齊地亮著綠燈，資料庫容器正安靜地跑在裡面。資料表的結構不到十行：明天會改成乘一百的金額整數、十位數的時間戳整數、沒有外鍵、每張表一個
+<code>is_deleted</code>、明細直接對照商品主檔。</p>
+<p>整套系統乾淨得幾乎只剩下整數和字串，四十筆訂單，零錯誤。</p>
+<p>六點整，阿哲合上筆電，起身關掉會議室的燈，鎖門離開。</p>
+<h1 id="第-2-章-早鳥之後">第 2 章　早鳥之後</h1>
+<p>中秋早鳥預購從星期一早上九點開跑，一連三天，後台數字每天都在往上跳。</p>
+<p>到星期三晚上收單，總共進來兩百六十四筆訂單，金額突破三十一萬。這個數字比去年島嶼百貨靠電話和表單接單高出快四成。星期四一早，老闆在主管群組裡發了一張拍手貼圖，Kevin
+隨即回了一段簡短的專案進度彙報，提到雲端架構與容器部署在第一波流量下零停機、零錯誤。</p>
+<p>淑芬早上進辦公室時，心情明顯比上週輕鬆。連平常最容易催貨的幾家合作商戶，這兩天都沒打電話來抱怨系統難用。</p>
+<p>第一個覺得不對勁的，是老周。</p>
+<p>星期四上午十點，老周拿著兩張印出來的報表走到阿哲座位旁邊。一張是金流公司匯出的星期二對帳單，另一張是新系統後台匯出的星期二日報表。</p>
+<p>「阿哲，你幫我看一下。」老周把兩張紙並排放在桌上，「金流這邊，星期二晚上十一點五十九分以前，一共八十九筆。我們系統匯出來的星期二日報表，只有七十二筆。少了十七筆。」</p>
+<p>阿哲愣了一下，立刻開後台查其中一筆失蹤的訂單編號。畫面上這筆單明明就在，付款狀態正常，下單時間清楚寫著「星期二
+21:14」。</p>
+<p>「奇怪，後台畫面寫星期二晚上九點十四分，怎麼會跑到星期三的匯出報表裡？」阿哲把訂單的原始欄位叫出來，螢幕上
+<code>created_at</code> 是一串十位數的整數。</p>
+<p>他截了圖丟進專案群組。五分鐘後，阿豪在群組裡回了語音，背景聽起來像在咖啡廳。</p>
+<p>「啊，小事啦。」阿豪的聲音很輕鬆，「Tony
+前端顯示台北時間的時候，有把時間戳整數加上 <code>28800</code>
+秒。我寫後台日報表匯出腳本的時候，直接拿整數去轉日期，忘記加這八個小時了，所以每天下午四點以後的單都被切到隔天去。我等一下補一行
+<code>+ 28800</code> 重包一下容器就好。」</p>
+<p>老周聽完，皺了一下眉頭，但沒說什麼。十七筆單子不多，他在自己的 Excel
+總表裡手動把這十七筆從星期三剪下、貼回星期二，總數就對上了。</p>
+<p>「那金額呢？」淑芬經過時順口問了一句，「週六阿豪改成乘一百的整數之後，總金額沒飄吧？」</p>
+<p>「總金額一毛都沒差。」老周的語氣裡帶著一點老會計的篤定，「我就說吧，電腦算整數最穩。」</p>
+<p>這句話說完不到二十分鐘，淑芬自己卻在座位上停住了滑鼠。</p>
+<p>她點開後台新上線的「商戶抽成試算表」，想先看一家合作茶行這三天的抽成金額。畫面跳出來的數字讓她眨了兩下眼：茶行這三天賣了兩萬五千元，抽成比例是百分之七點五，畫面上印出來的應扣抽成卻寫著「<code>187,500</code>」。</p>
+<p>淑芬把螢幕轉向阿哲：「我們抽成有抽到十八萬嗎？」</p>
+<p>阿哲看了一眼公式，馬上明白怎麼回事。星期六阿豪把金額欄位全面改成乘一百的整數，前台和訂單總表都記得除以一百，唯獨這支最早寫好的抽成試算報表漏改，直接把乘了一百的整數印出來。</p>
+<p>阿豪在群組裡看到截圖，回了一個抱歉的貼圖，十分鐘後就推了修正版上線。數字從十八萬七千五百變回了一千八百七十五。</p>
+<p>淑芬鬆了口氣，老周卻拿著桌上那台按鍵很大顆的計算機，順手把兩百六十四筆訂單的總抽成按了一遍。</p>
+<p>「阿哲，」老周停下手指，「按總額算，百分之七點五應該是兩萬三千六百四十元。系統加總出來是兩萬三千六百三十六元，少了四塊。」</p>
+<p>阿哲查了一下阿豪的程式。因為金額改成整數儲存，阿豪算抽成時直接用整數乘以七十五再除以一千，每一筆遇到小數點後面的零頭全被無條件捨去，兩百多筆累積起來就少了四塊錢。</p>
+<p>「這就是整數除法的尾差嘛。」阿豪在群組裡解釋，「我在程式裡加一個加五百再除的四捨五入邏輯就好，這點小錢不算系統問題。」</p>
+<p>老周沒再追究。四塊錢在三十一萬裡微不足道，他在月底調整欄裡記了一筆「系統尾差四元」，打算結帳時一併沖掉。</p>
+<p>真正讓會議室氣氛安靜下來的，是下午兩點半。</p>
+<p>中秋早鳥價在星期三午夜結束。星期四中午，淑芬照既定排程進入後台商品主檔，把主力品項「中秋經典禮盒」的售價從早鳥價
+<code>880</code> 改回原價 <code>980</code>。</p>
+<p>下午兩點半，老周為了歸檔，把星期二的早鳥訂單明細重新匯出印成紙本。他翻到第二頁，手指忽然停在「中秋經典禮盒」那一欄。</p>
+<p>「淑芬，」老周拿著紙走到營運區，「星期二早鳥，這款禮盒不是賣八百八嗎？」</p>
+<p>「對啊，昨天半夜才調回九百八。」</p>
+<p>「那為什麼星期二的訂單明細印出來，單價全部變成九百八？」老周把報表攤在淑芬桌上，「客人實際刷卡付的是八百八，訂單表頭的總金額也是八百八，但底下每一筆商品明細加起來，比總金額多了整整一萬四千塊。」</p>
+<p>淑芬盯著報表上兩組對不起來的數字，一時說不出話。她想起上星期五驗收會議上，自己還曾經問過明細表要不要另存當時的單價，當時覺得「改一次主檔就能全部同步」很方便。</p>
+<p>電話撥給阿豪時，響了四聲才接。</p>
+<p>「喔，那是因為明細表只存
+<code>product_id</code>，報表去商品主檔抓了最新的價格。」阿豪的語氣依然很平穩，像在處理一件稀鬆平常的需求變更，「沒關係，我把商品表多加一個
+<code>early_bird_price</code>
+欄位，早鳥這三天的訂單，我讓報表程式判斷時間戳，落在早鳥區間內的就去抓
+<code>early_bird_price</code>，這樣歷史明細就會變回八百八了。」</p>
+<p>「這樣改完，以前印過的報表數字就不會再變了嗎？」老周在旁邊對著擴音問。</p>
+<p>「只要早鳥價欄位不動就不會變。」阿豪說，「我現在就改，順便把剛剛那兩個報表修正一起包進新的容器，五分鐘後重啟上線。」</p>
+<p>五分鐘後，終端機跳出容器重新啟動的訊息。阿哲守在電腦前，看著三個服務一個接一個亮回綠燈。趁著阿豪還在線上，阿哲在群組裡敲了一行字：「豪哥，我們這樣一直重包重啟
+Docker，資料庫容器裡面的資料都不會不見吧？正式環境的備份排程現在設在哪裡？」</p>
+<p>過了兩分鐘，阿豪回了一段文字：「資料庫有掛本機
+volume，重啟不會不見，平常不要亂下清 volume
+的指令就好。自動備份第二期再一起接雲端快照，這週先顧好中秋檔期。」</p>
+<p>下午四點，更新完成。星期二的早鳥明細重新印出來，單價變回了八百八，總額和金流後台再度嚴絲合縫。</p>
+<p>Kevin
+在傍晚五點進了群組，看了一眼回報，留了一句：「辛苦大家，第一波檔期微調已經全部完成。下週一早上九點，我們準時啟動第二期，開始大批匯入合作商戶的秋季商品與庫存資料。」</p>
+<p>下班前，辦公室恢復了平靜。老周收好重新印出來的報表，準時打卡離開。淑芬一邊回商戶訊息一邊拎起包包，還順口誇了一句外包團隊反應蠻快的，當天反映當天就修好了。</p>
+<p>阿哲一個人留在座位上，從抽屜裡拿出一疊黃色便利貼。</p>
+<p>他在第一張寫下：<code>日報表要記得 +28800</code>。
+第二張寫下：<code>金額欄全數 ÷100（抽成表已補四捨五入）</code>。
+第三張寫下：<code>早鳥單明細改抓 early_bird_price</code>。</p>
+<p>他把三張便利貼一張壓著一張，整齊地貼在副螢幕下緣。</p>
+<p>螢幕上，三個 Docker
+容器依舊亮著穩定的綠燈，早鳥總金額三十一萬四千六百元，系統回報的錯誤數仍然是零。</p>
+<p>阿哲用手指把第三張便利貼翹起的邊角壓平，關掉螢幕，背起包包走進電梯。</p>
+<h1 id="第-3-章-第二期的第一週">第 3 章　第二期的第一週</h1>
+<p>第二期從星期一早上九點開始，工作只有一件：把十八家合作商戶的秋季商品與庫存一次匯進新系統，準備迎接中秋前的大量出貨。</p>
+<p>前兩天進度很快。淑芬把各家商戶寄來的 Excel
+整理成統一格式交給阿豪，阿豪寫了一支批次匯入腳本，直接把資料寫進資料庫裡，省去一筆一筆透過介面慢慢按的時間。腳本跑完只花不到半秒，螢幕上顯示「匯入完成，共新增一千四百二十筆」。</p>
+<p>沒有任何錯誤訊息。</p>
+<p>問題是在星期三早上十點半，從一支電話開始的。</p>
+<p>打來的是合作小農「田埂小農舖」的負責人禾晴。她平常個性溫和，跟島嶼百貨配合三年，幾乎沒發過脾氣。這天她在電話裡的聲音依然很平靜，卻讓淑芬坐直了身子。</p>
+<p>「淑芬姐，你們早上系統自動寄來的出貨清單，我剛剛核對了一遍，有三件事跟對不上。」禾晴一項一項念出來，「第一，有一筆明細的商品編號是
+<code>9991</code>，我們家根本沒有這個品號，清單上連品名都是空的；第二，有一筆柚子禮盒的出貨數量寫著負二；第三，有兩筆客人前天就通知取消的訂單，今天又出現在出貨清單裡，我差點就叫工讀生裝箱寄出去了。」</p>
+<p>淑芬拿著話筒，手心微微冒汗。她先跟禾晴道歉，請對方先把清單壓著不要出貨，掛掉電話後立刻走到阿哲座位旁邊。</p>
+<p>阿哲查了二十分鐘，把三個原因全部找了出來。</p>
+<p>第一個跟第二個，出在星期一那支批次匯入腳本。商戶原始表格裡有一筆退貨紀錄混在訂單頁籤裡，數量是
+<code>-2</code>，另一筆商品編號多打了一個 <code>9</code> 變成
+<code>9991</code>。阿豪寫在後端 API 裡的 <code>if</code>
+檢查只擋得住前台操作，批次腳本直接寫進資料庫時，因為資料表沒有設外鍵、也沒有設數值檢查，資料庫連吭都沒吭一聲，就把這兩筆資料全收了進去。</p>
+<p>第三個原因更單純。阿豪這週新寫了一支「商戶出貨彙整清單」的查詢程式，把所有訂單拉出來分給各家商戶，卻在查詢條件裡漏寫了
+<code>WHERE is_deleted = 0</code>。那些被營運軟刪除的取消單，就這樣安靜地復活，混進正式出貨單裡寄給了商戶。</p>
+<p>阿豪在群組裡看到阿哲的回報，很快推了一個修正版上線：在出貨查詢補上
+<code>is_deleted = 0</code>，又連進資料庫手動把 <code>9991</code> 和
+<code>-2</code> 那兩筆資料刪掉。</p>
+<p>「搞定了，重寄一份清單給小農那邊就好。」阿豪在群組裡說，「這只是匯入檔案本來就有髒資料，加上新報表漏了一個條件，現在都補起來了。」</p>
+<p>但淑芬這回沒有像上週那樣輕鬆帶過。</p>
+<p>星期四上午的專案週會，會議室裡的氣氛比前兩週沉了一點。淑芬把禾晴那張出錯的出貨單印出來放在桌上。</p>
+<p>「Kevin，這已經不是我們內部自己在 Excel
+調帳就能解決的事了。」淑芬看著對面，「這一次東西差點寄錯，漏掉的是商戶對我們的信任。下禮拜中秋禮盒就要大量出貨，如果每次加一個新功能、改一支報表，旁邊就冒出新的洞，我們怎麼敢讓十八家商戶全部切過來？」</p>
+<p>Kevin 聽完，沒有急著辯解，反而露出一個「你問到重點了」的表情。</p>
+<p>「淑芬，你的擔心非常專業。」Kevin
+把雙手交疊放在桌上，「你現在看到的，其實不是架構問題，而是專案進入第二期之後必然要補上的『品質保證機制』。過去兩週我們都在趕功能，靠人工肉眼測本來就會漏。所以我這兩天特別請來一位在業界專門做<strong>測試驅動開發</strong>的資深顧問
+Eric，來幫我們把自動化測試體系建立起來。」</p>
+<p>會議室的門被推開，一位三十出頭、帶著筆電的工程師走了進來，禮貌地向大家點頭致意。</p>
+<p>Eric
+接上投影機，沒有多餘的寒暄，直接打開一個黑白分明的終端機視窗，敲下一行測試指令。</p>
+<p>螢幕上綠色的打勾符號像瀑布一樣往下刷，不到兩秒鐘全部跑完。最後一行停在一個很醒目的數字上：</p>
+<p><code>312 passed, 0 failed</code> <code>Coverage: 98.4%</code>
+<code>Time: 1.82s</code></p>
+<p>「這是我們這兩天先幫核心訂單、抽成、出貨模組補上的三百一十二個單元測試。」Eric
+的語氣平穩而有條理，「只要程式碼一有改動，這套測試就會自動跑一遍。哪裡邏輯寫錯、哪裡少算了條件，一秒八之內就會亮紅燈擋下來，不會等到上線才被商戶發現。」</p>
+<p>淑芬看著那片整齊的綠色，眉頭稍微舒展開來。百分之九十八點四的覆蓋率，聽起來比口頭保證踏實多了。</p>
+<p>阿哲坐在角落，身體微微往前傾，盯著投影幕左半邊展開的測試程式碼。他在每一支測試檔的最上面，都看到了一行重複出現的宣告：<code>mockDatabase</code>。底下回傳的訂單資料、商戶資料，全是測試程式裡自己寫死的假陣列。</p>
+<p>「Eric
+哥，」阿哲舉了半隻手，小聲問，「這些測試跑的時候，好像都沒有真的連到我們
+Docker 裡面那顆資料庫？」</p>
+<p>Eric 轉頭看他，笑得很客氣，像在幫剛入行的新人釐清一個基本觀念。</p>
+<p>「單元測試本來就不可以連真的資料庫。」Eric
+說，「測試驅動開發有一條最基本的原則，叫做隔離外部依賴。如果你去連真的資料庫，跑一次測試要花好幾十秒，資料狀態還會互相干擾，那樣測試就不純粹了。正確的做法是把資料庫那一層全部
+Mock
+掉，專心驗證商業邏輯。你看，現在一秒八就能跑完三百多個測試，覆蓋率拉到九十八點四，這才是業界標準的工程品質。」</p>
+<p>Tony 在一旁點頭附和：「對，我們前端配 ORM
+也是這樣測，完全不用開資料庫就能跑完。」</p>
+<p>Kevin 順勢收尾：「有 Eric
+這套自動化測試把關，加上阿豪剛剛也把出貨查詢補齊了，下週進入中秋出貨高峰，品質絕對有保障。淑芬，你看這樣是不是比較放心了？」</p>
+<p>淑芬低頭看了一眼手機。螢幕上還停在禾晴早上傳來的訊息，只有簡短的幾個字：「收到重寄的清單了，這份看起來沒問題，下週開始量大，麻煩多留意。」</p>
+<p>她再抬頭看投影幕上那行鮮明的 <code>98.4%</code>
+綠燈，一時之間也找不到理由反駁。距離中秋只剩不到兩週，專案不可能在這個時候喊停。</p>
+<p>「好，那就照進度走。」淑芬把紙收進資料夾裡，「但下週開始，每一批寄給商戶的清單，我都請阿哲先抽查過再發。」</p>
+<p>傍晚六點半，外包團隊和 Eric 陸續收工離開。老周和淑芬也下班了。</p>
+<p>阿哲留在座位上，把今天補好的兩件事寫在黃色便利貼上。</p>
+<p>第四張寫著：<code>所有新查詢都要記得加 is_deleted = 0</code>。
+第五張寫著：<code>批次匯入前先人工檢查 product_id 與數量不可為負</code>。</p>
+<p>他把兩張新便利貼貼在原本那三張旁邊，五張黃色小紙片整齊地排滿了副螢幕下緣。</p>
+<p>在五張便利貼上方，瀏覽器分頁還開著 Eric
+剛建好的自動化測試儀表板。畫面正中央，是一整片乾淨耀眼的綠色：<code>312 passed / 98.4% coverage</code>。</p>
+<p>阿哲看了一眼那片綠燈，又低頭看了看那五張便利貼，伸手關掉螢幕，拎起背包走出辦公室。</p>
+<h1 id="第-4-章-預購首日">第 4 章　預購首日</h1>
+<p>中秋禮盒預購在星期二上午十點整準時開跑。</p>
+<p>前四十分鐘，辦公室裡的氣氛還算平穩。客服桌的電話還沒響起來，後台訂單數字一筆一筆往上跳，淑芬每隔十分鐘刷新一次頁面，心裡暗自盼著這一天能平安度過。</p>
+<p>十一點十五分，第一個異常出現了。</p>
+<p>營運助理點開「中秋禮盒出貨總表」想看目前各家商戶的訂購量，瀏覽器分頁上的圓圈轉了十幾秒才把畫面吐出來。幾分鐘後，另一位同事打開訂單搜尋頁，畫面直接白屏，過了將近十五秒才跳出清單，每勾選一個篩選條件都要再卡一次。</p>
+<p>阿哲連進雲端機器看監控，CPU
+使用率不算高，但網路出口流量拉成一條幾乎貼頂的直線。他打開瀏覽器的開發者工具看了一眼，眉頭馬上皺起來。</p>
+<p>Tony 寫的這兩個頁面，每次開啟或重新整理，都會呼叫 ORM 的
+<code>findAll()</code>，把這兩週累積下來的上千筆商品、所有歷史訂單、連同被營運標記成
+<code>is_deleted = 1</code>
+的廢單，整張表原封不動拉回瀏覽器裡，再讓前端自己慢慢過濾跟排序。試營運只有幾十筆資料時，這樣寫看不出差別；今天十八家商戶全上線、加上預購開跑幾十個人同時在線上點，每一次重整都在把整顆資料庫搬過網路。</p>
+<p>阿哲正準備把截圖傳進專案群組，淑芬桌上的手機先震動起來。</p>
+<p>螢幕上跳出「山嵐焙豆所」負責人曉嵐傳來的訊息，附著一張客人轉傳的手機截圖。</p>
+<p>截圖裡，山嵐焙豆所主打的那款「阿里山濾掛中秋禮盒」，原本定價四百八十元，在島嶼百貨的新版預購專區上，紅字大大的標著：<code>NT$ 48,000</code>。</p>
+<p>曉嵐在截圖底下補了一句：「淑芬姐，我們家熟客剛才一直在 LINE
+上問我，今年咖啡豆是不是鑲金的。麻煩幫我先看一眼。」</p>
+<p>淑芬盯著那個多出兩個零的數字，背脊一涼，立刻拿著手機快步走到工程區。</p>
+<p>阿哲花不到三分鐘就查出原因。前幾天 Tony
+趕工做「中秋禮盒專區」的新卡片元件，直接去讀了阿豪第二週改成「金額乘以一百存整數」的那個欄位，卻忘了在畫面上除以一百。四百八十元存進去是
+<code>48000</code>，畫面照原樣吐出來，就成了四萬八千元。</p>
+<p>「可是昨天上線前，自動化測試不是全部都過了嗎？」淑芬忍不住問。</p>
+<p>阿哲轉過螢幕給她看。瀏覽器分頁裡，Eric
+上週建好的測試儀表板依然是一整片乾淨的綠色：<code>312 passed, 0 failed / Coverage: 98.4%</code>。</p>
+<p>「測試裡的假資料庫，單價是他們自己手寫的
+<code>480</code>，不是真的從資料庫讀出來的
+<code>48000</code>。」阿哲聲音很低，「所以測試從頭到尾都是綠的。」</p>
+<p>專案群組裡很快熱鬧起來。Tony
+在群組裡回報說已經緊急推了一版把專區金額除以一百，接著又補了一句：「另外後台變慢那件事，前端程式碼這兩天都沒動，是資料庫回應太慢把整個畫面拖垮了。」</p>
+<p>過了五分鐘，Kevin
+直接在群組發起語音通話，淑芬按下免持，他的聲音從桌上的喇叭傳出來，語氣依舊從容。</p>
+<p>「大家先不要慌。」Kevin 說，「你們看，Eric
+的自動化測試覆蓋率九十八點四全綠，代表我們的核心商業邏輯沒有問題。單價多兩個零只是前端顯示格式化少除一次，兩分鐘就修好了。至於頁面卡頓，單純是今天預購流量進來，雲端主機的規格開得比較保守。我請阿豪先幫主機升一階，順便把資料庫的
+Docker 容器重啟一下，把舊連線清掉就會順了。」</p>
+<p>阿豪在群組裡回了一個好字，接著在終端機敲下重啟指令。網站黑屏了二十幾秒，重新連上後，前兩分鐘確實快了一點，等客服和營運人員陸續把頁籤重新打開，卡頓又回來了。</p>
+<p>阿哲坐在位子上，看著終端機裡閃過的容器重啟紀錄，手心涼了一截。那顆跑在
+Docker
+裡的正式資料庫，掛的是主機本機的資料目錄，第二期忙著上商戶、補測試，至今還沒人真正演練過一次還原。</p>
+<p>下午四點，客服好不容易安撫完那批看到四萬八千元截圖的熟客，老周拿著兩張印出來的報表，走到淑芬桌邊。</p>
+<p>老周沒有拉椅子，也沒有提高音量，只是把報表輕輕放在淑芬面前，摘下眼鏡捏了捏鼻樑。</p>
+<p>「淑芬，今天的預購報表我對不起來了。」老周說，「早上十點多改過一次贈品規格，改完之後，前面已經結帳那幾筆單的明細又跟著變了。昨晚跨過十二點那幾筆早鳥尾單，有一半跑到昨天、一半算在今天。還有三筆客服剛剛取消的單，總表裡又多算了一次。」</p>
+<p>他看著淑芬，語氣很平，卻比發脾氣更沉：「以前用舊軟體配
+Excel，慢歸慢，但我知道每一塊錢從哪裡來、去哪裡。現在這套系統，畫面寫一筆、報表寫一筆、帳上又是另一筆。這個月的月結單，我不敢簽名。」</p>
+<p>老周說完，把眼鏡戴回去，轉身走回自己的座位。</p>
+<p>淑芬坐在辦公桌前，看著那兩張對不攏的報表，安靜了很久。</p>
+<hr />
+<p>傍晚七點多，台北下起細雨。淑芬搭車到大稻埕，打算親自向曉嵐道個歉。</p>
+<p>山嵐焙豆所已經把門口的木牌翻成「休息中」，裡頭還亮著暖黃色的燈。淑芬推開玻璃門，空氣裡是剛烘完豆子的焦糖香。</p>
+<p>吧檯後面，曉嵐正在擦拭手沖壺。長木桌旁還坐著田埂小農舖的禾晴，她今天剛好開車北上送一批中秋柚子禮盒，順路過來找朋友吃晚飯。</p>
+<p>淑芬走過去，誠懇地把今天四萬八千元的烏龍和上週出貨清單的事一併致歉。曉嵐沒有擺臉色，順手沖了一杯熱美式推到她面前。</p>
+<p>「淑芬姐，先喝口熱的。」曉嵐說，「我們配合這麼多年，我知道你這兩個禮拜自己也在救火。只是下禮拜就要開始大量出貨，我們兩家都是小本生意，怕的不是忙，是寄錯貨跟對不攏帳。」</p>
+<p>淑芬雙手捧著溫熱的馬克杯，一時不知道該怎麼接話。這時她才注意到，長木桌的另一頭還坐著兩個人。</p>
+<p>一位是神情沉穩的中年男子，面前放著一杯喝掉一半的黑咖啡和一台合起一半的筆電；他身旁坐著一位年輕的技術搭檔，正低頭在終端機裡核對一排整齊的數字。</p>
+<p>「忘了介紹。」曉嵐笑了一下，「這位是謙哥，我們店裡兩年多的老熟客，長年都在做資料庫架構；旁邊是他的搭檔
+RustBoy。這陣子他們趁我打烊後，幫山嵐跟田埂把我們自己的庫存和出貨帳整理了一下。」</p>
+<p>禾晴把面前的筆電螢幕微微轉向淑芬：「淑芬姐你看，這是我們今天下午自己核對出來的出貨表跟退換貨明細。」</p>
+<p>螢幕上沒有花俏的圖表，也沒有鮮豔的紅綠燈號，只有一張乾乾淨淨的清單。每一筆訂單的品名、當時成交的單價、取消紅字、各通路的出貨數，一筆一筆清清楚楚，最底下的總計和禾晴手邊那疊紙本託運單分毫不差。</p>
+<p>淑芬盯著那張表看了幾秒，想起下午辦公室裡那兩張老周不敢簽名的報表，又想起阿哲螢幕底下排成一列的五張黃色便利貼。</p>
+<p>她抬起頭，問了一個自己今天最想問的問題。</p>
+<p>「你們這套帳……」淑芬看著謙哥，「有沒有裝什麼覆蓋率九十八趴的自動化測試？」</p>
+<p>謙哥放下手裡的咖啡杯，神情很平靜，唇角微微動了一下。</p>
+<p>「沒有。」謙哥說，「我們只是沒有把資料庫當成一顆不會說話的硬碟。」</p>
+<p>店裡安靜了兩秒，只有窗外細雨打在騎樓遮雨棚上的輕響。</p>
+<p>淑芬看著螢幕上那些分毫不差的數字，低頭喝完杯子裡最後一口咖啡，拿出手機看了一眼老周剛才傳來的訊息——老周只問了一句：「明天還要照原定計畫讓剩下的商戶上線嗎？」</p>
+<p>她沒有立刻回訊息，而是抬眼看向長木桌另一頭的謙哥。</p>
+<p>「明天早上九點，」淑芬問，「方便請你們兩位來一趟島嶼百貨的會議室嗎？」</p>
+<p>謙哥看了一眼身旁的
+RustBoy，對方點了點頭。謙哥拿起咖啡杯，語氣平穩地應了一聲。</p>
+<p>「可以。明天見。」</p>
+<h1 id="第-5-章-星期三上午九點">第 5 章　星期三上午九點</h1>
+<p>星期三早上九點整，島嶼百貨的小會議室坐滿了人。</p>
+<p>長桌左側是公司原班人馬：淑芬、老周，以及抱著筆電坐在角落的阿哲。右側坐著
+Kevin、阿豪和 Tony。長桌另一頭的兩張空位，留給了準時推門進來的謙哥和
+RustBoy。</p>
+<p>簡單打過招呼，Kevin 搶先開口，語氣客氣而得體。</p>
+<p>「歡迎兩位來交流。」Kevin
+把雙手平放在簡報本上，「先同步一下目前的狀況。昨天預購首日有兩個小插曲，前端顯示已經立刻修正，雲端主機昨晚也升過一階。另外我們上週剛導入完整的自動化測試，三百一十二個測試全綠，核心邏輯沒有問題。今天請兩位過來，主要是想請教資料庫查詢效能有沒有進一步調優的空間。」</p>
+<p>謙哥聽完，沒有順著效能的話題爭辯，也沒有點破那套覆蓋率九十八點四的測試。他只是平靜地看了一眼淑芬，再轉向阿豪。</p>
+<p>「今天我們不改動你們任何程式碼，也不動正式資料。」謙哥說，「麻煩給我們一組唯讀帳號，讓我們先看一眼實際的資料表長什麼樣子。」</p>
+<p>阿豪猶豫了半秒，看了 Kevin 一眼，見 Kevin
+點頭，便把連線資訊抄在便條紙上遞過去。</p>
+<p>RustBoy
+沒有坐回長桌盡頭，而是拉著椅子直接坐到角落阿哲旁邊，把自己的筆電接上會議室的投影機。</p>
+<p>「阿哲，借我看一下你們平常用的連法。」RustBoy
+語氣自然，像是同組的夥伴在交接，「這顆資料庫現在跑在 Docker
+裡對吧？」</p>
+<p>阿哲愣了一下，沒想到對方一開口就叫對他的名字，還跟他平起平坐地確認環境。他點點頭，把終端機視窗往
+RustBoy 那邊偏了一點。</p>
+<p>RustBoy
+連進資料庫後，沒有急著查業務表，反而先在投影幕上敲了兩行指令：</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> statement_timeout <span class="op">=</span> <span class="st">&#39;10s&#39;</span>;</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> temp_file_limit <span class="op">=</span> <span class="st">&#39;256MB&#39;</span>;</span></code></pre></div>
+<p>阿哲盯著螢幕，忍不住小聲問：「這兩行是做什麼的？」</p>
+<p>「進正式環境查資料前，先替自己繫安全帶。」RustBoy
+轉頭笑了笑，「等一下萬一哪句查詢掃到太多資料，十秒就自動停掉、暫存檔超過兩百五十六
+MB 也直接中止，不會把正在跑預購的系統拖垮。」</p>
+<p>阿哲聽完，伸手摸向桌角的黃色便利貼，想了一下又縮回來，改成翻開自己的筆記本，認真把這兩行抄了進去。</p>
+<p>RustBoy 接著在終端機敲出 <code>\dt</code>
+與幾句系統檢視，不到一分鐘，島嶼百貨這顆資料庫的底細全部攤在投影幕上：六張表，零條外鍵，零條數值檢查，金額欄全是以一百倍存進去的整數，時間欄全是整數秒數，每張表尾巴都掛著一個
+<code>is_deleted</code>。</p>
+<p>RustBoy 沒有多評論，直接敲下第一段查詢：</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> product_id, product_name, stock_qty</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> products</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> stock_qty <span class="op">&lt;</span> <span class="dv">0</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> stock_qty <span class="kw">ASC</span>;</span></code></pre></div>
+<p>投影幕瞬間跳出三筆資料。排在最上面的，是昨天才剛出過事的山嵐焙豆所「阿里山濾掛中秋禮盒」，後面的
+<code>stock_qty</code> 欄位清清楚楚寫著：<code>-15</code>。</p>
+<p>會議室裡頓時安靜下來。</p>
+<p>「這怎麼可能？」淑芬身體往前傾，「昨天中午系統不是才顯示還有存貨？」</p>
+<p>阿豪立刻打開筆電查了兩分鐘，眉頭越皺越緊：「應該是昨天預購同時有好幾筆單進來，程式讀到還有庫存就一起扣，加上禮拜一匯入商戶表格時，好像把寄賣跟買斷的數量混在同一欄裡算了。」</p>
+<p>「等等。」淑芬抓住了那個詞，「我們自己買斷進倉的貨，跟山嵐、田埂放在我們這裡寄賣代銷的貨，在系統裡是用同一個數字在扣？」</p>
+<p>RustBoy
+切換到另一個分頁，調出這支禮盒最近兩週的進出紀錄，語氣依然平穩：「你們的
+<code>products</code> 表裡只有一欄
+<code>stock_qty</code>。島嶼百貨自己買斷的五十盒、山嵐寄賣代銷的三十二盒、還有退貨待檢的四盒，全部擠在同一個整數裡加加減減。現在這個數字是負十五，沒有人能回答這十五盒到底是超賣了自家買斷貨，還是欠了山嵐十五盒寄賣品。」</p>
+<p>「貨權跟庫存混在同一個欄位裡，」謙哥這時才淡淡補了一句，「程式裡寫再多
+<code>if</code>，最後算的都只是一筆糊塗帳。」</p>
+<p>RustBoy 順手在投影幕右側開了一個空白草稿頁，寫下短短十行 PostgreSQL
+定義：「要守住底線，不是在十支程式裡重複貼
+<code>if</code>，而是把貨權拆開、把不可為負的規則直接釘在資料表上。」</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> inventory_balances (</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  merchant_id    bigint  <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  product_id     bigint  <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  ownership_type text    <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (ownership_type <span class="kw">IN</span> (<span class="st">&#39;buyout&#39;</span>, <span class="st">&#39;consignment&#39;</span>)),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  on_hand_qty    <span class="dt">integer</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (on_hand_qty <span class="op">&gt;=</span> <span class="dv">0</span>),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  reserved_qty   <span class="dt">integer</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">DEFAULT</span> <span class="dv">0</span> <span class="kw">CHECK</span> (reserved_qty <span class="op">&gt;=</span> <span class="dv">0</span>),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (merchant_id, product_id, ownership_type),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">CHECK</span> (reserved_qty <span class="op">&lt;=</span> on_hand_qty)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<p>「不管訂單從前台、後台，還是半夜的批次腳本進來，只要超過可用庫存，資料庫當場退回，一盒都不會超賣。」RustBoy
+說。</p>
+<p>就在眾人看著投影幕時，從進會議室就一直沒開口的老周，忽然緩緩開了口。</p>
+<p>「年輕人，」老周看著
+RustBoy，「麻煩你順便幫我查一張上禮拜五已經結案的單，單號是
+<code>ORD-20260904-018</code>。客人一次訂了十盒，我手邊留底的請款聯寫著四千八百元，但昨天印出來的月結草稿，金額變成四千二百元。」</p>
+<p>RustBoy 立刻敲下查詢，順手把那欄整數秒數轉回台北時間：</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> order_no,</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>       total_amount,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>       <span class="fu">to_timestamp</span>(updated_at) <span class="kw">AT</span> <span class="dt">TIME</span> <span class="dt">ZONE</span> <span class="st">&#39;Asia/Taipei&#39;</span> <span class="kw">AS</span> updated_taipei</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> orders</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> order_no <span class="op">=</span> <span class="st">&#39;ORD-20260904-018&#39;</span>;</span></code></pre></div>
+<p>結果跳在投影幕正中央：<code>total_amount = 420000</code>，<code>updated_taipei = 2026-09-07 14:22:20</code>。</p>
+<p>阿豪看了一眼那個時間點，臉色微微變了一下：「禮拜一下午兩點多……那天老周你也叫我順手把兩筆早鳥零頭直接改平，我記得我有連進資料庫改了幾張單，但我真的不記得我有動過
+<code>018</code> 這一張……」</p>
+<p>「資料庫裡沒有異動紀錄，也沒有帳本明細表。」RustBoy
+切回資料表清單看了一眼，語氣依然冷靜，「原本是不是四千八百元、誰在兩點二十二分改的、為什麼少了六百元，現在只剩最後一次被蓋過去的數字，查不出證據了。」</p>
+<p>老周慢慢翻開面前那個米色紙夾，抽出一張蓋著上週五日期章的粉紅色複寫請款聯，平平地放在會議桌正中央。紙上藍色原子筆寫的「NT$
+4,800」，正對著投影幕上亮著的 <code>420000</code>。</p>
+<p>會議室裡靜了三秒。</p>
+<p>Kevin
+卻在這時把身體往前傾，合上手邊的簡報本，臉上那層客套的笑意收了起來。</p>
+<p>「兩位，謝謝你們幫忙抓出這兩筆異常，我非常感謝。」Kevin
+的聲音不急不躁，卻帶著明確的防線，「但是關於剛才你們建議的——把商業規則寫進資料表、靠約束跟帳本機制去綁資料庫這件事，我必須站在專案總架構的角度表達反對。」</p>
+<p>淑芬抬頭看著他。</p>
+<p>「我們這套數位轉型系統，走的是現在業界最先進的<strong>敏捷開發、測試驅動、雲原生</strong>路線。」Kevin
+一字一句講得很有條理，「在現代架構裡，資料庫就應該保持單純、當成純粹的儲存層。一旦你把業務約束、View、預存程序甚至
+Trigger
+塞進資料庫，第一，敏捷迭代速度會立刻被拖垮，改一個欄位就要動整個資料庫；第二，自動化測試沒辦法
+Mock
+隔離，測試覆蓋率會整個崩掉；第三，未來要往雲原生微服務拆解、甚至換底層引擎時，會被資料庫徹底綁死。」</p>
+<p>Tony
+立刻點頭：「沒錯，把邏輯分散在資料庫裡，我們前端和後端根本沒辦法用同一套程式碼做版控。」</p>
+<p>阿豪也跟著鬆了一口氣似地接話：「對，昨天那兩筆只是我們還在趕功能時漏了一兩個條件，修一下程式就好，沒必要把整套架構退回二十年前那種重資料庫的寫法。」</p>
+<p>會議室裡的氣氛瞬間緊繃起來，連老周都微微皺起了眉。</p>
+<p>所有人都在等謙哥反駁。</p>
+<p>但謙哥沒有反駁，也沒有提高半點聲量。他只是安靜地聽完 Kevin
+整段話，伸手把自己桌上的筆記本合上。</p>
+<p>「架構路線怎麼選，本來就是島嶼百貨自己要做決定。」謙哥看著淑芬和老周，語氣平穩得像在聊今天的咖啡，「我們今天把看到的事實跟風險都攤在桌上了。既然大家對做法還有不同想法，你們內部可以再多想想、多討論。」</p>
+<p>RustBoy
+馬上接住謙哥的節奏，沒有露出半點不悅，也沒有多補一句說教。他俐落地拔掉筆電上的投影線，把終端機收好，臨走前只轉過頭對角落裡的阿哲點了點頭。</p>
+<p>「剛剛那兩行安全帶留給你，平常查資料很好用。」RustBoy
+說，「有需要隨時聯絡。」</p>
+<p>謙哥向在場每個人禮貌地致意，和 RustBoy 一起推開會議室的門離開了。</p>
+<p>玻璃門輕輕合上。走廊上的腳步聲漸漸遠去。</p>
+<p>會議室裡還留著一陣微妙的沉默。淑芬的目光仍停在桌上那張粉紅色請款聯上，老周則低頭看著手邊的草稿，誰也沒先開口。</p>
+<p>Kevin 搶先打破安靜，語氣又恢復了那種讓人放心的沉穩。</p>
+<p>「淑芬、老周，我完全理解你們對資料嚴謹度的擔心。」Kevin
+環視了眾人一圈，「既然大家覺得這段需要更資深的專家來幫資料層把關，這兩天我請一位我認識很多年的資深資料庫開發架構師
+<strong>David</strong> 過來支援。」</p>
+<p>「他也是做資料庫的？」淑芬問。</p>
+<p>「比傳統 DBA 更懂現代開發。」Kevin 語氣篤定，「David
+做了二十多年企業系統，自己開發了一整套跨資料庫的框架——只要寫一份表單定義，畫面、驗證跟底層五種資料庫的查詢全部自動長出來。他有一條堅持了二十年的鐵律：<strong>不用
+View、不用預存程序、不用
+Trigger</strong>，所有規則都在他的框架裡統一管理，既嚴謹又不會被特定資料庫綁死。」</p>
+<p>Kevin
+頓了一下，又笑著補了一句：「而且他手邊還帶了一位很厲害的年輕雲原生高手
+<strong>Leo</strong>，專門用無伺服器架構、物件儲存配版號樂觀鎖和記憶體合併來處理併發，連傳統資料庫鎖都不用開，反應快得不得了。明天我就約他們過來，保證在維持敏捷跟雲原生的前提下，把這些問題一次收乾淨。」</p>
+<p>阿豪和 Tony 聽完，臉上明顯露出如釋重負的神情。</p>
+<p>淑芬看著 Kevin 自信滿滿的臉，又低頭看了一眼會議桌正中央那張寫著「NT$
+4,800」的粉紅色請款聯。角落裡，阿哲低頭看著自己的筆記本，紙頁上剛抄下的那兩行
+<code>SET statement_timeout</code> 與 <code>SET temp_file_limit</code>
+墨跡還沒有乾。</p>
+<p>會議室的投影幕還沒關，那行代表四千二百元的
+<code>420000</code>，依然安靜地亮在白牆上。</p>
+<h1 id="第-6-章-新的架構師">第 6 章　新的架構師</h1>
+<p>星期四上午十點，Kevin 帶著 David 和 Leo 走進島嶼百貨的會議室。</p>
+<p>David
+五十歲出頭，講話不疾不徐，帶著二十多年企業系統開發者的沉穩氣場。他接上投影機，打開自己維護多年的開源跨資料庫框架，只花了十分鐘就讓整間會議室安靜下來。</p>
+<p>螢幕上，他在一份結構清晰的定義檔裡填完商品、訂單與檢核規則，按下一顆產生鍵，後台管理表單、前端驗證提示，以及對應五種不同資料庫的基礎增刪改查語法，幾秒鐘內全部自動長了出來。</p>
+<p>「你們前兩週遇到的欄位對不齊、表單漏檢核，本質上不是資料庫少設規則，而是寫法太分散。」David
+的語氣很篤定，「我的框架跑了二十年，有三條底線從來不碰：<strong>不用
+View、不用預存程序、不用
+Trigger</strong>。所有表單關聯和商業檢核一律收在框架定義裡統一管理，資料庫就乖乖當一個可抽換的儲存層。以後你們不管是換雲端、換資料庫，甚至叫
+AI 直接照這份定義長新功能，都不會被底層綁死。」</p>
+<p>淑芬坐在長桌另一側，看著那份整齊的定義檔，心裡多少鬆了一口氣。比起前幾週外包團隊零零散散的補丁，眼前這套說法至少聽起來有章法得多。</p>
+<p>接著輪到二十七歲的 Leo。他打開終端機，語速比 David
+快上一截，眼神裡帶著年輕工程師對巧思的自信。</p>
+<p>「至於昨天查出來那個負十五盒的庫存問題，」Leo
+說，「傳統做法會去開資料庫鎖，但鎖太重、容器重啟又怕卡死。我幫你們改用無伺服器雲原生做法：把中秋限量禮盒的即時庫存收成一份狀態
+JSON
+放進雲端物件儲存，搭配內建的版號條件寫入做無鎖樂觀鎖。只要兩個人同時搶同一盒，後寫的撞到版號不符就退避幾十毫秒重試；刪除紀錄則用三十天墓碑清單在記憶體裡做純函式合併，防已刪資料復活。」</p>
+<p>Leo
+切出一張壓測表格：「昨天晚上我在本機開了二十條執行緒同時寫刪，零點六秒全部收斂、零遺失，而且完全不用多花錢開快取伺服器，離線單元測試一毫秒就能跑完。」</p>
+<p>Kevin 在旁邊點頭：「既省雲端月費，又完全符合敏捷跟測試驅動。」</p>
+<p>角落裡的阿哲盯著螢幕上的架構圖，猶豫了兩秒，還是舉手問了一句：「可是……下禮拜五中秋最後一波促銷，如果同時有一兩百個人搶五十盒，這份單一
+JSON 檔案一秒能寫幾次？而且如果物件儲存裡扣了庫存，Docker
+裡的訂單表卻剛好沒寫進去，兩邊對不起來怎麼辦？」</p>
+<p>Leo
+笑著擺了擺手：「我們這是中小電商，平常哪有那麼誇張的併發量。真撞到版號衝突重試幾次就過去了；至於訂單表，用非同步事件補寫就好，這叫最終一致性，現在大廠都這樣設計。」</p>
+<p>沒有人再提出反對。距離中秋只剩不到十天，淑芬點了頭，授權團隊立刻照
+David 和 Leo 的方案上線。</p>
+<hr />
+<p>真正見真章的，是十天後那個星期五的晚上八點。</p>
+<p>島嶼百貨推出最後一波中秋限量禮盒快閃，五十盒山嵐與田埂聯名禮盒準時開賣，同時十八家合作商戶的週末團購一起湧進來。</p>
+<p>八點零一分，同時有一百八十名客人按下結帳。</p>
+<p>Leo
+放在物件儲存裡的那份單一庫存狀態檔，立刻撞上每秒約一次更新的物理上限。大量寫入請求連環撞出
+412 版號衝突與 429
+限流錯誤，退避重試像滾雪球一樣越積越厚，結帳畫面卡死超過十五秒。</p>
+<p>更糟的還在後頭。有二十幾位客人信用卡已經刷過，畫面卻跳出逾時錯誤，回頭又點了一次；負責把庫存事件非同步補寫進訂單表的背景程式，在容器負載飆高重啟後重複消費了同一批訊息。等到午夜十二點活動結束，限量五十盒的聯名禮盒，後台躺著七十三筆已經完成扣款的正式訂單。</p>
+<p>與此同時，David 的自建框架也在真實多管道營運下露出了縫隙。</p>
+<p>透過他框架產生的管理畫面填單確實整齊，但外部物流商的批次對帳腳本、金流商回拋的退款通知，以及阿豪原本留下的舊版分帳查詢，全都直接連著底層資料表跑。因為資料庫裡沒有
+View 統一結算口徑、沒有外鍵、沒有 Trigger
+擋住覆寫，財務報表與營運後台拉出來的淨營收差了將近十一萬元，還有兩筆跨日退款再次無痕蓋掉了原始金額。</p>
+<p>接下來的兩週，帳單一張一張寄進了島嶼百貨。</p>
+<p>為了補齊那二十三盒超賣的聯名禮盒，島嶼百貨只能用原價向通路緊急調貨，再加上當日專車配送費，這檔原本要賺錢的檔期反倒貼進去十幾萬元。三家合作多年的商戶因為對帳單連兩週數字兜不攏，正式通知暫停補貨；田埂小農舖的禾晴也語氣溫和卻堅定地致電淑芬，表示在帳目結清前必須先暫停寄賣。</p>
+<p>十月初的月結日，老周沒有去敲淑芬的門，而是直接抱著整疊憑證走進了總經理辦公室。</p>
+<p>連續兩個月，月結報表簽不出來。更致命的是，公司原本談好在十月中旬續約的銀行週轉金授信額度，需要會計師出具第三季核閱報表；事務所查帳時，發現庫存帳實不符、已過帳訂單金額存在無軌跡異動，直接退件要求釐清。</p>
+<p>原本在舊軟體時代勉強能維持現金流平衡的十年老店，因為這半年砸進數位轉型專案的顧問費、外包開發費、中秋超賣賠款、商戶撤櫃，加上週轉金續約卡關，帳面虧損一口氣燒穿了安全水位。</p>
+<hr />
+<p>十月中旬的一個雨天下午，第二期顧問合約依約到期結案。</p>
+<p>Kevin、David、Leo
+和外包團隊準時交付了結案簡報。簡報第十八頁，依然放著那張乾淨漂亮的系統架構圖，以及那行綠色的
+<code>312 passed / 98.4% coverage</code>。</p>
+<p>一樓大廳裡，一行人撐開傘準備離開。走進雨幕前，Kevin 轉頭對 David
+說了一句，語氣平靜自然，聽不出半點愧疚。</p>
+<p>「這案子我們的技術架構其實很超前了，雲原生、無鎖併發、自動化測試全都到位。主要是台灣很多傳統中小企業自己的營運體質跟不上數位轉型，撐不過陣痛期。」</p>
+<p>David 點點頭，拉起外套拉鍊，兩人各自叫車離開了。</p>
+<p>同一時間，樓上安靜的會議室裡，只剩下總經理、淑芬、老周，以及站在白板邊的阿哲。</p>
+<p>總經理把門帶上，在長桌前坐下，沒有多說客套話，只是把一份薄薄的白色資料夾推到桌子正中央。</p>
+<p>資料夾封面上印著四個字：<strong>海灣生活</strong>。</p>
+<p>「下個月一號起，島嶼百貨的品牌、會員跟商戶合約，正式併入海灣生活集團。」總經理的聲音有些疲憊，卻很清楚，「條件裡有一條我替大家談下來了：原班營運、財務跟內部工程團隊全部留任，新東家會派自己的技術團隊進來接管這套系統。」</p>
+<p>淑芬伸手摸了摸那份冰涼的資料夾，看了一眼身旁沉默的老周，又看了一眼角落裡低頭不語的阿哲。</p>
+<p>白板旁邊的桌上，那台屬於阿哲的副螢幕已經關了，下緣還黏著五張邊角微微捲起的黃色便利貼。</p>
+<h1 id="第-7-章-十一月一號">第 7 章　十一月一號</h1>
+<p>十一月一號星期一，早上九點。</p>
+<p>島嶼百貨的小會議室裡，淑芬、老周和阿哲比平常早了十五分鐘坐定。總經理上週五已經辦完交接手續，今天是海灣生活集團正式進場接管的第一天。三個人嘴上沒說，心裡都繃著一條弦，不知道新東家會派來什麼樣的高管與技術團隊。</p>
+<p>九點整，玻璃門被推開。</p>
+<p>走在最前面的是一位四十出頭、腳步俐落的男士，正是海灣生活電商事業部的許副總。而緊跟在他身後推門進來的兩個人，讓淑芬手裡的原子筆停在半空中。</p>
+<p>是謙哥和 RustBoy。</p>
+<p>阿哲差點從椅子上站起來，老周原本緊鎖的眉頭也明顯鬆開了一半。</p>
+<p>許副總在長桌主位坐下，沒有冗長的併購致詞，三句話就切入正題。</p>
+<p>「歡迎大家加入海灣生活。」許副總語氣平實而直接，「集團買下島嶼百貨，看重的是你們十年養出來的選品眼光、商戶信任，以及原班營運團隊。但海灣生活有一條硬規矩：任何併進來的通路，底層帳目沒理清前，不准開大型促銷。接下來六週，由我們集團長期的資料庫顧問謙哥，帶著
+RustBoy 駐點，和淑芬、老周、阿哲一起，把舊系統底層徹底重建成正式的
+PostgreSQL 19 架構。這次沒有誰說了算，一切看帳本跟實測結果。」</p>
+<p>謙哥向三人微微點頭，語氣像老朋友重逢一樣平靜：「我們回來了。先把這兩個月累積的洞補齊，再把商戶一家一家請回來。」</p>
+<p>散會後，許副總先回總部開會，會議室直接交給五個人當作戰中心。</p>
+<p>RustBoy
+沒有先開簡報，而是直接走到阿哲的座位旁，看了一眼副螢幕下緣那五張邊角已經微捲的黃色便利貼。</p>
+<p>「阿哲，這五張先別急著丟。」RustBoy
+笑著指了指，「我們接下來一關一關把它們變成資料庫裡的真規則。每解決一張，你就親手撕掉一張。」</p>
+<p>阿哲用力點了點頭，拉開椅子把筆電打開。</p>
+<p>第一件事，是把命脈從那顆搖搖欲墜的本機 Docker 容器裡救出來。RustBoy
+帶著阿哲先對舊資料庫做了一次完整的邏輯備份，確認還原無誤，再把新環境切到海灣生活機房配好的獨立
+PostgreSQL 19.0 實體，預設時區鎖死在 <code>Asia/Taipei</code>。</p>
+<p>切完環境，RustBoy
+轉頭問坐在長桌旁的老周：「周哥，這兩個月最讓你睡不著的是哪一塊？我們從那一塊先開刀。」</p>
+<p>老周沒有猶豫，把手邊那張已經磨出毛邊的粉紅色請款聯推到桌面上。</p>
+<p>「我只有一個要求。」老周看著
+RustBoy，語氣比過去任何時候都堅定，「以前我不懂系統，看你們小數點會飄就叫阿豪乘以一百存整數，看到零頭不平還叫他直接進去把舊單改平。現在我吃夠苦頭了。新系統裡，只要一筆訂單或分帳已經過帳，就不准任何人——包括工程師、包括系統管理員、包括我自己——直接進去把舊數字蓋掉。寫錯了就補一筆紅字沖銷，一筆一筆留痕跡。我要的不是跑得快的報表，是一本我敢簽名的帳。」</p>
+<p>謙哥在一旁微微點頭：「老周講到最核心的地方了。真正的帳本只有一個原則，叫做<strong>只增不刪</strong>。」</p>
+<p>RustBoy
+立刻把投影幕切到終端機，一邊敲指令、一邊轉頭讓阿哲和老周看清楚每一行的用意。</p>
+<p>「第一步，先把之前那兩張最折磨人的土法補丁徹底退休。」RustBoy
+說，「金額一律用 PostgreSQL 原生的精確小數
+<code>numeric(12,2)</code>，再也不用乘以一百、也不用擔心哪個畫面忘記除以一百；時間一律用帶時區的
+<code>timestamptz</code>，再也不用整數秒數到處手寫加兩萬八千八百秒。」</p>
+<p>接著，他在投影幕上建出新的過帳帳本表
+<code>ledger_entries</code>：</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> ledger_entries (</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  entry_id    bigint <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> IDENTITY <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  order_no    text          <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  merchant_id bigint        <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  entry_type  text          <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (entry_type <span class="kw">IN</span> (<span class="st">&#39;charge&#39;</span>, <span class="st">&#39;reversal&#39;</span>, <span class="st">&#39;adjustment&#39;</span>)),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  amount      <span class="dt">numeric</span>(<span class="dv">12</span>,<span class="dv">2</span>) <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (amount <span class="op">&lt;&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  note        text          <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  created_at  timestamptz   <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">DEFAULT</span> now()</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<p>「表建好了，但這樣還擋不住有人半夜連進來下 <code>UPDATE</code> 或
+<code>DELETE</code>。」RustBoy
+接著敲下第二段，語氣平穩卻帶著明確的力道，「之前有人說過，現代開發絕不用
+Trigger。但對一本會計帳本來說，把『禁止篡改歷史』鎖在資料庫最底層，Trigger
+就是最後一道誰也繞不過去的門鎖。」</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">FUNCTION</span> prevent_ledger_mutation() RETURNS <span class="kw">trigger</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>LANGUAGE plpgsql <span class="kw">AS</span> $$</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  RAISE <span class="kw">EXCEPTION</span> <span class="st">&#39;posted ledger entries are immutable; insert a reversal entry instead&#39;</span>;</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>$$;</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TRIGGER</span> trg_ledger_immutable</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="kw">BEFORE</span> <span class="kw">UPDATE</span> <span class="kw">OR</span> <span class="kw">DELETE</span> <span class="kw">ON</span> ledger_entries</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="cf">FOR</span> <span class="kw">EACH</span> <span class="kw">ROW</span> <span class="kw">EXECUTE</span> <span class="kw">FUNCTION</span> prevent_ledger_mutation();</span></code></pre></div>
+<p>建完鎖，RustBoy
+直接當著老周、淑芬和阿哲的面做了一次現場測試。他先寫進那筆上週五的四千八百元交易：</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> ledger_entries (order_no, merchant_id, entry_type, amount, note)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (<span class="st">&#39;ORD-20260904-018&#39;</span>, <span class="dv">1</span>, <span class="st">&#39;charge&#39;</span>, <span class="fl">4800.00</span>, <span class="st">&#39;原價十盒中秋禮盒入帳&#39;</span>);</span></code></pre></div>
+<p>接著，他故意模擬兩個月前發生的意外，直接對同一筆紀錄下修改指令：</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> ledger_entries</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> amount <span class="op">=</span> <span class="fl">4200.00</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> order_no <span class="op">=</span> <span class="st">&#39;ORD-20260904-018&#39;</span>;</span></code></pre></div>
+<p>Enter 鍵敲下去不到一毫秒，終端機跳出一行清楚的紅字阻擋：</p>
+<p><code>ERROR: posted ledger entries are immutable; insert a reversal entry instead</code></p>
+<p>不管請求是從前端框架來、舊腳本來、還是工程師半夜開終端機連進來，資料庫當場把改帳的手擋在門外。</p>
+<p>「那如果客人真的有六百元折讓怎麼辦？」淑芬問。</p>
+<p>RustBoy 順手敲下第二筆新增紀錄，金額寫著
+<code>-600.00</code>，類型標為
+<code>reversal</code>，備註寫明「中秋早鳥團購折讓」，接著對這張單號做一次加總查詢：</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> order_no,</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>       <span class="fu">count</span>(<span class="op">*</span>)    <span class="kw">AS</span> entry_count,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>       <span class="fu">sum</span>(amount) <span class="kw">AS</span> net_amount</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> ledger_entries</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> order_no <span class="op">=</span> <span class="st">&#39;ORD-20260904-018&#39;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> order_no;</span></code></pre></div>
+<p>投影幕上清清楚楚列出兩筆明細和一行彙總：原始入帳 <code>4800.00</code>
+完好無缺，折讓紅字 <code>-600.00</code>
+帶著精確的台北時間戳記緊跟在後，淨額 <code>4200.00</code> 一毛不差。</p>
+<p>老周盯著螢幕上那兩行明細，沉默了幾秒，慢慢把那張粉紅色請款聯收回米色紙夾裡。</p>
+<p>「如果明天開始，所有商戶分帳跟訂單入帳都走這張表，」老周抬頭看向淑芬，「下個月的月結單，我敢簽名。」</p>
+<p>一旁的阿哲什麼也沒說，站起身走到副螢幕前，伸手把下緣最左邊那兩張寫著「金額乘以一百記得除回來」和「整數時間戳記得加兩萬八千八百秒」的黃色便利貼撕了下來，揉成紙團丟進垃圾桶。</p>
+<p>窗外連下了幾天的細雨終於停了，午後的陽光斜斜照進會議室的玻璃窗。</p>
+<p>RustBoy 關掉帳本測試分頁，轉頭對阿哲開了一個新的終端機視窗。</p>
+<p>「帳本的門鎖好了。」RustBoy
+說，「接下來，我們來拆中秋夜那顆五十盒賣出七十三單的庫存炸彈。」</p>
+<p>阿哲的副螢幕下緣，還剩下三張黃色便利貼。</p>
+<h1 id="第-8-章-五十盒與兩百個連線">第 8 章　五十盒與兩百個連線</h1>
+<p>星期二下午，淑芬從外頭跑完兩家商戶回到辦公室，臉上帶著一點倦意。</p>
+<p>「海灣生活收購的消息商戶都知道了，大家沒排斥，但都在觀望。」淑芬在白板前坐下，「山嵐的曉嵐跟田埂的禾晴講得很直白：中秋那五十盒賣成七十三單的陰影還在，如果這週看不出新系統真的能擋住超賣，雙十一跟冬日禮盒她們不敢再把限量貨放上來。」</p>
+<p>「那就別用簡報說服她們。」謙哥端著水杯，語氣平穩，「明天早上請曉嵐跟禾晴來會議室，現場把中秋夜重演一遍。」</p>
+<p>這場重演的主角，落在 RustBoy 和阿哲肩上。</p>
+<p>當天下午，RustBoy 把之前 Leo
+留下的架構筆記攤在桌上，沒有半句嘲諷，只是客觀地幫阿哲拆解為什麼那套做法會在中秋夜撞牆。</p>
+<p>「物件儲存配版號樂觀鎖，在一天只有幾十筆寫入的小工具裡其實是很聰明的省錢招。」RustBoy
+說，「它錯的不是聰明，是放錯了戰場。限量搶購是瞬間高頻寫入，而且『扣庫存』跟『成立訂單』必須綁在同一個交易裡，要嘛一起成功、要嘛一起退回，不能拆成兩邊事後再靠非同步補寫。」</p>
+<p>阿哲問出藏在心裡很久的疑問：「可是之前外包團隊跟顧問都說，資料庫開鎖會把整台機器卡死？」</p>
+<p>「他們腦子裡對資料庫鎖的印象，還停在很久以前、而且本來就是錯的舊觀念，從來沒更新過。」RustBoy
+搖了搖頭，語氣平靜卻一針見血，「以為一開鎖就會鎖死整張表、連別人在瀏覽商品都被擋住，於是寧可繞一大圈去發明各種外部奇招，就是不願意花點時間看看現代資料庫技術早就走到哪裡了。在
+PostgreSQL
+裡，多版本並發控制本來就做到讀不擋寫、寫不擋讀；行鎖也只鎖住被搶購的那一列商品，扣完不到一毫秒就放開，完全不會波及別的商品跟前台瀏覽。」</p>
+<p>RustBoy
+拉過鍵盤，打開新的測試庫，「我們今天把兩件事一起解決：第一，把買斷跟寄賣庫存拆開、用行鎖守住五十盒；第二，用
+PostgreSQL 19 新加入的
+<code>ON CONFLICT DO SELECT</code>，把金流商重送通知造成重複扣款的洞一次補起來。」</p>
+<p>RustBoy 帶著阿哲把上次在會議室草擬的 <code>inventory_balances</code>
+正式建進 PostgreSQL
+19.0，接著寫出扣庫存與建單的核心交易。整個動作包在單一
+<code>BEGIN ... COMMIT</code> 裡：</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span>;</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> on_hand_qty, reserved_qty</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> inventory_balances</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> merchant_id <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> product_id <span class="op">=</span> <span class="dv">101</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> ownership_type <span class="op">=</span> <span class="st">&#39;consignment&#39;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="cf">FOR</span> <span class="kw">UPDATE</span>;</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> inventory_balances</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="kw">SET</span> reserved_qty <span class="op">=</span> reserved_qty <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> merchant_id <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> product_id <span class="op">=</span> <span class="dv">101</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> ownership_type <span class="op">=</span> <span class="st">&#39;consignment&#39;</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> on_hand_qty <span class="op">-</span> reserved_qty <span class="op">&gt;=</span> <span class="dv">1</span>;</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="kw">COMMIT</span>;</span></code></pre></div>
+<p>「只要第一句加上
+<code>FOR UPDATE</code>，同一瞬間湧進來的兩百個連線就會在這一列排隊，誰先扣、誰後扣，清清楚楚。」RustBoy
+指著 <code>UPDATE</code> 裡的條件，「再加上資料表本身的
+<code>CHECK (reserved_qty &lt;= on_hand_qty)</code>
+雙重把關，第五十一個連線就算排到了，也只會乾淨地拿到庫存不足，一盒都不可能變成負數。」</p>
+<p>「那上次容器重啟後，金流通知重送造成重複入帳呢？」阿哲問。</p>
+<p>RustBoy 切換到另一個分頁，敲出金流回呼表
+<code>payment_webhooks</code> 的防重語法：</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> payment_webhooks (idempotency_key, order_no, paid_amount)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">VALUES</span> (<span class="st">&#39;WH-20261103-001&#39;</span>, <span class="st">&#39;ORD-20261103-001&#39;</span>, <span class="fl">480.00</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="kw">ON</span> CONFLICT (idempotency_key) DO <span class="kw">SELECT</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="kw">RETURNING</span> webhook_id, order_no, paid_amount;</span></code></pre></div>
+<p>「這是 PostgreSQL 19 很好用的新語法。」RustBoy
+解釋給阿哲聽，「金流商因為網路抖動，把同一筆付款通知重送五次都沒關係。第一次進來會寫入並回傳新紀錄；後面四次撞到相同的
+<code>idempotency_key</code>，不會多寫任何廢資料、也不會觸發無謂的更新，直接把原本那一筆查回來交給程式。重複扣款跟重複入帳，在資料庫門口就被擋死了。」</p>
+<p>阿哲自己動手跑了幾次邊界案例，看著重複送進來的通知乖乖回傳同一組
+<code>webhook_id</code>，臉上終於露出這兩個月來第一次真正放鬆的笑容。</p>
+<hr />
+<p>星期三早上十點，曉嵐和禾晴依約來到島嶼百貨的會議室。許副總、淑芬和老周也都在場。</p>
+<p>會議室裡沒有投影片，投影幕上只開著兩個並排的終端機視窗。</p>
+<p>左邊視窗顯示著目前測試庫裡的商品餘額：山嵐與田埂冬日聯名禮盒，<code>ownership_type = &#39;consignment&#39;</code>，<code>on_hand_qty = 50</code>，<code>reserved_qty = 0</code>。</p>
+<p>「中秋那天是一百八十個人同時搶五十盒。」RustBoy
+站在投影幕旁，語氣平穩，「今天我們把條件加嚴：用程式同時開兩百個並發連線去搶這五十盒，而且每筆付款成功之後，我們故意把同一張金流通知連續重送兩次。」</p>
+<p>RustBoy 轉頭對阿哲點了個頭。阿哲深吸一口氣，按下 Enter。</p>
+<p>終端機上的計數器閃了一下，不到零點四秒就全部跑完。沒有白屏，沒有 412
+重試風暴，也沒有任何一筆連線逾時。</p>
+<p>RustBoy 敲下最後一段核對查詢：</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  (<span class="kw">SELECT</span> reserved_qty <span class="kw">FROM</span> inventory_balances</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>   <span class="kw">WHERE</span> merchant_id <span class="op">=</span> <span class="dv">1</span> <span class="kw">AND</span> product_id <span class="op">=</span> <span class="dv">101</span> <span class="kw">AND</span> ownership_type <span class="op">=</span> <span class="st">&#39;consignment&#39;</span>) <span class="kw">AS</span> reserved_boxes,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  (<span class="kw">SELECT</span> <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">FROM</span> orders <span class="kw">WHERE</span> product_id <span class="op">=</span> <span class="dv">101</span>) <span class="kw">AS</span> total_orders,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  (<span class="kw">SELECT</span> <span class="fu">count</span>(<span class="op">*</span>) <span class="kw">FROM</span> payment_webhooks) <span class="kw">AS</span> unique_webhooks;</span></code></pre></div>
+<p>投影幕上跳出三個乾乾淨淨的數字：</p>
+<p><code>reserved_boxes: 50</code> <code>total_orders: 50</code>
+<code>unique_webhooks: 50</code></p>
+<p>其餘一百五十個慢了一步的連線，全部收到乾淨的「已售完」回應；刻意重送的五十次重複金流通知，零筆重複入帳。</p>
+<p>會議室裡安靜了兩秒。</p>
+<p>謙哥這時才從容地開口，看著對面的曉嵐和禾晴：「這就是海灣生活平常跑大促的底層標準。不需要靠工程師半夜盯螢幕，也不需要事後用
+Excel 補洞，五十盒就是五十盒。」</p>
+<p>禾晴盯著螢幕上那三個並排的 <code>50</code>
+看了一會兒，轉頭和曉嵐交換了一個眼神，然後看向淑芬。</p>
+<p>「淑芬姐，」禾晴的語氣比上個月柔和了許多，「冬日柚子禮盒，我們家先排兩百盒寄賣，照這套新系統上。」</p>
+<p>曉嵐笑著點頭：「山嵐這邊也一起上。不過這次定價記得幫我盯緊，別再賣到四萬八千元了。」</p>
+<p>眾人難得在會議室裡輕輕笑出聲來。</p>
+<p>送走兩位商戶後，阿哲回到自己的座位，伸手從副螢幕下緣撕下第三張黃色便利貼——上頭寫著「批次匯入與搶購前先人工檢查庫存不可為負」——對摺兩下，放進了桌邊的垃圾桶。</p>
+<p>副螢幕下緣，現在只剩下最後兩張黃色便利貼。</p>
+<h1 id="第-9-章-最後兩張便利貼">第 9 章　最後兩張便利貼</h1>
+<p>星期四上午，新系統的帳本與庫存模組都已跑通，阿哲開始動手重寫三支最常被用到的報表：寄給商戶的出貨清單、淑芬每天看的營運日報，以及老周月底對帳的商戶結算表。</p>
+<p>寫到第二支時，阿哲下意識抬頭瞄了一眼副螢幕下緣那兩張僅存的黃色便利貼，忍不住自嘲地笑了出來。</p>
+<p>「我現在每寫一支查詢，手都會抖一下。」阿哲指著螢幕邊框，「生怕哪天趕急件，又漏寫了一個排除取消單的條件，把不該出貨的單寄去給禾晴。」</p>
+<p>坐在旁邊的 RustBoy 聽見，順手把椅子滑過來。</p>
+<p>「還記得上個月 David 說過他的鐵律是絕不用 View 嗎？」RustBoy 問。</p>
+<p>阿哲點點頭：「他說所有規則應該收在應用程式框架裡，資料庫不要放
+View。」</p>
+<p>「結果中秋那週發生了什麼事？」RustBoy
+語氣平靜，「只要走他框架長出來的畫面確實整齊，但外部物流對帳、舊版分帳腳本、財務報表全都直接去查底層表，大家對『有效訂單』跟『淨營收』的條件各寫各的，漏一個條件就差了十一萬。當系統不只一支程式在讀資料時，把口徑交給每個工程師自己記，就是逼大家在螢幕上貼滿便利貼。」</p>
+<p>RustBoy 接過鍵盤，先幫阿哲把這兩張便利貼背後的兩個病根一次攤平。</p>
+<p>第一個病根，是全表亂塞的 <code>is_deleted</code>。</p>
+<p>「在真實電商裡，訂單不會憑空被刪除，它有明確的生命週期：待付款、已付款、已出貨、已取消、已退款。」RustBoy
+說，「我們先把模糊的 <code>is_deleted</code> 拿掉，改用明確的
+<code>status</code> 欄位加 <code>CHECK</code> 約束；然後在 PostgreSQL 19
+裡建一張統一的
+<code>VIEW</code>，把『哪些明細可以出貨』這條口徑釘死在資料庫接口上。」</p>
+<p>他在終端機敲下定義：</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">VIEW</span> v_shippable_order_items <span class="kw">AS</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> o.order_no,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>       o.merchant_id,</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>       oi.product_id,</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>       oi.snapshot_product_name,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>       oi.snapshot_unit_price,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>       oi.qty,</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>       (oi.snapshot_unit_price <span class="op">*</span> oi.qty) <span class="kw">AS</span> line_amount,</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>       o.paid_at</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> orders o</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> order_items oi <span class="kw">ON</span> oi.order_id <span class="op">=</span> o.order_id</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> o.status <span class="op">=</span> <span class="st">&#39;paid&#39;</span>;</span></code></pre></div>
+<p>「以後不管是後台畫面、商戶出貨匯出腳本，還是物流商接出來的報表，一律只准查
+<code>v_shippable_order_items</code>。」RustBoy 說，「沒有人需要自己記
+<code>WHERE status = &#39;paid&#39;</code>，也永遠不會再發生取消單半夜復活寄給小農的烏龍。」</p>
+<p>阿哲的目光很快停在查詢裡那兩個陌生的欄位名稱上：<code>snapshot_product_name</code>
+和 <code>snapshot_unit_price</code>。</p>
+<p>「這兩個就是第二張便利貼的解法。」RustBoy
+轉頭請淑芬一起看投影幕，「以前訂單明細只存一個
+<code>product_id</code>，印報表時再去連商品主檔拿品名跟單價。只要營運改了商品名稱或調價，過去所有已成交的歷史訂單就會跟著被篡改。」</p>
+<p>「現在呢？」淑芬問。</p>
+<p>「下單成交的那一瞬間，系統把當時的品名與成交單價直接抄進訂單明細裡當成<strong>成交快照</strong>。」RustBoy
+當場做了個示範：他先對一筆今天剛成交的「山嵐冬日濾掛禮盒（480.00
+元）」查詢 <code>v_shippable_order_items</code>，接著直接把
+<code>products</code> 主檔裡的品名改成「山嵐新年濾掛禮盒」、定價調成
+<code>520.00</code>，再重查一次同一張訂單。</p>
+<p>投影幕上，歷史訂單的明細紋風不動，依然清清楚楚寫著「山嵐冬日濾掛禮盒」與
+<code>480.00</code>。</p>
+<p>一直坐在長桌旁看筆記的謙哥這時補了一句，簡單明瞭：「商品主檔記的是『今天賣多少錢』，訂單明細記的是『當時客人用多少錢買的』。這兩件事在真實世界裡本來就不是同一份事實。硬拿今天的主檔去套昨天的交易，帳永遠不可能平。」</p>
+<p>接著，RustBoy 又替老周建了第二張結算檢視表
+<code>v_merchant_monthly_settlement</code>，用 CTE
+先在各自粒度收斂訂單明細與過帳帳本，再透過 <code>GROUP BY ROLLUP</code>
+一次產出各商戶分帳與全站總計。</p>
+<p>老周拿著這張檢視表拉出來的數字，和前天建好的
+<code>ledger_entries</code>
+過帳總表一比對，十八家商戶逐家核對下來，差額整整齊齊停在
+<code>0.00</code>。</p>
+<p>「以前營運拉一張表、財務拉一張表、商戶對帳又拉一張表，三張表三個數字。」老周合上筆蓋，難得露出放鬆的表情，「現在三個人看的是同一扇窗戶，數字不平都難。」</p>
+<p>「View 就是這扇窗戶。」RustBoy
+笑了笑，「而且改天如果底層拆表、加欄位，只要這扇窗戶的介面不變，外面十支程式一支都不用改。」</p>
+<p>下午三點，阿哲把三支報表全部改接成新建立的
+View，跑完最後一輪驗證。</p>
+<p>他站起身，走到副螢幕前面，伸手輕輕撕下第四張黃色便利貼——「所有新查詢都要記得加
+<code>is_deleted = 0</code>」；接著再撕下最後一張——「改品名與定價前先確認不影響舊單」。</p>
+<p>兩張微捲的小紙片落進垃圾桶。阿哲用拇指把黑色螢幕邊框上淡淡的殘膠擦乾淨。</p>
+<p>從九月初專案上線以來，這台副螢幕的下緣，第一次空空蕩蕩、什麼也沒有貼。</p>
+<p>RustBoy 端了兩杯黑咖啡走過來，遞給阿哲一杯。</p>
+<p>「五張清零。」RustBoy
+看了一眼乾乾淨淨的螢幕邊框，「雙十一檔期只剩兩週，接下來我們把連假颱風出貨時效、商戶轉換分析，還有大促前的備份還原演練一次補齊。」</p>
+<h1 id="第-10-章-大稻埕的星期五晚上">第 10 章　大稻埕的星期五晚上</h1>
+<p>十一月中旬的星期五晚上八點半，大稻埕的街道安靜下來。</p>
+<p>山嵐焙豆所已經把門口的木牌翻成「休息中」，長木桌上卻比平常更熱鬧。桌上排開了四五個冬日聯名禮盒的打樣盒——裡頭放著山嵐的阿里山濾掛咖啡五入組、田埂小農舖的蜂蜜柚子茶，還有兩家合印的麻布束口袋。</p>
+<p>自從海灣生活接手重整、島嶼百貨新系統在十一月初穩穩跑起來後，這款冬日聯名禮盒成了兩家小店今年最亮眼的商品。除了原本的平台通路，大稻埕門市、禾晴的
+LINE
+熟客團購都跟著熱賣，這個禮拜三甚至還接到了內湖一家科技公司一百二十盒的尾牙客製大單。</p>
+<p>生意變好是好事，但曉嵐和禾晴這幾天卻多了兩個實實在在的煩惱。</p>
+<p>「上禮拜五打烊後，我們兩個就坐在這張桌子前面按計算機按到快十二點。」曉嵐一邊替大家倒水，一邊無奈地笑，「一盒聯名禮盒賣六百八十元，裡面山嵐的濾掛拆三百四十元、田埂的柚子茶拆兩百八十元，剩下六十元是兩家公攤的禮盒包材。平台賣掉一批、門市賣掉一批、LINE
+團購又賣掉一批，光是算清楚這個禮拜各自該扣幾包豆子、幾罐柚子茶，還有誰該補誰包材費，Excel
+就開了四個分頁。」</p>
+<p>禾晴接著補充第二個煩惱，順手推過一張密密麻麻的表格：「更頭痛的是內湖那筆一百二十盒的企業尾牙單。人家分四批出貨，有的部門要淺焙、有的要中深焙，有的要附手提紙袋、有的只要素盒，主管級禮盒還要塞客製抬頭的企業賀卡。我以前問過別的工程師，他說要嘛幫商品表硬加二十個欄位，要嘛全部塞進備註欄裡，出貨前靠我們自己肉眼一筆一筆盯。」</p>
+<p>坐在吧檯外側的謙哥喝了一口水洗阿里山，放下杯子，在面前的杯墊上畫了兩條簡單的線。</p>
+<p>「這兩件事，其實分開看就很單純。」謙哥說，「先看聯名禮盒。在系統裡，組合禮盒並不是一顆來歷不明的新商品，它只是一張『組件清單』。只要把這盒禮盒由哪幾家商戶的哪些單品組成、每賣一盒怎麼拆帳釘成一張關係表，不管訂單從門市、LINE
+還是海灣生活進來，拆帳跟扣料都能一次算齊。」</p>
+<p>坐在曉嵐和禾晴對面的 RustBoy 立刻把筆電轉向兩人，先在 PostgreSQL 19
+裡建出這張組件清單表 <code>bundle_components</code>：</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> bundle_components (</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  bundle_product_id     bigint        <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  component_product_id  bigint        <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  component_merchant_id bigint        <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  qty_per_bundle        <span class="dt">integer</span>       <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (qty_per_bundle <span class="op">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  split_amount          <span class="dt">numeric</span>(<span class="dv">12</span>,<span class="dv">2</span>) <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (split_amount <span class="op">&gt;=</span> <span class="dv">0</span>),</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">PRIMARY</span> <span class="kw">KEY</span> (bundle_product_id, component_product_id)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
+<p>「有了這張表，」RustBoy
+把山嵐咖啡、田埂柚子茶和共用包材三筆拆帳比例放進去，接著跑出一段跨通路拆帳查詢，「以後每到星期五打烊，你只要跑這一句，不管這週賣了三百盒還是三千盒，三個通路的應收拆帳跟耗料數一秒內就對出來。」</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> sold_bundles <span class="kw">AS</span> (</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> oi.product_id <span class="kw">AS</span> bundle_product_id,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>         <span class="fu">sum</span>(oi.qty)   <span class="kw">AS</span> sold_qty</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> v_shippable_order_items oi</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> oi.product_id <span class="op">=</span> <span class="dv">501</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">GROUP</span> <span class="kw">BY</span> oi.product_id</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> bc.component_merchant_id,</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>       bc.component_product_id,</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>       (sb.sold_qty <span class="op">*</span> bc.qty_per_bundle) <span class="kw">AS</span> total_units_used,</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>       (sb.sold_qty <span class="op">*</span> bc.split_amount)   <span class="kw">AS</span> merchant_split_total</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> sold_bundles sb</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> bundle_components bc</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  <span class="kw">ON</span> bc.bundle_product_id <span class="op">=</span> sb.bundle_product_id</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> bc.component_merchant_id;</span></code></pre></div>
+<p>投影在筆電螢幕上的數字清清楚楚，連共用包材的六十元都獨立列在最底下。禾晴盯著螢幕對照自己手抄的筆記本，不到五秒就點了頭：「跟我們上禮拜按了兩個小時計算機算出來的一毛不差。」</p>
+<p>「再來看內湖那筆一百二十盒的客製規格。」RustBoy
+語氣輕快了起來，「剛才那位工程師之所以叫你們硬加二十個欄位，是把兩類不同性質的資料混在一起看。訂單編號、數量、金額、商戶代碼這些固定不變的帳務核心，當然要用嚴格的關聯欄位鎖死；但每一季都在變的客製化細節——烘焙度、要不要紙袋、賀卡抬頭——在
+PostgreSQL 裡本來就有專門的 <code>jsonb</code> 欄位可以接，再配上一條
+<code>GIN</code> 索引，查詢速度一樣快。」</p>
+<p>RustBoy 順手在訂單明細表補上欄位與索引：</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">ALTER</span> <span class="kw">TABLE</span> order_items</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="kw">ADD</span> <span class="kw">COLUMN</span> custom_specs jsonb <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">DEFAULT</span> <span class="st">&#39;{}&#39;</span>:<span class="ch">:jsonb</span>;</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="kw">CREATE</span> <span class="kw">INDEX</span> idx_order_items_specs_gin</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="kw">ON</span> order_items <span class="kw">USING</span> gin (custom_specs jsonb_path_ops);</span></code></pre></div>
+<p>接著他把內湖企業單的四批客製需求倒進去，馬上示範如何一秒篩出「要淺焙、而且要附企業賀卡」的明細：</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> o.order_no,</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>       oi.qty,</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>       oi.custom_specs<span class="op">-&gt;&gt;</span><span class="st">&#39;card_title&#39;</span> <span class="kw">AS</span> card_title</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> orders o</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> order_items oi <span class="kw">ON</span> oi.order_id <span class="op">=</span> o.order_id</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> oi.custom_specs @<span class="op">&gt;</span> <span class="st">&#39;{&quot;roast&quot;: &quot;light&quot;, &quot;need_card&quot;: true}&#39;</span>;</span></code></pre></div>
+<p>螢幕上立刻跳出兩批對應的出貨單號、盒數與賀卡抬頭，乾乾淨淨，不需要任何人去翻長長一串備註文字。</p>
+<p>曉嵐看著螢幕，忍不住笑出聲來：「以前每到星期五晚上，我們兩個都在吧檯按計算機按到懷疑人生，還怕貼錯賀卡得罪企業客戶。現在按一下
+Enter，誰該拿多少錢、哪幾盒要裝淺焙跟賀卡，全部自己排得整整齊齊。」</p>
+<p>禾晴合上手邊的筆記本，起身替每個人泡了一小杯溫熱的蜂蜜柚子茶。</p>
+<p>大稻埕的夜色在玻璃窗外靜靜鋪開，店裡飄著烘焙豆與柚子蜜混在一起的暖香。</p>
+<p>曉嵐捧著熱茶喝了一口，像是忽然想起什麼，抬頭看向謙哥。</p>
+<p>「對了謙哥，現在帳本、庫存跟聯名拆帳都穩下來了，我們總算有餘裕看前面一點的事。」曉嵐說，「這兩天我看後台有個很好奇的地方：我們官網跟平台每週都有好幾百人把禮盒放進購物車，最後卻有一大半在結帳前就離開了，不知道卡在哪裡。還有下個月接近年底連假，萬一碰上週六補班或突然放假，平台算三天出貨時效會不會又誤判我們逾期？」</p>
+<p>謙哥放下手裡的茶杯，轉頭看了 RustBoy
+一眼，唇角帶著一絲淡淡的笑意。</p>
+<p>「終於問到營運分析跟時效規則了。」謙哥說。</p>
+<p>RustBoy 輕輕合上筆電上蓋，看著兩位神情明顯輕鬆許多的老闆娘。</p>
+<p>「地基打穩了，這些問題才真正輪得到資料來回答。」RustBoy
+說，「下禮拜回辦公室，我們把出貨時效跟購物車漏斗這兩題一次解掉。」</p>
+<h1 id="第-11-章-連假與購物車">第 11 章　連假與購物車</h1>
+<p>星期一早上九點半，淑芬抱著筆電走進作戰室，帶來兩件正好接上大稻埕那個星期五晚上的實務題。</p>
+<p>第一件，是上週突然來襲的秋颱停班日。舊版出貨時效檢查還留著當初那條「下單整數秒數硬加三天」的寫法，結果禮拜四下午下單、碰上禮拜五颱風停班加週末，禮拜一早上貨運一開門就準時寄出的三筆訂單——兩筆是田埂小農舖的柚子茶、一筆是山嵐的聯名禮盒——全被舊報表打上紅字逾期。</p>
+<p>第二件，則是曉嵐前幾天在吧檯提過的好奇：冬日聯名禮盒明明詢問度很高，這兩週卻有好幾百名客人在按下結帳後突然離開，轉換率掉得不明不白。</p>
+<p>「以前遇到這種事，大家通常有兩種做法。」RustBoy
+拉開椅子坐到阿哲身旁，「第一種是在後端程式裡硬塞一堆 <code>if</code>
+判斷週末跟國定假日，遇到臨時颱風假或週六補班就整個亂掉；第二種是把事件表匯出成
+CSV 丟給外部工具，等報告出來，檔期早就過了。」</p>
+<p>「那我們現在怎麼做？」阿哲問。</p>
+<p>「直接留在 PostgreSQL 19 裡解決。」RustBoy
+打開終端機，「海灣生活平常在資料庫裡就備著兩套純 SQL
+寫成的工具：處理台灣營業日、補班日、臨時停班與分鐘級時效的<strong>台灣藍鵲（<code>lanque_portable</code>）</strong>，還有專門做行為漏斗與路徑轉移分析的<strong>台灣梅花鹿（<code>meihualu_portable</code>）</strong>。不需要額外搬資料、也不用多養一台分析伺服器，在同一個資料庫裡就能算出來。」</p>
+<p>RustBoy
+先帶阿哲處理第一題。他們把台灣標準上班時間（週一至週五早上九點到傍晚六點，每日五百四十工作分鐘）、年底補班日，以及上週五那一天臨時颱風停班日，全部登記進台灣藍鵲的行事曆規則表裡，接著對那三筆被誤判逾期的訂單跑了一次精確查詢：</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> o.order_no,</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>       o.paid_at    <span class="kw">AT</span> <span class="dt">TIME</span> <span class="dt">ZONE</span> <span class="st">&#39;Asia/Taipei&#39;</span> <span class="kw">AS</span> paid_taipei,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>       o.shipped_at <span class="kw">AT</span> <span class="dt">TIME</span> <span class="dt">ZONE</span> <span class="st">&#39;Asia/Taipei&#39;</span> <span class="kw">AS</span> shipped_taipei,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>       lanque_working_minutes(<span class="st">&#39;tw_ops&#39;</span>, o.paid_at, o.shipped_at) <span class="kw">AS</span> elapsed_work_mins,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>       lanque_working_minutes(<span class="st">&#39;tw_ops&#39;</span>, o.paid_at, o.shipped_at) <span class="op">&lt;=</span> <span class="dv">1620</span> <span class="kw">AS</span> sla_met</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> orders o</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> o.order_no <span class="kw">IN</span> (<span class="st">&#39;ORD-20261112-009&#39;</span>, <span class="st">&#39;ORD-20261112-014&#39;</span>, <span class="st">&#39;ORD-20261112-021&#39;</span>);</span></code></pre></div>
+<p>投影幕上立刻列出結果：三個工作天折合 <code>1,620</code>
+工作分鐘，扣除颱風停班與週末後，這三筆訂單實際耗時落在 <code>940</code>
+到 <code>1,280</code> 工作分鐘之間，<code>sla_met</code>
+欄位清一色顯示為 <code>true</code>。</p>
+<p>坐在旁邊核對資料的老周看了一眼，滿意地點了點頭：「這才講理。颱風天連物流車都停開了，舊系統還硬照日曆加三天去罰小農逾期，商戶心裡怎麼會服氣。以後只要行政機關公告停班或補班，在行事曆表裡補一筆紀錄，全站時效就自動跟著對齊。」</p>
+<p>接著，RustBoy
+切到第二個終端機分頁，解曉嵐那道「結帳前流失」的謎題。</p>
+<p>「猜原因最浪費時間，我們直接讓客人自己走過的路徑開口說話。」RustBoy
+用台灣梅花鹿對過去兩週的匿名瀏覽與結帳事件跑了一次路徑轉移分析，鎖定所有從
+<code>checkout_start</code>（進入結帳頁）出發的下一步去向：</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> step_from,</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>       step_to,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>       transition_count</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> meihualu_path_transitions(</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;winter_gift_funnel&#39;</span>,</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  timestamptz <span class="st">&#39;2026-11-01 00:00+08&#39;</span>,</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  timestamptz <span class="st">&#39;2026-11-15 00:00+08&#39;</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> step_from <span class="op">=</span> <span class="st">&#39;checkout_start&#39;</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> transition_count <span class="kw">DESC</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="kw">LIMIT</span> <span class="dv">5</span>;</span></code></pre></div>
+<p>結果跳出來，排在第一名的不是完成付款，而是一條讓全場都愣了一下的路徑：<code>checkout_start -&gt; page_view</code>，出現次數高出其他路徑一大截。許多客人進了結帳頁，不到十秒就折返回商品目錄頁，而且折返之後有一大半再也沒有回來。</p>
+<p>淑芬盯著這行結果，馬上用手機打開前台模擬一次下單。她把一盒六百八十元的聯名禮盒放進購物車，按進結帳頁，只看了五秒鐘就抬起頭來。</p>
+<p>「找到原因了。」淑芬把手機螢幕轉給大家看，「我們全館免運門檻是一千二百元，但購物車畫面裡只寫了商品小計六百八十元，完全沒提醒『再買五百二十元免運』，也沒有推薦小額湊單品。客人一路點到結帳頁才突然看到要多付一百五十元運費，只好折回去找東西湊免運，找一找覺得麻煩，乾脆就把網頁關掉了。」</p>
+<p>謙哥喝了一口茶，淡淡笑了一下：「如果沒有把這張路徑表拉出來，團隊大概又會猜是不是結帳按鈕不夠大、或是要花兩個禮拜重改整個前端流程。」</p>
+<p>當天下午，淑芬立刻請前台在購物車裡補上一行清楚的免運進度提示，順手在下方放上山嵐的單包濾掛和田埂的小罐柚子果醬當湊單推薦；阿哲則把台灣藍鵲的營業日規則正式接進商戶出貨考核檢視表裡。</p>
+<p>傍晚快下班時，專案群組跳出許副總傳來的訊息。</p>
+<p>「雙十二跟年終預算會議排在這禮拜四上午。請大家先整理過去一個月各通路的平均客單價跟促銷成效，這波行銷預算要重壓哪一邊，我們禮拜四看數據決定。」</p>
+<p>阿哲看著手機，轉頭問正在收筆電的
+RustBoy：「平均客單價……這不就是對各通路跑一個 <code>AVG()</code>
+就能交差了嗎？」</p>
+<p>RustBoy 把背包拉鍊拉上，回頭看了他一眼，笑得很有意思。</p>
+<p>「你可以先跑一個 <code>AVG()</code> 看看沒關係。」RustBoy
+說，「不過明天早上，我們順便把平均數跟中位數擺在同一張表裡對照一下。」</p>
+<h1 id="第-12-章-平均數與那一百二十盒">第 12
+章　平均數與那一百二十盒</h1>
+<p>星期四上午十點，雙十二與年終行銷預算會議在海灣生活總部的小會議室召開。</p>
+<p>許副總坐在主位，淑芬、老周、阿哲、謙哥和 RustBoy
+圍著長桌坐開。投影幕上先放的是阿哲昨天傍晚整理好的各通路初版報表，數字看起來很直觀：</p>
+<ul>
+<li>通路 A（島嶼百貨官網與門市專區）：平均客單價
+<code>NT$ 2,180</code></li>
+<li>通路 B（海灣生活聯名專區）：平均客單價 <code>NT$ 1,340</code></li>
+</ul>
+<p>剛接手通路投放的行銷同仁看了一眼這組數字，順口提議：「官網專區的平均客單價比聯名專區高出六成多，這波雙十二的散客廣告預算，我們是不是應該把八成壓在官網那邊？」</p>
+<p>淑芬沒有立刻表態，轉頭看了一眼坐在角落的 RustBoy。</p>
+<p>RustBoy
+接上投影機，沒有直接反駁行銷同仁，而是把同一批訂單資料換了個切法。他先從資料庫裡呼叫台灣動物系列的另外兩套純
+SQL
+統計工具——看單變數分布的<strong>石虎（<code>shihu_portable</code>）</strong>，以及專門抓離群值的<strong>台灣黑熊（<code>heixiong_portable</code>）</strong>。</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">WITH</span> channel_orders <span class="kw">AS</span> (</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">SELECT</span> o.channel_code,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>         array_agg(o.total_amount <span class="kw">ORDER</span> <span class="kw">BY</span> o.total_amount) <span class="kw">AS</span> amounts</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">FROM</span> orders o</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">WHERE</span> o.status <span class="kw">IN</span> (<span class="st">&#39;paid&#39;</span>, <span class="st">&#39;shipped&#39;</span>)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">AND</span> o.paid_at <span class="op">&gt;=</span> timestamptz <span class="st">&#39;2026-11-01 00:00+08&#39;</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">GROUP</span> <span class="kw">BY</span> o.channel_code</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> channel_code,</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>       (shihu_summary(amounts)).mean    <span class="kw">AS</span> avg_amount,</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>       (shihu_summary(amounts)).<span class="fu">median</span>  <span class="kw">AS</span> median_amount,</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>       shihu_trimmed_mean(amounts, <span class="fl">0.1</span>) <span class="kw">AS</span> trimmed_mean_10,</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>       shihu_iqr(amounts)               <span class="kw">AS</span> iqr_amount</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> channel_orders</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> channel_code;</span></code></pre></div>
+<p>投影幕一跳出來，剛才那位行銷同仁臉上的篤定瞬間停住了。</p>
+<p>通路 A 的平均數確實是 <code>2,180.00</code>，但它的<strong>中位數只有
+<code>820.00</code></strong>，四分位距緊緊落在 <code>680</code> 到
+<code>1,120</code> 之間；反觀通路
+B，自從上週在購物車補上免運湊單提示後，平均數是
+<code>1,340.00</code>，<strong>中位數則穩穩站在
+<code>1,260.00</code></strong>，絕大多數一般消費者都紮紮實實買過了免運門檻。</p>
+<p>「為什麼通路 A 的平均數會被硬拉到中位數的兩倍半以上？」許副總問。</p>
+<p>RustBoy
+順手敲下第二段台灣黑熊離群值檢定查詢，把拉歪平均數的訂單單號直接點了出來：</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> o.order_no,</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>       o.channel_code,</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>       o.total_amount</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> orders o</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> LATERAL heixiong_outliers_mad(</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  (<span class="kw">SELECT</span> array_agg(total_amount) <span class="kw">FROM</span> orders <span class="kw">WHERE</span> channel_code <span class="op">=</span> o.channel_code <span class="kw">AND</span> status <span class="kw">IN</span> (<span class="st">&#39;paid&#39;</span>, <span class="st">&#39;shipped&#39;</span>)),</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="fl">3.5</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>) <span class="kw">AS</span> outl <span class="kw">ON</span> o.total_amount <span class="op">=</span> outl.<span class="fu">value</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> o.channel_code <span class="op">=</span> <span class="st">&#39;ISLAND_WEB&#39;</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> o.total_amount <span class="kw">DESC</span>;</span></code></pre></div>
+<p>排在最上面那筆數字，讓淑芬和老周同時笑了出來。</p>
+<p>單號對應的金額是
+<strong><code>NT$ 81,600.00</code></strong>——正是上週星期五晚上在大稻埕聊過的那筆內湖科技公司一百二十盒企業尾牙團購單，底下還跟著另一筆三萬四千元的事務所送禮單。</p>
+<p>「難怪我心裡一直覺得怪怪的。」老周摘下眼鏡笑著說，「平常官網散客大多就是買一盒禮盒配一小罐柚子醬，哪來那麼多兩千多塊的單，原來是把兩筆企業尾牙批貨混進去算平均了。」</p>
+<p>謙哥看著投影幕上的數字，語氣平穩地做了總結：「電商的訂單金額天生容易右偏。只要混進一兩筆企業採購或大額批貨，單看
+<code>AVG()</code>
+就會做出完全相反的預算決策。把散客分布跟大額離群值切開看，才不會拿別人的尾牙大單去賭下個月的散客廣告費。」</p>
+<p>許副總沒有拖泥帶水，當場拍板：「雙十二的散客投放預算，七成壓在轉換穩健的聯名專區；內湖那類企業尾牙採購另外切一條
+B2B
+專案報價線，由淑芬帶著山嵐和田埂去談，不要再跟一般散客混在一起算。」</p>
+<p>散會後，阿哲整理著剛才那兩段石虎與台灣黑熊的 SQL，忍不住小聲對
+RustBoy 說：「還好昨天你叫我別只交一個 <code>AVG()</code>
+上去，不然這波預算差點就壓反了。」</p>
+<p>RustBoy
+笑了笑，把筆電夾在臂彎下：「統計工具不是拿來炫技的，是幫做決定的人少走冤枉路。接下來雙十二只剩三天，我們把最後一件、也是最重要的一件事做完。」</p>
+<p>「最後一件？」阿哲問。</p>
+<p>「還原演練。」RustBoy 看向他，「還記得九月那顆跑在 Docker
+裡的資料庫嗎？沒有親手還原成功過的備份，都不算備份。」</p>
+<h1 id="第-13-章-跨年夜的備份">第 13 章　跨年夜的備份</h1>
+<p>雙十二開跑前七十二小時，海灣生活機房進行封板前最後一次演練。</p>
+<p>演練室裡只有 RustBoy
+和阿哲兩個人。這一次，主控權完全交在阿哲手裡，RustBoy
+只坐在旁邊喝茶，偶爾提醒一兩個細節。</p>
+<p>阿哲先對正式 PostgreSQL 19.0 實體執行自訂格式邏輯備份：</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pg_dump</span> <span class="at">-Fc</span> <span class="at">-d</span> island_mall_prod <span class="at">-f</span> /var/backups/island_mall_20261209.dump</span></code></pre></div>
+<p>接著，他把這份備份檔匯進一台全新初始化的獨立驗證實體，用
+<code>pg_restore</code> 完整還原，再親自跑完一整套勾稽腳本：</p>
+<ul>
+<li><code>ledger_entries</code> 過帳帳本總額比對正式庫：差額
+<code>0.00</code></li>
+<li><code>inventory_balances</code>
+十八家商戶買斷與寄賣餘額：全數一致</li>
+<li><code>trg_ledger_immutable</code>
+防改帳觸發器測試：更新舊單立刻被阻擋</li>
+<li><code>v_shippable_order_items</code> 與
+<code>v_merchant_monthly_settlement</code> 檢視表、<code>jsonb</code>
+索引與台灣藍鵲行事曆規則：全數完整可用</li>
+</ul>
+<p>整個還原加勾稽流程，從頭到尾只花了不到兩分鐘。</p>
+<p>阿哲看著終端機最後跳出的那行
+<code>VERIFY OK</code>，靠回椅背，長長吐了一口氣。</p>
+<p>他翻開手邊那本從九月用到現在的筆記本——第一頁還留著當初在會議室裡抄下來的那兩行
+<code>SET statement_timeout = &#39;10s&#39;</code> 與
+<code>SET temp_file_limit = &#39;256MB&#39;</code>——在最新的一頁工工整整寫下演練日期、還原耗時與驗證摘要，然後合上本子。</p>
+<p>三個月前，他只能看著公司把正式資料庫塞在容器裡，在副螢幕邊框貼滿五張黃色便利貼提心吊膽；現在，這套系統每一條防線他都親手建過、測過、還原過。</p>
+<hr />
+<p>十二月三十一日晚上九點半，大稻埕。</p>
+<p>雙十二與聖誕、年終禮盒三波大檔全都平安收官。沒有半盒超賣，沒有一筆取消單復活寄錯，老周也在十二月二十九日提前兩天簽完年度結算報表，是這十年來最早收工的一年。</p>
+<p>山嵐焙豆所拉下鐵門，只留著吧檯上方那幾盞暖黃色的吊燈。長木桌旁坐滿了人：曉嵐、禾晴、淑芬、老周、阿哲，還有謙哥與
+RustBoy。桌角擺著許副總傍晚託人送來的兩箱當季蜜柑。</p>
+<p>店裡沒有激昂的慶功口號，也沒人再提起夏天那幾位已經各自奔赴下一個案子的顧問。大家只是像熬過一場長跑的朋友，慢慢聊著這半年各自撐過來的瑣事。</p>
+<p>聊到一半，阿哲忽然從外套口袋掏出自己的筆記本，笑著翻開夾在中間當書籤的一張小紙片——那是當初撕下來之後，他唯一留下來當紀念的一張黃色便利貼，邊角已經磨得發白，上頭還隱約看得見「所有新查詢都要記得加
+<code>is_deleted = 0</code>」幾個字。</p>
+<p>老周看了一眼，笑著搖頭：「留著也好，以後帶新人時拿出來當教材。」</p>
+<p>曉嵐替每個人又續了一杯熱手沖，禾晴則切好蜜柑推到桌子中央。</p>
+<p>謙哥捧起溫熱的咖啡杯喝了一口，看著這張安靜而熱鬧的木桌，只淡淡說了一句。</p>
+<p>「把資料當成事實來守，系統才會安靜。系統安靜了，大家才能安心過年。」</p>
+<p>RustBoy 舉起手裡的馬克杯，和身旁的阿哲輕輕碰了一下。</p>
+<p>窗外，淡水河方向傳來零星幾聲跨年煙火的低沉悶響。山嵐焙豆所裡，長桌邊七個人的手機都安安靜靜地躺在桌面上，沒有一支響起來。</p>
+</body>
+</html>
