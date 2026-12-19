@@ -1,11 +1,11 @@
 ---
-title: "技術小說：PostgreSQL 19 台灣實戰七部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全七部共 85 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+title: "技術小說：PostgreSQL 19 台灣實戰八部曲"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全八部共 97 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
 
-七間不同產業的台灣企業、七場在真實機房、產線與查核現場發生的難題，全系列免費線上閱讀與電子書下載。
+八間不同產業的台灣企業與機構、八場在真實機房、產線與查核現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
 
 ### [第一部：島嶼百貨的最後一個中秋](/novel/island-mall/)
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
@@ -34,3 +34,7 @@ ShowToc: false
 ### [第七部：董事會前的七十二小時](/novel/meihualu-lanque-sla/)
 一份來自董事會的 4,800 萬元預算檢討提案、四筆橫跨清明連假的企業團險理賠違約公文，和最後七十二小時內必須攤開的真相。
 - 全 12 章線上閱讀 ｜ [EPUB 下載](/files/pg19-meihualu-lanque-sla-novel.epub) ｜ [單檔 HTML](/files/pg19-meihualu-lanque-sla-novel.html) ｜ [可重現 SQL](/files/pg19-meihualu-lanque-sla-repro.sql)
+
+### [第八部：不能離開機房的樣本](/novel/baibixin-privacy-deid/)
+一紙距離覆核只剩 48 小時的資安預檢報告、一份不能外洩個資卻必須跨表追蹤的 500 萬筆研究樣本，以及兩座規則截然不同的機房。
+- 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-baibixin-privacy-deid-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-baibixin-privacy-deid-results.txt)

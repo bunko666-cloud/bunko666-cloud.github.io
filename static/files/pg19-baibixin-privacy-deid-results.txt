@@ -1,0 +1,188 @@
+Pager usage is off.
+BEGIN
+SET
+SET
+    scene     
+--------------
+ S1_MASK_CORE
+(1 row)
+
+CREATE TABLE
+INSERT 0 4
+ case_code  | masked_id  |   masked_name    |   masked_phone    
+------------+------------+------------------+-------------------
+ SYNTH-P001 | A1******01 | 歐陽○            | 0900-***-456
+ SYNTH-P002 | A2******02 | 范姜○明          | ０９１２***６７８
+ SYNTH-P003 | A8******03 | M***-J*** W***** | 02-****-6789#123
+ SYNTH-P004 | AB******04 | 張簡○惠          | +886-912-***-678
+(4 rows)
+
+           scene           
+---------------------------
+ S2_ADDRESS_AND_PERIPHERAL
+(1 row)
+
+ case_code  |  addr_city   |   addr_district    |           addr_road            
+------------+--------------+--------------------+--------------------------------
+ SYNTH-P001 | 高雄市***    | 高雄市苓雅區***    | 高雄市苓雅區四維三路***
+ SYNTH-P002 | 彰化縣***    | 彰化縣員林市***    | 彰化縣員林市中山路一段***
+ SYNTH-P003 | 106台北市*** | 106台北市大安區*** | 106台北市大安區忠孝東路四段***
+ SYNTH-P004 | 花蓮縣***    | 花蓮縣吉安鄉***    | 花蓮縣吉安鄉中山路三段***
+(4 rows)
+
+CREATE TABLE
+INSERT 0 2
+ rec_id |   masked_email    |     masked_card     |    masked_bank     | masked_plate | masked_carrier | masked_tax_id 
+--------+-------------------+---------------------+--------------------+--------------+----------------+---------------
+ SUB-01 | ou***@example.org | 4000-****-****-0001 | 004-****-****-9012 | AB*-**34     | /AB***CD       | 12****78
+ SUB-02 | a***@example.org  | 4000 **** **** 0002 | **********1234     | **34-A*      | /XY***ZZ       | 87****21
+(2 rows)
+
+       scene       
+-------------------
+ S3_PSEUDONYM_JOIN
+(1 row)
+
+CREATE TABLE
+INSERT 0 4
+    patient_token     |     city     | lab_count | avg_egfr 
+----------------------+--------------+-----------+----------
+ CKD_5669adc719deac7a | 花蓮縣***    |         0 |         
+ CKD_7fbcb056746bdbda | 彰化縣***    |         1 |    58.20
+ CKD_e78f818fb574d0d9 | 106台北市*** |         1 |    71.40
+ CKD_eb9b47306e3a16b7 | 高雄市***    |         2 |    43.25
+(4 rows)
+
+  project_ckd_token   | project_cardio_token | isolated_across_projects 
+----------------------+----------------------+--------------------------
+ CKD_eb9b47306e3a16b7 | CRD_bbf12d4ddd4fe319 | t
+(1 row)
+
+        scene        
+---------------------
+ S4_QUASI_ID_DEFENSE
+(1 row)
+
+ case_code  | birth_year | birth_decade |   cost_bucket   | noised_cost | noise_delta 
+------------+------------+--------------+-----------------+-------------+-------------
+ SYNTH-P001 | 1968-01-01 | 1960-01-01   | [60000,70000)   |  65231.3346 |   -200.6654
+ SYNTH-P002 | 1974-01-01 | 1970-01-01   | [70000,80000)   |  72290.7889 |    290.7889
+ SYNTH-P003 | 1989-01-01 | 1980-01-01   | [40000,50000)   |  48294.1649 |   -205.8351
+ SYNTH-P004 | 1956-01-01 | 1950-01-01   | [110000,120000) | 119124.0422 |    224.0422
+(4 rows)
+
+ noise_reproducible | all_within_scale 
+--------------------+------------------
+ t                  | t
+(1 row)
+
+       scene        
+--------------------
+ S5_JSONB_RECURSIVE
+(1 row)
+
+CREATE TABLE
+INSERT 0 1
+CREATE TABLE
+INSERT 0 1
+  ref_id  |                masked_payload                
+----------+----------------------------------------------
+ REF-9001 | {                                           +
+          |     "name": "歐陽○",                        +
+          |     "phone": "０９１２***６７８",           +
+          |     "address": "高雄市苓雅區四維三路***",   +
+          |     "contacts": [                           +
+          |         {                                   +
+          |             "name": "張簡○惠",              +
+          |             "note": {                       +
+          |                 "phone": "02-****-6789#123" +
+          |             },                              +
+          |             "email": "cj***@example.org"    +
+          |         },                                  +
+          |         {                                   +
+          |             "name": "范姜○明",              +
+          |             "phone": "0900-***-456"         +
+          |         }                                   +
+          |     ],                                      +
+          |     "patient_id": "PSEUDO_eb9b47306e3a16b7",+
+          |     "annual_cost": "[60000,70000)",         +
+          |     "triage_level": 2,                      +
+          |     "internal_note": "***"                  +
+          | }
+(1 row)
+
+      scene      
+-----------------
+ S6_PARITY_CHECK
+(1 row)
+
+ total_patients | exact_parity_patients 
+----------------+-----------------------
+              4 |                     4
+(1 row)
+
+ jsonb_exact_parity 
+--------------------
+ t
+(1 row)
+
+           scene            
+----------------------------
+ S7_CATALOG_AND_NO_PGCRYPTO
+(1 row)
+
+ schema_name | func_count | immutable_count | parallel_safe_count 
+-------------+------------+-----------------+---------------------
+ bp_plain    |         15 |              15 |                  15
+ public      |         15 |              15 |                  15
+(2 rows)
+
+ pgcrypto_installed 
+--------------------
+                  0
+(1 row)
+
+         scene         
+-----------------------
+ S8_VIEW_AND_GUARDRAIL
+(1 row)
+
+CREATE VIEW
+    patient_token     |   masked_name    | masked_id  |   masked_phone    |  masked_district   | birth_decade |   cost_bucket   
+----------------------+------------------+------------+-------------------+--------------------+--------------+-----------------
+ CKD_5669adc719deac7a | 張簡○惠          | AB******04 | +886-912-***-678  | 花蓮縣吉安鄉***    | 1950-01-01   | [110000,120000)
+ CKD_7fbcb056746bdbda | 范姜○明          | A2******02 | ０９１２***６７８ | 彰化縣員林市***    | 1970-01-01   | [70000,80000)
+ CKD_e78f818fb574d0d9 | M***-J*** W***** | A8******03 | 02-****-6789#123  | 106台北市大安區*** | 1980-01-01   | [40000,50000)
+ CKD_eb9b47306e3a16b7 | 歐陽○            | A1******01 | 0900-***-456      | 高雄市苓雅區***    | 1960-01-01   | [60000,70000)
+(4 rows)
+
+ view_rows | raw_phone_leaks 
+-----------+-----------------
+         4 |               0
+(1 row)
+
+CREATE TABLE
+CREATE FUNCTION
+ check_22023 
+-------------
+ 
+(1 row)
+
+ check_22023 
+-------------
+ 
+(1 row)
+
+ check_22023 
+-------------
+ 
+(1 row)
+
+          test_name           | got_sqlstate 
+------------------------------+--------------
+ invalid_address_level        | 22023
+ jsonb_pseudonym_missing_key  | 22023
+ portable_pseudonym_empty_key | 22023
+(3 rows)
+
+ROLLBACK
