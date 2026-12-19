@@ -7,6 +7,8 @@ ShowToc: false
 
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
 
+{{< youtube id="-ceziTgKJAQ" title="《PostgreSQL 19 台灣電商實戰：島嶼百貨的最後一個中秋》｜原創技術商戰小說前導預告" >}}
+
 ## 電子書下載
 
 - [下載 EPUB 電子書（Kindle / Apple Books / Readmoo / Kobo）](/files/pg19-island-mall-novel.epub)
