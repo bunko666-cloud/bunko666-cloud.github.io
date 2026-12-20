@@ -1,0 +1,272 @@
+Pager usage is off.
+Border style is 2.
+Timing is off.
+BEGIN
+SET
+SET
++---------------------------------------------------------+
+|                         section                         |
++---------------------------------------------------------+
+| === SCENARIO 1: URL PARSE, NORMALIZE & QUERY PARAMS === |
++---------------------------------------------------------+
+(1 row)
+
+CREATE TABLE
+INSERT 0 5
++--------+-------------------------------------------------+----------+---------------------------+------------------------+----------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------+------------+
+| row_id |                      label                      | is_valid |      invalid_reason       |          host          |               path               |                                                                        normalized_url                                                                        | band_name | stage_name |
++--------+-------------------------------------------------+----------+---------------------------+------------------------+----------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------+------------+
+|      1 | PTT 樂團版貼文（大小寫混用+預設埠+片斷）        | t        |                           | tickets.haifeng.com.tw | /events/2026/../2026/harbor-rock | https://tickets.haifeng.com.tw/events/2026/harbor-rock?UTM_SOURCE=PTT&band=%E6%B5%B7%E9%A2%A8%E6%A8%82%E5%9C%98&fbclid=IwAR3xyz&utm_medium=Social            | 海風樂團  |            |
+|      2 | Dcard 追星版轉貼（參數順序不同+中文舞台）       | t        |                           | tickets.haifeng.com.tw | /events/2026/harbor-rock         | https://tickets.haifeng.com.tw/events/2026/harbor-rock?band=%E6%B5%B7%E9%A2%A8%E6%A8%82%E5%9C%98&stage=%E5%A4%A7%E6%B8%AF%E7%A2%BC%E9%A0%AD&utm_source=Dcard | 海風樂團  | 大港碼頭   |
+|      3 | LINE 群組轉發（同一頁面但帶末尾斜線與重複參數） | t        |                           | tickets.haifeng.com.tw | /events/2026/harbor-rock         | https://tickets.haifeng.com.tw/events/2026/harbor-rock?band=%E6%B5%B7%E9%A2%A8%E6%A8%82%E5%9C%98&stage=%E5%A4%A7%E6%B8%AF%E7%A2%BC%E9%A0%AD&utm_source=Dcard | 海風樂團  | 大港碼頭   |
+|      4 | 市集攤主手打貼錯的無效網址（缺協定）            | f        | missing_or_invalid_scheme |                        |                                  |                                                                                                                                                              |           |            |
+|      5 | 合作廠商匯入的損毀網址（含空白）                | f        | invalid_characters        |                        |                                  |                                                                                                                                                              |           |            |
++--------+-------------------------------------------------+----------+---------------------------+------------------------+----------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------+------------+
+(5 rows)
+
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------+
+|                                                                        canonical_url                                                                         | raw_variants |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------+
+| https://tickets.haifeng.com.tw/events/2026/harbor-rock?band=%E6%B5%B7%E9%A2%A8%E6%A8%82%E5%9C%98&stage=%E5%A4%A7%E6%B8%AF%E7%A2%BC%E9%A0%AD&utm_source=Dcard |            2 |
+| https://tickets.haifeng.com.tw/events/2026/harbor-rock?UTM_SOURCE=PTT&band=%E6%B5%B7%E9%A2%A8%E6%A8%82%E5%9C%98&fbclid=IwAR3xyz&utm_medium=Social            |            1 |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------+
+(2 rows)
+
+COMMIT
+BEGIN
+SET
+SET
++---------------------------------------------------------------+
+|                            section                            |
++---------------------------------------------------------------+
+| === SCENARIO 2: UTM ATTRIBUTION & REFERRER CLASSIFICATION === |
++---------------------------------------------------------------+
+(1 row)
+
+CREATE TABLE
+INSERT 0 8
++----------+--------------+----------------+------------------+------------+-------------+--------------+----------------+-------------+
+| click_id | ref_relation |   ref_domain   | ref_only_channel | utm_source | utm_medium  | has_click_id | final_channel  | tickets_qty |
++----------+--------------+----------------+------------------+------------+-------------+--------------+----------------+-------------+
+|        1 | external     | ptt.cc         | organic_social   | PTT        | Social      | f            | organic_social |           4 |
+|        2 | external     | dcard.tw       | organic_social   | dcard      | referral    | f            | organic_social |           3 |
+|        3 | external     | plurk.com      | organic_social   |            |             | f            | organic_social |           2 |
+|        4 | direct       |                | direct           | LINE       | Share       | f            | organic_social |           6 |
+|        5 | external     | instagram.com  | organic_social   | instagram  | paid_social | t            | paid_social    |           5 |
+|        6 | external     | google.com     | organic_search   |            |             | t            | paid_search    |           3 |
+|        7 | internal     | haifeng.com.tw | internal         |            |             | f            | internal       |           2 |
+|        8 | direct       |                | direct           |            |             | f            | direct         |           1 |
++----------+--------------+----------------+------------------+------------+-------------+--------------+----------------+-------------+
+(8 rows)
+
++----------------+--------+---------------+
+| final_channel  | clicks | total_tickets |
++----------------+--------+---------------+
+| organic_social |      4 |            15 |
+| paid_social    |      1 |             5 |
+| paid_search    |      1 |             3 |
+| internal       |      1 |             2 |
+| direct         |      1 |             1 |
++----------------+--------+---------------+
+(5 rows)
+
+COMMIT
+BEGIN
+SET
+SET
++--------------------------------------------------------------+
+|                           section                            |
++--------------------------------------------------------------+
+| === SCENARIO 3: PARTNER DOMAINS & TAIWAN PUBLIC SUFFIXES === |
++--------------------------------------------------------------+
+(1 row)
+
+CREATE TABLE
+INSERT 0 6
++------------+--------------------+-------------------------+-----------+--------------------+---------------+--------------+----------------+
+| partner_id |    partner_name    |          host           | subdomain | registrable_domain | public_suffix | is_tw_domain | naive_last_two |
++------------+--------------------+-------------------------+-----------+--------------------+---------------+--------------+----------------+
+|          1 | 台大熱音社         | rockclub.ntu.edu.tw     | rockclub  | ntu.edu.tw         | edu.tw        | t            | edu.tw         |
+|          2 | 高雄市文化局       | culture.kcg.gov.tw      | culture   | kcg.gov.tw         | gov.tw        | t            | gov.tw         |
+|          3 | 海風選物與市集     | market.haifeng.com.tw   | market    | haifeng.com.tw     | com.tw        | t            | com.tw         |
+|          4 | 南國獨立音樂廠牌   | label.southsound.org.tw | label     | southsound.org.tw  | org.tw        | t            | org.tw         |
+|          5 | 東京獨立音樂票務網 | tickets.indie-jp.co.jp  | tickets   | indie-jp.co.jp     | co.jp         | f            | co.jp          |
+|          6 | 新加坡巡演協辦方   | asia.stagepass.com      | asia      | stagepass.com      | com           | f            | stagepass.com  |
++------------+--------------------+-------------------------+-----------+--------------------+---------------+--------------+----------------+
+(6 rows)
+
++--------------+---------------+---------------+
+| is_tw_domain | public_suffix | partner_count |
++--------------+---------------+---------------+
+| t            | com.tw        |             1 |
+| t            | edu.tw        |             1 |
+| t            | gov.tw        |             1 |
+| t            | org.tw        |             1 |
+| f            | co.jp         |             1 |
+| f            | com           |             1 |
++--------------+---------------+---------------+
+(6 rows)
+
+COMMIT
+BEGIN
+SET
+SET
++------------------------------------------------------------------+
+|                             section                              |
++------------------------------------------------------------------+
+| === SCENARIO 4: USER-AGENT, BOT FILTERING & DEVICE BREAKDOWN === |
++------------------------------------------------------------------+
+(1 row)
+
+CREATE TABLE
+INSERT 0 7
++----------+-------------------------+--------+-------------+-----------------+---------+-----------+--------+
+| visit_id |          note           | is_bot | device_type |     browser     |   os    | hit_count | orders |
++----------+-------------------------+--------+-------------+-----------------+---------+-----------+--------+
+|        1 | LINE iOS 內建瀏覽器     | f      | mobile      | LINE            | iOS     |      1820 |    142 |
+|        2 | Android Chrome 手機樂迷 | f      | mobile      | Chrome          | Android |      1540 |    118 |
+|        3 | macOS Chrome 桌機樂迷   | f      | desktop     | Chrome          | macOS   |       960 |     89 |
+|        4 | iPad Safari 平板樂迷    | f      | tablet      | Safari          | iPadOS  |       210 |     19 |
+|        5 | 凌晨搶票 Python 腳本    | t      | bot         | python-requests | Unknown |      4200 |      0 |
+|        6 | 開賣前監控 curl 腳本    | t      | bot         | curl            | Unknown |      1350 |      0 |
+|        7 | Googlebot 搜尋引擎索引  | t      | bot         | Googlebot       | Unknown |       680 |      0 |
++----------+-------------------------+--------+-------------+-----------------+---------+-----------+--------+
+(7 rows)
+
++--------+-------------+------------+--------------+----------------+
+| is_bot | device_type | total_hits | total_orders | conversion_pct |
++--------+-------------+------------+--------------+----------------+
+| f      | mobile      |       3360 |          260 |           7.74 |
+| f      | desktop     |        960 |           89 |           9.27 |
+| f      | tablet      |        210 |           19 |           9.05 |
+| t      | bot         |       6230 |            0 |           0.00 |
++--------+-------------+------------+--------------+----------------+
+(4 rows)
+
++----------------+------------+--------------+----------------+---------------------+
+| raw_total_hits | human_hits | total_orders | naive_conv_pct | real_human_conv_pct |
++----------------+------------+--------------+----------------+---------------------+
+|          10760 |       4530 |          368 |           3.42 |                8.12 |
++----------------+------------+--------------+----------------+---------------------+
+(1 row)
+
+COMMIT
+BEGIN
+SET
+SET
++----------------------------------------------------+
+|                      section                       |
++----------------------------------------------------+
+| === SCENARIO 5: MIXED 3-GENERATION ID DECODING === |
++----------------------------------------------------+
+(1 row)
+
+CREATE TABLE
+INSERT 0 5
++--------+----------------------------+--------------------------------------+---------------+--------------------------+----------+----------------------+
+| seq_no |         generation         |              event_ref               | detected_type |  decoded_utc_timestamp   | uuid_ver |     node_detail      |
++--------+----------------------------+--------------------------------------+---------------+--------------------------+----------+----------------------+
+|      1 | 一代售票核心（Snowflake）  | 1998012345678901248                  | snowflake     | 2025-12-08T12:50:39.141Z |          | dc=4,worker=19,seq=0 |
+|      2 | 二代市集報到系統（ULID）   | 01JFV8M4K2ABCDEFGHJKMNPQRS           | ulid          | 2024-12-24T02:41:04.098Z |          |                      |
+|      3 | 三代新版訂單核心（UUIDv7） | 01941a2b-3c4d-7e5f-8a9b-0c1d2e3f4a5b | uuidv7        | 2024-12-31T00:43:48.685Z |        7 |                      |
+|      4 | 早期抽獎活動模組（UUIDv4） | 550e8400-e29b-41d4-a716-446655440000 | uuid          |                          |        4 |                      |
+|      5 | 攤主手填備註（非標準編號） | HF-2026-MANUAL-09                    | unknown       |                          |          |                      |
++--------+----------------------------+--------------------------------------+---------------+--------------------------+----------+----------------------+
+(5 rows)
+
++-------------------------+--------------------------+------------+
+|          mode           |        decoded_ts        | machine_id |
++-------------------------+--------------------------+------------+
+| custom_epoch_2024_01_01 | 2026-12-25T23:48:58.745Z | 120        |
+| twitter_default_epoch   | 2025-12-08T12:50:39.141Z | 147        |
++-------------------------+--------------------------+------------+
+(2 rows)
+
+COMMIT
+BEGIN
+SET
+SET
++-----------------------------------------------------------------------------+
+|                                   section                                   |
++-----------------------------------------------------------------------------+
+| === SCENARIO 6: GENERATED COLUMNS, CHECK CONSTRAINTS & EXPRESSION INDEX === |
++-----------------------------------------------------------------------------+
+(1 row)
+
+CREATE TABLE
+CREATE INDEX
+INSERT 0 2
+psql:/workspace/2026/12/20/novel-book14/results/pg19_scenarios.sql:401: NOTICE:  CHECK constraint blocked invalid URL: t, blocked unknown ID: t
+DO
++----------+-----------+----------------+---------------+--------+-------------+----------------------------------------------------------------------------------------+
+| click_id | id_format | partner_domain | is_tw_partner | is_bot | device_type |                                     canonical_url                                      |
++----------+-----------+----------------+---------------+--------+-------------+----------------------------------------------------------------------------------------+
+|        1 | uuidv7    | ntu.edu.tw     | t             | f      | mobile      | https://tickets.haifeng.com.tw/events/harbor-rock?UTM_SOURCE=PTT&utm_medium=Social     |
+|        2 | ulid      | kcg.gov.tw     | t             | t      | bot         | https://tickets.haifeng.com.tw/events/harbor-rock?utm_medium=referral&utm_source=dcard |
++----------+-----------+----------------+---------------+--------+-------------+----------------------------------------------------------------------------------------+
+(2 rows)
+
+COMMIT
+BEGIN
+SET
+SET
++--------------------------------------------------------------------+
+|                              section                               |
++--------------------------------------------------------------------+
+| === SCENARIO 7: 50,000-ROW PARALLEL QUERY IN POSTGRESQL MEMORY === |
++--------------------------------------------------------------------+
+(1 row)
+
+CREATE TABLE
+INSERT 0 50000
+ANALYZE
++----------------+-------------+--------+
+| channel_group  | device_type | clicks |
++----------------+-------------+--------+
+| organic_social | desktop     |   5000 |
+| organic_social | mobile      |  10000 |
+| paid_search    | desktop     |   1667 |
+| paid_search    | mobile      |   3333 |
+| paid_social    | desktop     |   1667 |
+| paid_social    | mobile      |   3334 |
++----------------+-------------+--------+
+(6 rows)
+
+SET
+SET
+SET
+SET
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                                                              QUERY PLAN                                                                                               |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Sort (actual time=44.774..47.407 rows=6.00 loops=1)                                                                                                                                                   |
+|   Sort Key: (mihou_utm_source_group((mihou_utm_parse(landing_url) ->> 'utm_source'::text), (mihou_utm_parse(landing_url) ->> 'utm_medium'::text))), (mihou_ua_device_type(user_agent))                |
+|   Sort Method: quicksort  Memory: 25kB                                                                                                                                                                |
+|   Buffers: shared hit=1303                                                                                                                                                                            |
+|   ->  Finalize HashAggregate (actual time=44.758..47.398 rows=6.00 loops=1)                                                                                                                           |
+|         Group Key: (mihou_utm_source_group((mihou_utm_parse(landing_url) ->> 'utm_source'::text), (mihou_utm_parse(landing_url) ->> 'utm_medium'::text))), (mihou_ua_device_type(user_agent))         |
+|         Batches: 1  Memory Usage: 97kB                                                                                                                                                                |
+|         Buffers: shared hit=1303                                                                                                                                                                      |
+|         ->  Gather (actual time=44.671..47.376 rows=30.00 loops=1)                                                                                                                                    |
+|               Workers Planned: 4                                                                                                                                                                      |
+|               Workers Launched: 4                                                                                                                                                                     |
+|               Buffers: shared hit=1303                                                                                                                                                                |
+|               ->  Partial HashAggregate (actual time=41.349..41.359 rows=6.00 loops=5)                                                                                                                |
+|                     Group Key: mihou_utm_source_group((mihou_utm_parse(landing_url) ->> 'utm_source'::text), (mihou_utm_parse(landing_url) ->> 'utm_medium'::text)), mihou_ua_device_type(user_agent) |
+|                     Batches: 1  Memory Usage: 97kB                                                                                                                                                    |
+|                     Buffers: shared hit=1303                                                                                                                                                          |
+|                     Worker 0:  Batches: 1  Memory Usage: 97kB                                                                                                                                         |
+|                     Worker 1:  Batches: 1  Memory Usage: 97kB                                                                                                                                         |
+|                     Worker 2:  Batches: 1  Memory Usage: 97kB                                                                                                                                         |
+|                     Worker 3:  Batches: 1  Memory Usage: 97kB                                                                                                                                         |
+|                     ->  Parallel Seq Scan on bench_ticket_clicks (actual time=0.075..40.258 rows=5000.20 loops=5)                                                                                     |
+|                           Filter: (NOT mihou_ua_is_bot(user_agent))                                                                                                                                   |
+|                           Rows Removed by Filter: 5000                                                                                                                                                |
+|                           Buffers: shared hit=1303                                                                                                                                                    |
+| Planning Time: 0.085 ms                                                                                                                                                                               |
+| Execution Time: 47.439 ms                                                                                                                                                                             |
++-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+(26 rows)
+
+DROP TABLE
+COMMIT

@@ -1,11 +1,11 @@
 ---
-title: "技術小說：PostgreSQL 19 台灣實戰十三部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全十三部共 157 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+title: "技術小說：PostgreSQL 19 台灣實戰十四部曲"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全十四部共 169 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
 
-十三間不同產業的台灣企業與團隊、十三場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
+十四間不同產業的台灣企業與團隊、十四場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
 
 ### [第一部：島嶼百貨的最後一個中秋](/novel/island-mall/)
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
@@ -58,3 +58,7 @@ ShowToc: false
 ### [第十三部：欄位裡的兩張臉](/novel/shuilu-two-faces-in-the-column/)
 一張每週照常整理的會員名單、一疊月結時對不起來的供應商請款單，和幾支越寫越多的外部檢查小程式。沒有人催促，也沒有截止日，只是同一個號碼在不同表格裡，始終長著兩張不同的臉。
 - 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-shuilu-two-faces-in-the-column-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-shuilu-two-faces-in-the-column-results.txt)
+
+### [第十四部：網址後面的那條尾巴](/novel/mihou-the-tail-after-the-url/)
+一場剛開賣的港邊音樂祭、幾份讓樂團經紀人與市集攤主各自看傻眼的流量報表，和資料夾裡越積越多的臨時小程式。明明都在同一座資料庫裡，網址後面的那條尾巴，卻總讓人抓不住原本的模樣。
+- 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-mihou-the-tail-after-the-url-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-mihou-the-tail-after-the-url-results.txt)
