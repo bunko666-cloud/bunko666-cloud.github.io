@@ -6,6 +6,13 @@ hideMeta: true
 ShowToc: false
 ---
 
+### 八色鳥（`baseniao`）— PostgreSQL 19 純 Rust 記憶體內 SVG／PNG 繪圖擴充套件（16 支純函式 × 16 套八色鳥／現代／日系配色主題）
+
+- **GitHub**：[bunko666-cloud/baseniao](https://github.com/bunko666-cloud/baseniao)（`v0.1.0`）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 14 號成員（系列累計 14 款）。刻意採純 Rust 原生架構（`pgrx 0.19.5` + `resvg`／`tiny-skia` + 內嵌 DejaVu Sans Regular & Bold 字型，單一 `8.8 MiB` `.so` 零外部 C 與系統字型依賴），無 PL/pgSQL 可攜版。提供 16 支 `IMMUTABLE STRICT PARALLEL SAFE` 純函式（12 類 SVG 圖表：折線、多序列折線、長條、分組／堆疊長條、散佈含 OLS 迴歸與 R²、直方圖、箱型圖、熱力圖、轉換漏斗、圓餅／甜甜圈、Sparkline、時間軸＋PNG 2x 光柵化、Data URI、主題查詢）與 16 套配色主題（4 套八色鳥羽色、6 套 Seaborn／科學配色、6 套日系美學）；通過 PG 19.0 18/18 驗證組、`GENERATED ALWAYS AS (...) STORED` 與 5,000 條 Sparkline 4 Workers 平行查詢 10.422 ms 實測。
+- **專文介紹**：[八色鳥 baseniao 0.1.0：純 Rust PostgreSQL 19 記憶體內繪圖擴充（SVG／PNG 雙軌、16 套八色鳥與日系／現代配色主題）](/posts/baseniao-pg19-pure-rust-svg-png-charting/)
+
+---
 ### 台灣獼猴（`mihou`）— PostgreSQL 19 URL／UTM 行銷歸因、台灣與國際網域及 User-Agent 解析、Snowflake／ULID／UUIDv7 識別碼解碼擴充套件
 
 - **GitHub**：[bunko666-cloud/mihou](https://github.com/bunko666-cloud/mihou)（`v0.1.0`）
