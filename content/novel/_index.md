@@ -71,6 +71,10 @@ ShowToc: false
 一間大肚山腳下的環境檢測實驗室、每月湧入收件匣的上百份校正證書與檢驗附表，以及幾支在伺服器與資料夾之間來回搬運檔案的外部腳本。數字明明都穩穩躺在資料庫裡，可一旦成了紙面上的 PDF，那些藏在頁面背後的印記，卻總讓人多繞上好幾圈。
 - 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-lingjiaoxiao-marks-behind-the-paper-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-lingjiaoxiao-marks-behind-the-paper-results.txt)
 
+### [第十七部：同一根枝頭上的兩首歌](/novel/huamei-zhuhuan-two-songs-one-branch/)
+一座由台北與蘇州工程師志工共同維護的華文開源技術書房、幾千篇橫跨資料庫、作業系統、晶片與機器學習的排錯手記，以及幾支在論壇建議下越補越厚的外部轉換與同步腳本。沒有誰催著上線，也沒有誰想改變誰的習慣，只是明明住在同一座資料庫裡，兩邊讀者打下自己最熟悉的字眼時，卻總有一半的好文章靜靜沉在搜尋結果之外。
+- 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-huamei-zhuhuan-two-songs-one-branch-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-huamei-zhuhuan-two-songs-one-branch-results.txt)
+
 ### 番外篇：四張工單，一個下午（互動問答特輯）
 一個週日下午，線上技術頻道裡接連跳出四張工單，謙哥與 RustBoy 在對話串裡現場回覆，用同一個下午把兩套新版本的本事一次聊完。
 - 互動問答特輯，單頁閱讀 ｜ [開始閱讀](/novel/v020-rustboy-live-qa/)

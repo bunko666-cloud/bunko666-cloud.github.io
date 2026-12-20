@@ -1,0 +1,127 @@
+Timing is on.
+Pager usage is off.
+psql:/workspace/2026/12/20/novel17/results/pg19-huamei-zhuhuan-two-songs-one-branch-repro.sql:8: NOTICE:  drop cascades to 2 other objects
+DETAIL:  drop cascades to table shanhai_kb.articles
+drop cascades to table shanhai_kb.articles_5k
+DROP SCHEMA
+Time: 3.214 ms
+CREATE SCHEMA
+Time: 0.230 ms
+SET
+Time: 0.042 ms
+psql:/workspace/2026/12/20/novel17/results/pg19-huamei-zhuhuan-two-songs-one-branch-repro.sql:12: NOTICE:  extension "huamei" already exists, skipping
+CREATE EXTENSION
+Time: 0.060 ms
+psql:/workspace/2026/12/20/novel17/results/pg19-huamei-zhuhuan-two-songs-one-branch-repro.sql:13: NOTICE:  extension "zhuhuan" already exists, skipping
+CREATE EXTENSION
+Time: 0.025 ms
+   ext   | total_funcs | immutable_funcs | parallel_safe_funcs 
+---------+-------------+-----------------+---------------------
+ huamei  |          22 |              22 |                  22
+ zhuhuan |          22 |              22 |                  22
+(2 rows)
+
+Time: 1.087 ms
+                         sample                         |                   naive_replace_bug                    |                     huamei_dag_safe                      |                   zhuhuan_roundtrip                    | exact_roundtrip 
+--------------------------------------------------------+--------------------------------------------------------+----------------------------------------------------------+--------------------------------------------------------+-----------------
+ 海内存知己，天涯若比邻                                 | 海記憶體知己，天涯若比邻                               | 海內存知己，天涯若比鄰                                   | 海内存知己，天涯若比邻                                 | t
+ 国内存在不少问题，需要逐步改善                         | 国記憶體在不少问题，需要逐步改善                       | 國內存在不少問題，需要逐步改善                           | 国内存在不少问题，需要逐步改善                         | t
+ 日志里打印了一串数字和软件版本号                       | 日志里打印了一串數位和软件版本号                       | 日誌裡列印了一串數字和軟體版本號                         | 日志里打印了一串数字和软件版本号                       | t
+ 服务器内存不足导致内存泄漏，请检查句柄和套接字         | 服务器記憶體不足导致記憶體泄漏，请检查句柄和套接字     | 伺服器記憶體不足導致記憶體洩漏，請檢查控制代碼和通訊端   | 服务器内存不足导致内存泄漏，请检查句柄和套接字         | t
+ 算法的鲁棒性和朴素贝叶斯分类器在懒加载场景下的默认配置 | 算法的鲁棒性和朴素贝叶斯分类器在懒加载场景下的默认配置 | 演算法的強健性和單純貝氏分類器在延遲載入場景下的預設設定 | 算法的鲁棒性和朴素贝叶斯分类器在懒加载场景下的默认配置 | t
+(5 rows)
+
+Time: 405.609 ms
+ id |   domain   |                                  tw_out                                  | ok 
+----+------------+--------------------------------------------------------------------------+----
+  1 | translit   | 系統強健性不足導致通訊端阻塞和控制代碼泄漏，掛鉤函式在熱插拔時拋出斷言   | t
+  2 | ai_ml      | 單純貝氏與支援向量機在過擬合和梯度消失時的超參數調校與卷積神經網路       | t
+  3 | cloud      | 伺服器負載平衡經過反向代理與防火牆，容器鏡像在微服務叢集上完成漸進式發布 | t
+  4 | database   | 關聯式資料庫的主從複製與讀寫分離通過事務並發控制防止死結和臟讀           | t
+  5 | finance    | 上市公司稽核資產負債表與現金流量表，通過本益比和避險基金評估呆帳風險     | t
+  6 | medical    | 臨床試驗評估標靶治療與免疫療法，磁振造影配合核酸檢測追蹤基因定序結果     | t
+  7 | media      | 短影音博主最佳化影片剪輯解析度與影格率，通過精準投放提升私域流量點擊率   | t
+  8 | academic   | 量子糾纏與拓撲絕緣體的綜述論文經同儕審查後，在期刊影響因子榜單發表       | t
+  9 | idiom_trap | 海內存知己，天涯若比鄰；國內存在不少問題，一串數字不能說明全部           | t
+ 10 | daily      | 雷射印表機和隨身碟連上筆記型電腦，再用移動電源給智慧型手機充電           | t
+(10 rows)
+
+Time: 1.435 ms
+CREATE TABLE
+Time: 2.404 ms
+INSERT 0 8
+Time: 0.408 ms
+CREATE INDEX
+Time: 2.032 ms
+CREATE INDEX
+Time: 1.598 ms
+ id | author_city |                     title                      | bm25f_score |                                                                                                         snippet                                                                                                         
+----+-------------+------------------------------------------------+-------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  2 | 蘇州        | 高并发服务器内存泄漏与套接字句柄排查手记       |    185.4110 | 生產環境伺服器<mark>記憶體</mark>不足並觸發<mark>記憶體</mark><mark>洩</mark><mark>漏</mark>時，常伴隨<mark>通訊</mark><mark>端</mark>處於半關閉狀態與檔案<mark>控制代碼</mark>耗盡，建議在掛鉤函式中加入資源釋放斷言。
+  1 | 台北        | PostgreSQL 19 記憶體洩漏排查與控制代碼追蹤實務 |    172.5033 | 當後端服務在高併發下發生<mark>記憶體</mark><mark>洩</mark><mark>漏</mark>或<mark>通訊</mark><mark>端</mark>連線未釋放時，應先檢視作業系統的<mark>控制代碼</mark>上限與背景工作行程狀態。
+(2 rows)
+
+Time: 1.894 ms
+ id | author_city |                     title                      | bm25f_score |                                                                            snippet                                                                             
+----+-------------+------------------------------------------------+-------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+  4 | 蘇州        | 机器学习鲁棒性实践：朴素贝叶斯与特征懒加载优化 |    188.5630 | 针对中小规模数据集，采用<mark>朴素贝叶斯</mark>结合缺省正则化参数与特征<mark>懒加载</mark>，可以有效提升线上推理的<mark>鲁棒性</mark>并避免过拟合。
+  3 | 台北        | 提升推薦系統強健性：單純貝氏與過擬合抑制筆記   |    172.5468 | 在冷启动语料偏少的场景下，<mark>朴素</mark><mark>贝叶斯</mark>分类器搭配<mark>懒加载</mark>的默认特征权重，能显著改善模型<mark>鲁棒性</mark>并降低过拟合风险。
+(2 rows)
+
+Time: 1.412 ms
+CREATE TABLE
+Time: 2.019 ms
+INSERT 0 5000
+Time: 13.008 ms
+CREATE INDEX
+Time: 126.529 ms
+CREATE INDEX
+Time: 138.241 ms
+ANALYZE
+Time: 222.052 ms
+                                                                                      QUERY PLAN                                                                                      
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=51.87..51.88 rows=1 width=15) (actual time=3.334..3.336 rows=10.00 loops=1)
+   Buffers: shared hit=157 dirtied=1 written=1
+   ->  Sort  (cost=51.87..51.88 rows=1 width=15) (actual time=3.333..3.333 rows=10.00 loops=1)
+         Sort Key: (huamei_bm25_doc(huamei_s2tw(body), '記憶體洩漏 通訊端'::text, '24'::double precision, '{}'::jsonb)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=157 dirtied=1 written=1
+         ->  Bitmap Heap Scan on articles_5k  (cost=47.59..51.86 rows=1 width=15) (actual time=0.294..3.305 rows=100.00 loops=1)
+               Recheck Cond: (to_tsvector('simple'::regconfig, huamei_index_text(huamei_s2tw(body), '{}'::jsonb)) @@ '''記憶體'' & ''泄'' & ''漏'' & ''通訊'' & ''端'''::tsquery)
+               Heap Blocks: exact=72
+               Buffers: shared hit=154 dirtied=1 written=1
+               ->  Bitmap Index Scan on idx_5k_huamei  (cost=0.00..47.59 rows=1 width=0) (actual time=0.035..0.035 rows=100.00 loops=1)
+                     Index Cond: (to_tsvector('simple'::regconfig, huamei_index_text(huamei_s2tw(body), '{}'::jsonb)) @@ '''記憶體'' & ''泄'' & ''漏'' & ''通訊'' & ''端'''::tsquery)
+                     Index Searches: 1
+                     Buffers: shared hit=11
+ Planning:
+   Buffers: shared hit=48
+ Planning Time: 0.364 ms
+ Execution Time: 3.377 ms
+(18 rows)
+
+Time: 4.166 ms
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=29.08..29.08 rows=2 width=15) (actual time=1.928..1.929 rows=10.00 loops=1)
+   Buffers: shared hit=77
+   ->  Sort  (cost=29.08..29.08 rows=2 width=15) (actual time=1.927..1.928 rows=10.00 loops=1)
+         Sort Key: (zhuhuan_bm25_doc(zhuhuan_tw2s(body), '内存泄漏 套接字'::text, '24'::double precision, '{}'::jsonb)) DESC
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=77
+         ->  Bitmap Heap Scan on articles_5k  (cost=21.52..29.07 rows=2 width=15) (actual time=0.087..1.911 rows=100.00 loops=1)
+               Recheck Cond: (to_tsvector('simple'::regconfig, zhuhuan_index_text(zhuhuan_tw2s(body), '{}'::jsonb)) @@ '''内存泄漏'' & ''套接字'''::tsquery)
+               Heap Blocks: exact=72
+               Buffers: shared hit=77
+               ->  Bitmap Index Scan on idx_5k_zhuhuan  (cost=0.00..21.52 rows=2 width=0) (actual time=0.018..0.018 rows=100.00 loops=1)
+                     Index Cond: (to_tsvector('simple'::regconfig, zhuhuan_index_text(zhuhuan_tw2s(body), '{}'::jsonb)) @@ '''内存泄漏'' & ''套接字'''::tsquery)
+                     Index Searches: 1
+                     Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.153 ms
+ Execution Time: 1.955 ms
+(18 rows)
+
+Time: 2.337 ms
