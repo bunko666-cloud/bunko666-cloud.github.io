@@ -70,3 +70,7 @@ ShowToc: false
 ### [第十六部：紙背後的印記](/novel/lingjiaoxiao-marks-behind-the-paper/)
 一間大肚山腳下的環境檢測實驗室、每月湧入收件匣的上百份校正證書與檢驗附表，以及幾支在伺服器與資料夾之間來回搬運檔案的外部腳本。數字明明都穩穩躺在資料庫裡，可一旦成了紙面上的 PDF，那些藏在頁面背後的印記，卻總讓人多繞上好幾圈。
 - 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-lingjiaoxiao-marks-behind-the-paper-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-lingjiaoxiao-marks-behind-the-paper-results.txt)
+
+### 番外篇：四張工單，一個下午（互動問答特輯）
+一個週日下午，線上技術頻道裡接連跳出四張工單，謙哥與 RustBoy 在對話串裡現場回覆，用同一個下午把兩套新版本的本事一次聊完。
+- 互動問答特輯，單頁閱讀 ｜ [開始閱讀](/novel/v020-rustboy-live-qa/)
