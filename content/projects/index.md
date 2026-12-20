@@ -6,6 +6,16 @@ hideMeta: true
 ShowToc: false
 ---
 
+### 領角鴞（`lingjiaoxiao`）— PostgreSQL 19 純 Rust 記憶體內 PDF 解析、文字清洗、去浮水印與原生成頁擴充套件（16 支純函式 × `baseniao` 圖表直出整合）
+
+![領角鴞 lingjiaoxiao Logo](/images/lingjiaoxiao-logo.jpg)
+
+- **GitHub**：[bunko666-cloud/lingjiaoxiao](https://github.com/bunko666-cloud/lingjiaoxiao)（[v0.1.0 Release](https://github.com/bunko666-cloud/lingjiaoxiao/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 15 號成員（系列累計 15 款）。比照第 14 號成員八色鳥 `baseniao`，刻意採純 Rust 原生架構（`pgrx 0.19.5` + `lopdf` + `png` + `flate2` + `sha2`，零外部 C 函式庫依賴），無 PL/pgSQL 可攜版。提供 16 支 `IMMUTABLE STRICT PARALLEL SAFE` 純函式，涵蓋 PDF 體檢與純掃描頁偵測、文字清洗與鍵值擷取、浮水印偵測與物件樹移除、Metadata 淨化、切頁合併，以及原生文字／表格／多節報表成頁與 SHA-256 戳記；可直接與八色鳥 `baseniao` 串接，單條 SQL 將 `okabe_ito`／`viridis` PNG 圖表嵌入 PDF 輸出。通過 PG 19.0 8/8 核心驗證組、`GENERATED ALWAYS AS (...) STORED` 與 1,000 份 PDF 4 Workers 平行查詢 33.183 ms（對比單工 114.994 ms）實測。
+- **專文介紹**：[領角鴞 lingjiaoxiao 0.1.0：純 Rust PostgreSQL 19 記憶體內 PDF 解析、去浮水印、淨化與原生成頁擴充](/posts/lingjiaoxiao-pg19-pure-rust-pdf-pipeline/)
+
+---
+
 ### 八色鳥（`baseniao`）— PostgreSQL 19 純 Rust 記憶體內 SVG／PNG 繪圖擴充套件（16 支純函式 × 16 套八色鳥／現代／日系配色主題）
 
 - **GitHub**：[bunko666-cloud/baseniao](https://github.com/bunko666-cloud/baseniao)（`v0.1.0`）
