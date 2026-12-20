@@ -1,15 +1,15 @@
 ---
-title: "台灣畫眉 huamei 0.2.0：純台灣語料 Rust PostgreSQL 19 繁體中文斷詞、原生 GIN 全文檢索、Okapi BM25F 與獨立 CLI"
+title: "台灣畫眉 huamei 0.2.1：純台灣語料 Rust PostgreSQL 19 繁體中文斷詞、原生 GIN 全文檢索、Okapi BM25F 與獨立 CLI"
 date: 2026-12-20T18:20:00+08:00
 draft: false
 tags: ["PostgreSQL 19", "Rust", "pgrx", "繁體中文斷詞", "GIN", "BM25", "台灣畫眉", "huamei"]
 categories: ["台灣野生動物系列"]
-description: "100% 零 自建零 OpenCC Unihan 引擎，以國家教育研究院官方詞頻表、Unicode 18.0.0 Unihan 與 DAG 分詞邊界感知兩岸慣用語引擎打造純台灣繁體中文全文檢索擴充 huamei 0.2.0，提供 22 支 IMMUTABLE / PARALLEL SAFE 函式與 2.4 MiB 獨立 CLI。"
+description: "100% 零 自建零 OpenCC Unihan 引擎，以國家教育研究院官方詞頻表、Unicode 18.0.0 Unihan 與 DAG 分詞邊界感知兩岸慣用語引擎打造純台灣繁體中文全文檢索擴充 huamei 0.2.1，提供 22 支 IMMUTABLE / PARALLEL SAFE 函式與 2.4 MiB 獨立 CLI。"
 ---
 
 PostgreSQL 內建的 `tsvector` 與 GIN 倒排索引對英文與歐陸語系表現極佳，但遇到台灣繁體中文長句時，少了詞彙邊界就會整段黏在一起，讓全文檢索與精準排序無從著手。過去常見的做法是把資料搬出資料庫，交給外部搜尋引擎或應用層腳本分詞再寫回，不只增加網路往返與同步延遲，也破壞了單一資料源的一致性。
 
-**台灣畫眉（`huamei`）0.2.0** 是台灣野生動物系列的第 16 號 PostgreSQL 19 純 Rust 擴充套件。從設計第一天起，`huamei` 就以**純台灣在地化語料**為核心，直接把分詞、簡繁與兩岸慣用語對齊、原生 GIN 橋接、Okapi BM25 / BM25F 精排與 `<mark>` 摘要高亮全部搬進 PostgreSQL 記憶體內執行，並以同一份核心函式庫編譯出零依賴的獨立命令列工具。
+**台灣畫眉（`huamei`）0.2.1** 是台灣野生動物系列的第 16 號 PostgreSQL 19 純 Rust 擴充套件。從設計第一天起，`huamei` 就以**純台灣在地化語料**為核心，直接把分詞、簡繁與兩岸慣用語對齊、原生 GIN 橋接、Okapi BM25 / BM25F 精排與 `<mark>` 摘要高亮全部搬進 PostgreSQL 記憶體內執行，並以同一份核心函式庫編譯出零依賴的獨立命令列工具。
 
 ## 純台灣官方與開源語料內嵌設計
 
@@ -92,4 +92,4 @@ SELECT huamei_bm25f_doc(
 ## 取得原始碼與預編譯 CLI
 
 - GitHub 專案頁：[bunko666-cloud/huamei](https://github.com/bunko666-cloud/huamei)
-- 預編譯 CLI（Linux x86_64、macOS ARM64、macOS x86_64 與 `SHA256SUMS.txt`）：[huamei v0.2.0 Release](https://github.com/bunko666-cloud/huamei/releases/tag/v0.2.0)
+- 預編譯 CLI（Linux x86_64、macOS ARM64、macOS x86_64 與 `SHA256SUMS.txt`）：[huamei v0.2.1 Release](https://github.com/bunko666-cloud/huamei/releases/tag/v0.2.1)
