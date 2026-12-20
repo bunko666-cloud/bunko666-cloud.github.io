@@ -1,13 +1,13 @@
 ---
-title: "朱䴉 zhuhuan 0.1.0：純 Rust PostgreSQL 19 簡體中文斷詞、清華 THUOCL 11 領域詞庫、原生 GIN 與 Okapi BM25F"
+title: "朱䴉 zhuhuan 0.2.0：純 Rust PostgreSQL 19 簡體中文斷詞、清華 THUOCL 11 領域詞庫、原生 GIN 與 Okapi BM25F"
 date: 2026-12-20T19:20:00+08:00
 draft: false
 tags: ["PostgreSQL 19", "Rust", "pgrx", "簡體中文斷詞", "GIN", "BM25", "朱䴉", "zhuhuan"]
 categories: ["野生動物系列"]
-description: "為提高繁簡各自語系的斷詞與檢索正確性，與台灣畫眉 huamei 互為鏡像的簡體中文純 Rust PG 19 擴充朱䴉 zhuhuan 0.1.0，整合 jieba 與清華 THUOCL 共 475,840 詞與 22 支純函式。"
+description: "為提高繁簡各自語系的斷詞與檢索正確性，與台灣畫眉 huamei 互為鏡像的簡體中文純 Rust PG 19 擴充朱䴉 zhuhuan 0.2.0，整合 jieba 與清華 THUOCL 共 475,840 詞與 22 支純函式。"
 ---
 
-為了讓繁體中文與簡體中文在全文檢索中都維持最高正確性、避免詞頻與兩岸慣用語互相稀釋，我們在[台灣畫眉 `huamei` 0.1.0](/posts/huamei-pg19-tw-chinese-tokenizer-bm25/)（純台灣繁體語料）之外，同步推出以簡體中文為核心的姊妹擴充——**朱䴉（`zhuhuan`）0.1.0**。兩者共享同一套純 Rust `IMMUTABLE` / `PARALLEL SAFE` 架構，但各自保有純淨的語料庫與同義詞表，一繁一簡、雙鳥並進。
+為了讓繁體中文與簡體中文在全文檢索中都維持最高正確性、避免詞頻與兩岸慣用語互相稀釋，我們在[台灣畫眉 `huamei` 0.2.0](/posts/huamei-pg19-tw-chinese-tokenizer-bm25/)（純台灣繁體語料）之外，同步推出以簡體中文為核心的姊妹擴充——**朱䴉（`zhuhuan`）0.2.0**。兩者共享同一套純 Rust `IMMUTABLE` / `PARALLEL SAFE` 架構，但各自保有純淨的語料庫與同義詞表，一繁一簡、雙鳥並進。
 
 ## 三大寬鬆開源簡體中文語料融合（100% MIT / Apache-2.0）
 
@@ -16,14 +16,13 @@ description: "為提高繁簡各自語系的斷詞與檢索正確性，與台灣
 - **簡體中文核心與領域詞頻詞典（`sc_dict.tsv.gz`，2.61 MiB，475,840 筆）**：
   - **`fxsjy/jieba`（MIT）**：納入 349,046 筆通用簡體中文基礎詞彙與詞頻權重。
   - **`thunlp/THUOCL` 清華大學開放中文詞庫（MIT）**：完整融合 IT、財經、法律、醫學、地名、成語、汽車、飲食、歷史名人、詩詞、動物共 11 大領域詞表，新增 126,788 筆專業領域詞並強化 28,951 筆高頻詞權重。
-- **OpenCC 繁轉簡與台灣→大陸慣用語對齊（Apache-2.0）**：內嵌 `TSPhrases`（498 筆）、`TSCharacters`（3,221 筆）、`TWPhrasesRev` 與 `TWVariantsRevPhrases`（1,986 筆）以及 `TWVariants`（38 筆）：
-  - `zhuhuan_t2s('臺灣數據庫的全文檢索')` 輸出 `台湾数据库的全文检索`
-  - `zhuhuan_tw2s('軟體資料庫記憶體伺服器網路資訊')` 輸出 `软件数据库内存服务器网络信息`
-  - 內建大陸高頻同義詞組（如「电脑／计算机／微机」、「手机／移动电话」、「医保／医疗保险」、「快递／速递」、「高铁／高速铁路」）。
+- **100% 零 自建零 OpenCC Unihan 引擎 的 Unicode 18.0.0 Unihan ＋ 語料驅動 1 對多消歧 ＋ DAG 分詞邊界感知繁→簡引擎**：完全自主生成（附可重現腳本 `scripts/build_tables.py`），包含 6,884 組 Unihan 單字對照、2,815 筆由簡體語料統計自動萃取的 1 對多歧義詞組與 137 筆兩岸雙向慣用語（只在 DAG 斷詞邊界替換，杜絕跨詞誤殺）：
+  - `zhuhuan_tw2s('伺服器記憶體不足導致記憶體洩漏，海內存知己，天涯若比鄰')` 輸出 `服务器内存不足导致内存泄漏，海内存知己，天涯若比邻`
+  - 與 `huamei_s2tw` 雙向串接通過 14 段涵蓋成語、1 對多歧義、工程詞、生活詞、地名與法政醫護的實測句 **14 / 14 逐字零誤差往返（Round-trip）**。
 
 ## 三 Crate 工作區與 22 支純函式
 
-- `zhuhuan-core`：DAG Viterbi 動態規劃分詞（`accurate` / `search` / `full` 與 `custom_dict`）、OpenCC T2S/TW2S 正規化、同義詞展開、Okapi BM25 / 多欄位加權 BM25F / 逐詞得分解釋與保留原始偏移量的 `<mark>` 高亮摘要。
+- `zhuhuan-core`：DAG Viterbi 動態規劃分詞（`accurate` / `search` / `full` 與 `custom_dict`）、零 自建零 OpenCC Unihan 引擎 Unihan ＋ DAG 分詞邊界感知 T2S/TW2S 正規化、同義詞展開、Okapi BM25 / 多欄位加權 BM25F / 逐詞得分解釋與保留原始偏移量的 `<mark>` 高亮摘要。
 - `zhuhuan-pg`：編譯為 `zhuhuan.so`（6.6 MiB），提供 **22 / 22 支 `IMMUTABLE`、`PARALLEL SAFE`、`STRICT`** 函式，與 `huamei` 介面完全鏡像對稱（`zhuhuan_normalize`、`zhuhuan_t2s`、`zhuhuan_tw2s`、`zhuhuan_to_tsvector_weighted`、`zhuhuan_bm25f_doc`、`zhuhuan_bm25_explain` 等）。
 - `zhuhuan-cli`：單一可執行檔 `zhuhuan`（4.2 MiB），不需資料庫即可在終端機直接進行簡體目錄 BM25 檢索、分詞與繁簡轉換。
 
@@ -62,4 +61,4 @@ SELECT zhuhuan_bm25f_doc(
 ## 取得原始碼與預編譯 CLI
 
 - GitHub 專案頁：[bunko666-cloud/zhuhuan](https://github.com/bunko666-cloud/zhuhuan)
-- 預編譯 CLI（Linux x86_64、macOS ARM64、macOS x86_64 與 `SHA256SUMS.txt`）：[zhuhuan v0.1.0 Release](https://github.com/bunko666-cloud/zhuhuan/releases/tag/v0.1.0)
+- 預編譯 CLI（Linux x86_64、macOS ARM64、macOS x86_64 與 `SHA256SUMS.txt`）：[zhuhuan v0.2.0 Release](https://github.com/bunko666-cloud/zhuhuan/releases/tag/v0.2.0)
