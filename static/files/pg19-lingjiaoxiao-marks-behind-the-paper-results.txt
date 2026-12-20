@@ -1,0 +1,336 @@
+Pager usage is off.
+Timing is on.
+CREATE EXTENSION
+Time: 2.564 ms
+CREATE EXTENSION
+Time: 1.599 ms
+CREATE EXTENSION
+Time: 1.159 ms
+CREATE EXTENSION
+Time: 0.952 ms
+=== SCENARIO 1: EXTENSION VERSIONS & CATALOG CONTRACT ===
+BEGIN
+Time: 0.028 ms
+SET
+Time: 0.033 ms
+SET
+Time: 0.019 ms
+   extname    | extversion 
+--------------+------------
+ baibixin     | 0.1.0
+ baseniao     | 0.1.0
+ lingjiaoxiao | 0.1.1
+ shuilu       | 0.1.0
+(4 rows)
+
+Time: 0.486 ms
+ total_functions | immutable_cnt | parallel_safe_cnt | strict_cnt 
+-----------------+---------------+-------------------+------------
+              16 |            16 |                16 |         16
+(1 row)
+
+Time: 0.468 ms
+COMMIT
+Time: 0.030 ms
+=== SCENARIO 2: INCOMING PDF TRIAGE (TEXT VS SCAN-ONLY) ===
+BEGIN
+Time: 0.017 ms
+SET
+Time: 0.022 ms
+SET
+Time: 0.017 ms
+CREATE TABLE
+Time: 1.186 ms
+INSERT 0 2
+Time: 32.783 ms
+    doc_id     |      category       | bytes | pages | scan_only_pages | ocr_recommended_pages | font_count |                                                                                  scan_detail                                                                                   
+---------------+---------------------+-------+-------+-----------------+-----------------------+------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ CAL-2026-001  | digital_calibration |  1282 | 1     |               0 |                     0 |          3 | {"pages": [{"page": 1, "text_chars": 180, "image_count": 0, "is_scan_only": false, "recommend_ocr": false}], "page_count": 1, "scan_only_count": 0, "recommend_ocr_pages": []}
+ SCAN-2026-002 | scanned_sheet       | 21733 | 1     |               0 |                     1 |          3 | {"pages": [{"page": 1, "text_chars": 7, "image_count": 1, "is_scan_only": false, "recommend_ocr": true}], "page_count": 1, "scan_only_count": 0, "recommend_ocr_pages": [1]}
+(2 rows)
+
+Time: 1.376 ms
+COMMIT
+Time: 0.142 ms
+=== SCENARIO 3: WATERMARK DETECTION & STRIPPING ===
+BEGIN
+Time: 0.038 ms
+SET
+Time: 0.025 ms
+SET
+Time: 0.017 ms
+ wm_bytes | stripped_bytes | has_wm_before | has_wm_after | body_preserved | watermark_removed 
+----------+----------------+---------------+--------------+----------------+-------------------
+     1777 |           1393 |               |              | t              | t
+(1 row)
+
+Time: 2.279 ms
+COMMIT
+Time: 0.040 ms
+=== SCENARIO 4: METADATA SANITIZATION ===
+BEGIN
+Time: 0.017 ms
+SET
+Time: 0.026 ms
+SET
+Time: 0.018 ms
+                                                          metadata_before                                                          |                                   metadata_after                                    | raw_bytes | safe_bytes | text_unchanged 
+-----------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------+-----------+------------+----------------
+ {"title": "Client Confidential Water Report", "author": null, "creator": null, "subject": null, "producer": "lingjiaoxiao 0.1.0"} | {"title": null, "author": null, "creator": null, "subject": null, "producer": null} |      1204 |       1094 | t
+(1 row)
+
+Time: 0.954 ms
+COMMIT
+Time: 0.030 ms
+=== SCENARIO 5: GENERATED COLUMN + KV EXTRACT + SHUILU UBN VALIDATION ===
+BEGIN
+Time: 0.017 ms
+SET
+Time: 0.020 ms
+SET
+Time: 0.017 ms
+CREATE TABLE
+Time: 0.964 ms
+CREATE INDEX
+Time: 0.282 ms
+INSERT 0 3
+Time: 0.890 ms
+ doc_id  | client_ubn | ubn_valid | instrument_id |  batch_no  
+---------+------------+-----------+---------------+------------
+ DOC-101 | 24536806   | t         | GC-MS-02      | B-2026-11A
+ DOC-102 | 53212539   | t         | ICP-MS-04     | B-2026-11B
+ DOC-103 | 12345671   | t         | IC-01         | B-2026-11C
+(3 rows)
+
+Time: 1.094 ms
+COMMIT
+Time: 0.147 ms
+=== SCENARIO 6: BAIBIXIN x BASENIAO x LINGJIAOXIAO SINGLE-SQL REPORT ===
+BEGIN
+Time: 0.033 ms
+SET
+Time: 0.024 ms
+SET
+Time: 0.018 ms
+ masked_name | masked_phone |      masked_email       | client_ubn_ok | trend_png_bytes | heatmap_png_bytes | pdf_bytes | page_count |                           sha256_run1                            | deterministic_identical 
+-------------+--------------+-------------------------+---------------+-----------------+-------------------+-----------+------------+------------------------------------------------------------------+-------------------------
+ 蔡○珊       | 0912-***-678 | pe***@chengguang-lab.tw | t             |          141545 |            150944 |     86725 | 2          | a9c5469d6763aaecb62760151aa098be77cd1fc164d576796c44af3ae3275fc8 | t
+(1 row)
+
+Time: 362.590 ms
+COMMIT
+Time: 0.077 ms
+=== SCENARIO 7: PARALLEL QUERY BENCHMARK (1,000 PDFs) ===
+CREATE TABLE
+Time: 1.502 ms
+INSERT 0 1000
+Time: 112.050 ms
+ANALYZE
+Time: 1.532 ms
+--- 7A: Single-Worker Baseline (max_parallel_workers_per_gather = 0) ---
+BEGIN
+Time: 0.039 ms
+SET
+Time: 0.037 ms
+SET
+Time: 0.022 ms
+SET
+Time: 0.034 ms
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=282.50..282.51 rows=1 width=24) (actual time=217.280..217.282 rows=1.00 loops=1)
+   Buffers: shared hit=250
+   ->  Seq Scan on bench_pdfs  (cost=0.00..260.00 rows=1000 width=1704) (actual time=0.005..0.315 rows=1000.00 loops=1)
+         Buffers: shared hit=250
+ Planning:
+   Buffers: shared hit=17
+ Planning Time: 0.117 ms
+ Execution Time: 217.311 ms
+(8 rows)
+
+Time: 217.621 ms
+COMMIT
+Time: 0.054 ms
+--- 7B: 4 Parallel Workers (max_parallel_workers_per_gather = 4) ---
+BEGIN
+Time: 0.019 ms
+SET
+Time: 0.035 ms
+SET
+Time: 0.019 ms
+SET
+Time: 0.020 ms
+SET
+Time: 0.027 ms
+SET
+Time: 0.018 ms
+SET
+Time: 0.017 ms
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=258.16..258.17 rows=1 width=24) (actual time=48.806..51.305 rows=1.00 loops=1)
+   Buffers: shared hit=250
+   ->  Gather  (cost=258.12..258.13 rows=4 width=24) (actual time=48.638..51.299 rows=5.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=250
+         ->  Partial Aggregate  (cost=258.12..258.13 rows=1 width=24) (actual time=43.360..43.361 rows=1.00 loops=5)
+               Buffers: shared hit=250
+               ->  Parallel Seq Scan on bench_pdfs  (cost=0.00..252.50 rows=250 width=1704) (actual time=0.006..0.164 rows=200.00 loops=5)
+                     Buffers: shared hit=250
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.089 ms
+ Execution Time: 51.332 ms
+(14 rows)
+
+Time: 51.586 ms
+COMMIT
+Time: 0.049 ms
+DROP TABLE
+Time: 1.602 ms
+
+=== SCENARIO 8: STANDALONE LINGJIAOXIAO CLI BATCH & SHA-256 BIT-IDENTITY ===
+--- CLI version ---
+lingjiaoxiao 0.1.1
+--- CLI batch strip-watermarks (--recursive --jobs 4 --continue-on-error true) ---
+{
+  "action": "strip-watermarks",
+  "elapsed_ms": 1,
+  "failed": 1,
+  "files": [
+    {
+      "bytes_in": 1657,
+      "bytes_out": 1283,
+      "elapsed_ms": 0,
+      "input": "2026-Q3/taichung/tc_001.pdf",
+      "output": "/workspace/2026/12/20/book16/tmp/cli_archive/stripped/2026-Q3/taichung/tc_001.pdf",
+      "status": "ok"
+    },
+    {
+      "bytes_in": 1658,
+      "bytes_out": 1284,
+      "elapsed_ms": 0,
+      "input": "2026-Q3/taichung/tc_002.pdf",
+      "output": "/workspace/2026/12/20/book16/tmp/cli_archive/stripped/2026-Q3/taichung/tc_002.pdf",
+      "status": "ok"
+    },
+    {
+      "bytes_in": 1657,
+      "bytes_out": 1283,
+      "elapsed_ms": 0,
+      "input": "2026-Q3/taichung/tc_003.pdf",
+      "output": "/workspace/2026/12/20/book16/tmp/cli_archive/stripped/2026-Q3/taichung/tc_003.pdf",
+      "status": "ok"
+    },
+    {
+      "bytes_in": 1657,
+      "bytes_out": 1283,
+      "elapsed_ms": 0,
+      "input": "2026-Q4/changhua/ch_001.pdf",
+      "output": "/workspace/2026/12/20/book16/tmp/cli_archive/stripped/2026-Q4/changhua/ch_001.pdf",
+      "status": "ok"
+    },
+    {
+      "bytes_in": 1656,
+      "bytes_out": 1282,
+      "elapsed_ms": 0,
+      "input": "2026-Q4/changhua/ch_002.pdf",
+      "output": "/workspace/2026/12/20/book16/tmp/cli_archive/stripped/2026-Q4/changhua/ch_002.pdf",
+      "status": "ok"
+    },
+    {
+      "bytes_in": 1657,
+      "bytes_out": 1282,
+      "elapsed_ms": 0,
+      "input": "2026-Q4/changhua/ch_003.pdf",
+      "output": "/workspace/2026/12/20/book16/tmp/cli_archive/stripped/2026-Q4/changhua/ch_003.pdf",
+      "status": "ok"
+    },
+    {
+      "elapsed_ms": 0,
+      "error": "lingjiaoxiao: invalid PDF: missing %PDF- header signature",
+      "input": "2026-Q4/changhua/corrupt_broken.pdf",
+      "output": "/workspace/2026/12/20/book16/tmp/cli_archive/stripped/2026-Q4/changhua/corrupt_broken.pdf",
+      "status": "error"
+    }
+  ],
+  "input_dir": "/workspace/2026/12/20/book16/tmp/cli_archive/incoming",
+  "jobs": 4,
+  "output_dir": "/workspace/2026/12/20/book16/tmp/cli_archive/stripped",
+  "recursive": true,
+  "succeeded": 6,
+  "total": 7
+}
+--- CLI batch sanitize (--recursive --jobs 4) ---
+{
+  "action": "sanitize",
+  "elapsed_ms": 0,
+  "failed": 0,
+  "files": [
+    {
+      "bytes_in": 1283,
+      "bytes_out": 1186,
+      "elapsed_ms": 0,
+      "input": "2026-Q3/taichung/tc_001.pdf",
+      "output": "/workspace/2026/12/20/book16/tmp/cli_archive/sanitized/2026-Q3/taichung/tc_001.pdf",
+      "status": "ok"
+    },
+    {
+      "bytes_in": 1284,
+      "bytes_out": 1187,
+      "elapsed_ms": 0,
+      "input": "2026-Q3/taichung/tc_002.pdf",
+      "output": "/workspace/2026/12/20/book16/tmp/cli_archive/sanitized/2026-Q3/taichung/tc_002.pdf",
+      "status": "ok"
+    },
+    {
+      "bytes_in": 1283,
+      "bytes_out": 1186,
+      "elapsed_ms": 0,
+      "input": "2026-Q3/taichung/tc_003.pdf",
+      "output": "/workspace/2026/12/20/book16/tmp/cli_archive/sanitized/2026-Q3/taichung/tc_003.pdf",
+      "status": "ok"
+    },
+    {
+      "bytes_in": 1283,
+      "bytes_out": 1186,
+      "elapsed_ms": 0,
+      "input": "2026-Q4/changhua/ch_001.pdf",
+      "output": "/workspace/2026/12/20/book16/tmp/cli_archive/sanitized/2026-Q4/changhua/ch_001.pdf",
+      "status": "ok"
+    },
+    {
+      "bytes_in": 1282,
+      "bytes_out": 1185,
+      "elapsed_ms": 0,
+      "input": "2026-Q4/changhua/ch_002.pdf",
+      "output": "/workspace/2026/12/20/book16/tmp/cli_archive/sanitized/2026-Q4/changhua/ch_002.pdf",
+      "status": "ok"
+    },
+    {
+      "bytes_in": 1282,
+      "bytes_out": 1185,
+      "elapsed_ms": 0,
+      "input": "2026-Q4/changhua/ch_003.pdf",
+      "output": "/workspace/2026/12/20/book16/tmp/cli_archive/sanitized/2026-Q4/changhua/ch_003.pdf",
+      "status": "ok"
+    }
+  ],
+  "input_dir": "/workspace/2026/12/20/book16/tmp/cli_archive/stripped",
+  "jobs": 4,
+  "output_dir": "/workspace/2026/12/20/book16/tmp/cli_archive/sanitized",
+  "recursive": true,
+  "succeeded": 6,
+  "total": 6
+}
+--- SHA-256 Bit-Identity Check (PG 19.0 vs standalone CLI) ---
+2026-Q3/taichung/tc_001.pdf | strip_match=YES | sanitize_match=YES | sha256=a17cd8967ea337bf...
+2026-Q3/taichung/tc_002.pdf | strip_match=YES | sanitize_match=YES | sha256=f51c0a5a9b325882...
+2026-Q3/taichung/tc_003.pdf | strip_match=YES | sanitize_match=YES | sha256=e19d4c96cb1cb926...
+2026-Q4/changhua/ch_001.pdf | strip_match=YES | sanitize_match=YES | sha256=b2716dc7c705cbfd...
+2026-Q4/changhua/ch_002.pdf | strip_match=YES | sanitize_match=YES | sha256=7b38093f4d34ac7a...
+2026-Q4/changhua/ch_003.pdf | strip_match=YES | sanitize_match=YES | sha256=b44b7d599a0c04fe...
+BIT_IDENTITY_SUMMARY: strip=6/6, sanitize=6/6
+--- CLI batch strip-watermarks 200 PDFs (--recursive --jobs 4) ---
+{'action': 'strip-watermarks', 'total': 200, 'succeeded': 200, 'failed': 0, 'elapsed_ms': 15}

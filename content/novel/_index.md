@@ -1,11 +1,11 @@
 ---
-title: "技術小說：PostgreSQL 19 台灣實戰十五部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全十五部共 181 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+title: "技術小說：PostgreSQL 19 台灣實戰十六部曲"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全十六部共 193 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
 
-十五間不同產業的台灣企業與團隊、十五場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
+十六間不同產業的台灣企業與團隊、十六場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
 
 ### [第一部：島嶼百貨的最後一個中秋](/novel/island-mall/)
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
@@ -66,3 +66,7 @@ ShowToc: false
 ### [第十五部：表裡長出來的顏色](/novel/baseniao-the-color-in-the-table/)
 六十家合作農場的週報、幾支在伺服器裡越養越重的繪圖腳本，和一張每次開會總要低頭對照數字表才看得懂的折線圖。沒有誰在身後催促，只是數字明明都在同一座資料庫裡，每次想把它變成顏色，卻總得繞上一大圈。
 - 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-baseniao-the-color-in-the-table-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-baseniao-the-color-in-the-table-results.txt)
+
+### [第十六部：紙背後的印記](/novel/lingjiaoxiao-marks-behind-the-paper/)
+一間大肚山腳下的環境檢測實驗室、每月湧入收件匣的上百份校正證書與檢驗附表，以及幾支在伺服器與資料夾之間來回搬運檔案的外部腳本。數字明明都穩穩躺在資料庫裡，可一旦成了紙面上的 PDF，那些藏在頁面背後的印記，卻總讓人多繞上好幾圈。
+- 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-lingjiaoxiao-marks-behind-the-paper-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-lingjiaoxiao-marks-behind-the-paper-results.txt)
