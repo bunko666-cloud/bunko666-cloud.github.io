@@ -1,6 +1,6 @@
 ---
 title: "台灣畫眉 huamei 0.1.0：純台灣語料 Rust PostgreSQL 19 繁體中文斷詞、原生 GIN 全文檢索、Okapi BM25F 與獨立 CLI"
-date: 2026-12-20T18:30:00+08:00
+date: 2026-12-20T18:20:00+08:00
 draft: false
 tags: ["PostgreSQL 19", "Rust", "pgrx", "繁體中文斷詞", "GIN", "BM25", "台灣畫眉", "huamei"]
 categories: ["台灣野生動物系列"]
