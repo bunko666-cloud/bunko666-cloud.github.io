@@ -189,8 +189,42 @@ CREATE TABLE pdf_archive (
   - **4/4 Parallel Workers**：**33.183 ms**（`Workers Planned: 4`、`Workers Launched: 4`、`shared hit=192`）
   - **單一 Worker 基準**：**114.994 ms**（平行加速約 **3.47 倍**）
 
+## v0.1.1 實戰補強與獨立 CLI（含 `batch` 批次目錄處理）
+
+發布 `0.1.0` 後，我們拿一份真實世界常見的 10 頁 RC4 128-bit 加密 PDF（含權限保護空密碼、斜向對角浮水印與自訂編碼子集字型）進 PostgreSQL 19.0 實測，順手補齊了三項實務關鍵細節，並把核心拆成零 `pgrx` 依賴的 `lingjiaoxiao-core`，正式推出獨立單檔 `lingjiaoxiao` CLI（含平行 `batch` 批次目錄模式）：
+
+1. **空密碼加密 PDF 自動解密**：許多商業出版或表單系統產出的 PDF 會加上限制列印／複製的權限密碼（使用者開啟密碼為空字串）。`0.1.1` 在載入時自動以空密碼解密物件樹與內容串流；真正需要使用者密碼才能開啟的檔案則維持乾淨報錯（SQLSTATE `22023` 或 CLI 錯誤）。
+2. **`/ToUnicode` CMap 與自訂 `/Encoding` 解碼**：完整解析子集嵌入字型的 `beginbfchar`／`beginbfrange` CMap 與 `/Differences`、MacRoman、WinAnsi 對應表，並清除 NUL 位元組以確保 PostgreSQL UTF-8 `text` 寫入安全。
+3. **多串流頁面安全 `Q\nQ` 序列化**：針對多段內容串流拼接與移除浮水印後的運算子重編碼補上安全空白分隔，確保重寫後的 PDF 在 Poppler（`pdftoppm`）與各式檢視器中零錯誤渲染。
+4. **共用純 Rust 核心與獨立 `lingjiaoxiao` CLI**：Workspace 拆為 `lingjiaoxiao-core`、`lingjiaoxiao-pg` 與 `lingjiaoxiao-cli` 三個 crate，本機終端機、CI 管線與 PostgreSQL 19.0 執行完全同一套純 Rust 核心（同一份 10 頁加密 PDF 實測 `strip-watermarks`、`sanitize`、`slice` 產出與 PG 19.0 達成 100% SHA-256 位元一致）。
+
+### 獨立 CLI 單檔管線與 `batch` 批次目錄處理
+
+```bash
+# 安裝獨立單檔 CLI（不需要 PostgreSQL 標頭檔）
+cargo install --path crates/lingjiaoxiao-cli
+
+# 單檔檢視、管線串接與去浮水印
+cat incoming.pdf | lingjiaoxiao inspect -
+lingjiaoxiao extract-text incoming.pdf -o incoming.txt
+lingjiaoxiao strip-watermarks incoming.pdf -o clean.pdf
+
+# 遞迴多核批次處理整個目錄，保留原本子目錄階層並輸出結構化 JSON 報表
+# 單一損毀檔會紀錄於 failed 而不中斷其餘有效檔案（另提供 --fail-fast）
+lingjiaoxiao batch strip-watermarks ./incoming \
+  --recursive \
+  --output-dir ./cleaned \
+  --jobs 4 \
+  --report-json ./strip_report.json
+
+# 批次擷取文字或批次壓上頁尾 SHA-256 存證章
+lingjiaoxiao batch extract-text ./incoming --recursive --output-dir ./texts --jobs 4
+lingjiaoxiao batch stamp ./cleaned --recursive --output-dir ./stamped \
+  --label "ARCHIVED" --position footer --include-sha256 --jobs 4
+```
+
 ## 開源專案連結
 
 - **GitHub 原始碼**：[bunko666-cloud/lingjiaoxiao](https://github.com/bunko666-cloud/lingjiaoxiao)
-- **Release**：[v0.1.0](https://github.com/bunko666-cloud/lingjiaoxiao/releases/tag/v0.1.0)
+- **Release**：[v0.1.1](https://github.com/bunko666-cloud/lingjiaoxiao/releases/tag/v0.1.1)（含獨立 `lingjiaoxiao` CLI 與 `batch` 批次目錄處理）
 - **搭配繪圖擴充**：[八色鳥 baseniao 0.1.0 專文介紹](/posts/baseniao-pg19-pure-rust-svg-png-charting/)
