@@ -6,6 +6,14 @@ hideMeta: true
 ShowToc: false
 ---
 
+### 朱䴉（`zhuhuan`）— PostgreSQL 19 純 Rust 簡體中文斷詞、清華 THUOCL 11 領域詞庫、原生 GIN 與 Okapi BM25F（22 支純函式 × 獨立多核 CLI）
+
+- **GitHub**：[bunko666-cloud/zhuhuan](https://github.com/bunko666-cloud/zhuhuan)（[v0.1.0 Release](https://github.com/bunko666-cloud/zhuhuan/releases/tag/v0.1.0)）
+- **定位**：與台灣畫眉（`huamei`）一繁一簡互為鏡像的純簡體中文 PostgreSQL 19 擴充（三層純 Rust 工作區：`zhuhuan-core` + `zhuhuan-pg` 6.6 MiB + 獨立 CLI 4.2 MiB，`pgrx 0.19.5`，零外部搜尋叢集與系統依賴）。100% 寬鬆開源語料（MIT／Apache-2.0），內嵌 `fxsjy/jieba` 與清華大學 `THUOCL` 11 大領域詞庫合併後的 475,840 筆簡體中文詞頻詞典（2.61 MiB gzip）以及 OpenCC `TSPhrases`／`TSCharacters`／`TWPhrasesRev` 繁轉簡與兩岸詞彙對齊表。提供 22 支全數 `IMMUTABLE` + `PARALLEL SAFE` + `STRICT` 純函式，涵蓋繁轉簡（`zhuhuan_t2s`）、台灣→大陸慣用語對齊（`zhuhuan_tw2s`）、DAG 三模式分詞、短語／鄰近度／前綴／同義詞 `tsquery`、多欄位加權 BM25F、逐詞得分解釋與原文位移無損 `<mark>` 摘要。PG 19.0 實測 5,000 筆 GIN + BM25 Top-10 精排 0.869 ms（`Bitmap Index Scan` 0.031 ms）、30,000 筆 4-Worker 平行查詢 328.801 ms（對比單核 394.041 ms），獨立 CLI 以簡體查詢跨語系檢索本部落格 117 篇繁體文章 383.91 ms。
+- **專文介紹**：[朱䴉 zhuhuan 0.1.0：純 Rust PostgreSQL 19 簡體中文斷詞、清華 THUOCL 11 領域詞庫、原生 GIN 與 Okapi BM25F](/posts/zhuhuan-pg19-sc-chinese-tokenizer-bm25/)
+
+---
+
 ### 台灣畫眉（`huamei`）— PostgreSQL 19 純 Rust 繁體中文斷詞、原生 GIN 全文檢索、Okapi BM25 精排與獨立 CLI（22 支純函式 × 獨立多核 CLI）
 
 - **GitHub**：[bunko666-cloud/huamei](https://github.com/bunko666-cloud/huamei)（[v0.1.0 Release](https://github.com/bunko666-cloud/huamei/releases/tag/v0.1.0)）
@@ -264,5 +272,3 @@ PostgreSQL 擴充。原始碼：
   2. [（二）B2B 廠商 SLA 履約稽核與工時回歸](/posts/wildlife02-pg19-b2b-sla-audit/)
   3. [（三）智慧工廠感測時序異常與台灣工作日保養排程](/posts/wildlife03-pg19-smart-factory-maintenance/)
   4. [（四）SaaS JSONB 設定變更追蹤與 Session 分析](/posts/wildlife04-pg19-saas-config-session/)
-
-- **#17 朱䴉 (`zhuhuan`)** — [bunko666-cloud/zhuhuan](https://github.com/bunko666-cloud/zhuhuan)：純簡體中文（jieba + 清華 THUOCL 11 領域 + OpenCC TW2S，475,840 詞）Rust PG 19 斷詞、GIN 橋接、BM25/BM25F 與獨立 CLI（22 支純函式；v0.1.0）。
