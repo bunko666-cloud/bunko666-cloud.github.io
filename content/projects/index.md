@@ -264,3 +264,5 @@ PostgreSQL 擴充。原始碼：
   2. [（二）B2B 廠商 SLA 履約稽核與工時回歸](/posts/wildlife02-pg19-b2b-sla-audit/)
   3. [（三）智慧工廠感測時序異常與台灣工作日保養排程](/posts/wildlife03-pg19-smart-factory-maintenance/)
   4. [（四）SaaS JSONB 設定變更追蹤與 Session 分析](/posts/wildlife04-pg19-saas-config-session/)
+
+- **#17 朱䴉 (`zhuhuan`)** — [bunko666-cloud/zhuhuan](https://github.com/bunko666-cloud/zhuhuan)：純簡體中文（jieba + 清華 THUOCL 11 領域 + OpenCC TW2S，475,840 詞）Rust PG 19 斷詞、GIN 橋接、BM25/BM25F 與獨立 CLI（22 支純函式；v0.1.0）。
