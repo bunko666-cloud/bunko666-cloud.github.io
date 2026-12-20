@@ -223,8 +223,86 @@ lingjiaoxiao batch stamp ./cleaned --recursive --output-dir ./stamped \
   --label "ARCHIVED" --position footer --include-sha256 --jobs 4
 ```
 
+
+## `0.2.0` 重大升級：純 Rust Excel（`.xlsx`）／CSV 套件、`-p`／`--pattern` 防呆與 90° 橫向頁保護
+
+延續台灣野生動物家族「15 隻封頂、職責收斂」的架構原則，`lingjiaoxiao 0.2.0` 將所有辦公室文件與報表能力集中於領角鴞：在原有 16 支 PDF 純函式之外，正式新增 **Group E（8 支純 Rust Excel `.xlsx` 與 CSV 函式）**，全套累計 **24 支 `IMMUTABLE / PARALLEL SAFE` 純函式**，並同步強化 PDF 實戰去浮水印與獨立 CLI 的批次處理體驗。
+
+### 1. PDF 實戰強化：90°／270° 橫向圖表頁保護、Form XObject 掃描與 `--opts` 防呆
+
+- **90°／270° 橫向圖表頁保護（Landscape Exhibit / Table Fix）**：先前僅檢查 `Tm` 旋轉矩陣的 `b`／`c` 非零值，容易把 90° 或 270° 軸對齊的橫向表格正文誤判為斜向浮水印。`0.2.0` 在 `modify`、`inspect` 與 `extract` 全面改採正規化軸對齊判斷，只對真正的斜角浮水印（如 30°／45°／60°）與低透明度圖層動手，橫向表格頁 100% 完整保留。
+- **Form XObject 內層文字區塊掃描**：指定 `watermark_patterns` 時，同步遞迴掃描頁面參考的 Form XObject（`/Subtype /Form`），精準移除符合關鍵字的 `BT ... ET` 區塊，不影響未命中的其他 Form XObject。
+- **嚴格 `--opts` 鍵名檢查（SQLSTATE `22023`）**：在 PostgreSQL 與 CLI 皆會檢查 JSON 選項鍵名，若誤打成 `"patterns"` 等不存在的鍵名，立即回報 `unknown option 'patterns' (did you mean 'watermark_patterns'?)` 並列出合法選項清單，不再靜默忽略。
+- **CLI 可重複 `-p`／`--pattern` 參數**：`strip-watermarks` 與 `batch strip-watermarks` 皆可直接重複傳入 `-p "頁尾字樣"`，自動與 `--opts.watermark_patterns` 合併，不必在終端機手打 JSON 跳脫字元。
+
+### 2. Group E：8 支純 Rust Excel（`.xlsx`）與 CSV 純函式（`calamine` + `rust_xlsxwriter` + `encoding_rs`）
+
+| 函式 | 用途 |
+| --- | --- |
+| `lingjiaoxiao_xlsx_inspect(xlsx)` | 檢視工作表清單、行列維度、非空儲存格數、大小與 SHA-256 |
+| `lingjiaoxiao_xlsx_read_sheet(xlsx, sheet_name, opts)` | 讀取指定或首張工作表為結構化 JSON（支援 `has_header`、`max_rows`、`trim`） |
+| `lingjiaoxiao_xlsx_to_csv(xlsx, sheet_name, opts)` | 轉出 RFC 4180 UTF-8 CSV（支援自訂 `delimiter` 與 `include_bom`） |
+| `lingjiaoxiao_csv_clean(raw, opts)` | 自動偵測並修復 Big5／UTF-8 BOM／UTF-16LE／UTF-16BE／Windows-1252 CSV，清除隱形字元並正規化換行 |
+| `lingjiaoxiao_xlsx_from_json(rows, opts)` | 直接由 JSON 陣列產出帶標題色帶、凍結首列、自動篩選與 CJK 欄寬的 `.xlsx`（位元決定性輸出） |
+| `lingjiaoxiao_xlsx_compose(spec, images)` | 組裝多工作表主管報表（標題橫幅、KPI 卡片、資料表），並直接內嵌 `baseniao v0.2.0` PNG 圖表與 TWQR 碼 |
+| `lingjiaoxiao_xlsx_merge(workbooks, opts)` | 將多份 `.xlsx` 合併為單一多工作表檔案並自動去重工作表名稱 |
+| `lingjiaoxiao_xlsx_diff(xlsx_a, xlsx_b, sheet_name)` | 儲存格級差異比對，回傳精確 A1 座標、前後值與新增／刪除／變更統計 |
+
+### 3. 跨擴充實戰：單條 SQL 以 `baseniao v0.2.0` × `lingjiaoxiao v0.2.0` 直出圖文 Excel
+
+```sql
+SELECT lingjiaoxiao_xlsx_compose(
+  '{
+    "title": "2026-12 Executive Report",
+    "accent_color": "#0F766E",
+    "sheets": [{
+      "name": "Executive",
+      "title": "Monthly Monitoring & Billing",
+      "kpis": [
+        {"label": "Stations", "value": "3", "delta": "+1"},
+        {"label": "Avg Temp", "value": "26.3 C", "delta": "+0.4 C"}
+      ],
+      "headers": ["Station", "Temp C", "Status"],
+      "rows": [["Taipei", 24.5, "OK"], ["Taichung", 26.0, "OK"], ["Kaohsiung", 28.5, "WARN"]],
+      "images": [
+        {"image_index": 0, "row": 11, "col": 0, "scale": 0.65},
+        {"image_index": 1, "row": 11, "col": 5, "scale": 0.65}
+      ]
+    }]
+  }'::jsonb,
+  ARRAY[
+    baseniao_svg_to_png(
+      baseniao_bar_svg(ARRAY['Taipei','Taichung','Kaohsiung'], ARRAY[24.5, 26.0, 28.5], '{"title":"Station Temp"}'::jsonb),
+      2.0
+    ),
+    baseniao_twqr_png('004', '123456789012', 1680, 'LAB-2026-12', '{}'::jsonb)
+  ]
+);
+```
+
+### 4. CLI 新增子命令與實測數據（PG 19.0 + 獨立多核 CLI）
+
+```bash
+# 免寫 JSON：直接用 -p 移除水平頁尾字樣
+lingjiaoxiao strip-watermarks input.pdf -o clean.pdf \
+  -p "Internal Review Footer" -p "DO NOT DISTRIBUTE"
+
+# 目錄批次修復 Big5 CSV 與 .xlsx 轉 CSV
+lingjiaoxiao batch csv-clean ./legacy_csv -r -o ./clean_utf8_csv --report-json ./csv_report.json
+lingjiaoxiao batch xlsx-to-csv ./raw_xlsx -r -o ./out_csv --report-json ./xlsx_report.json
+
+# 兩份 .xlsx 儲存格級差異比對（回傳 A1 座標）
+lingjiaoxiao xlsx-diff v1.xlsx v2.xlsx --pretty
+```
+
+- **`pg_proc` 稽核與升級路徑**：24/24 支函式皆為 `IMMUTABLE` + `PARALLEL SAFE`；`ALTER EXTENSION lingjiaoxiao UPDATE TO '0.2.0'` 由 16 支無縫升級為 24 支。
+- **跨擴充 ZIP 媒體驗證**：`lingjiaoxiao_xlsx_compose` 內嵌 `baseniao v0.2.0` 長條圖 PNG 與 TWQR PNG 後，實測 ZIP 內完整寫入 `xl/media/image1.png` 與 `xl/media/image2.png`（合計 71,255 bytes）。
+- **PostgreSQL 19.0 平行查詢實測（1,000 筆 `lingjiaoxiao_xlsx_from_json`）**：4 Workers 平行執行 **117.820 ms**，對比單工 **451.595 ms**（**3.83× 加速**）。
+- **CLI 與 PG 19.0 100% SHA-256 位元一致**：`.xlsx` 與 `.pdf`（含 `-p` 頁尾清除）皆實測達成位元級完全相同。
+- **獨立 CLI 200 檔多核批次實測（8 執行緒）**：`batch xlsx-to-csv` **6 ms**、`batch csv-clean`（Big5 → UTF-8）**5 ms**、`batch strip-watermarks -p` **13 ms**。
+
 ## 開源專案連結
 
 - **GitHub 原始碼**：[bunko666-cloud/lingjiaoxiao](https://github.com/bunko666-cloud/lingjiaoxiao)
-- **Release**：[v0.1.1](https://github.com/bunko666-cloud/lingjiaoxiao/releases/tag/v0.1.1)（含獨立 `lingjiaoxiao` CLI 與 `batch` 批次目錄處理）
+- **Release**：[v0.2.0](https://github.com/bunko666-cloud/lingjiaoxiao/releases/tag/v0.2.0)（含 macOS arm64／x86_64 與 Linux x86_64 預編譯 CLI、Excel／CSV 套件與 `-p`／`--pattern` 防呆）
 - **搭配繪圖擴充**：[八色鳥 baseniao 0.1.0 專文介紹](/posts/baseniao-pg19-pure-rust-svg-png-charting/)
