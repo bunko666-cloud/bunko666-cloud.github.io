@@ -1,5 +1,5 @@
 ---
-title: "八色鳥 baseniao 0.1.0：純 Rust PostgreSQL 19 記憶體內繪圖擴充（SVG／PNG 雙軌、16 套八色鳥與日系／現代配色主題）"
+title: "八色鳥 baseniao 0.2.0：純 Rust PostgreSQL 19 記憶體內繪圖、影像 EXIF 隱私清理、pHash 與 QR／條碼／台灣電子發票／TWQR 雙棲引擎"
 date: 2026-12-20T08:55:00+08:00
 draft: false
 categories: ["PostgreSQL 19 實戰"]
@@ -329,9 +329,71 @@ SELECT baseniao_svg_to_png(
 - **衍生欄位整合**：`GENERATED ALWAYS AS (baseniao_sparkline_svg(...)) STORED` 實測通過（2/2 筆自動寫入合法 SVG）
 - **平行查詢效能**：5,000 筆資料列執行 `baseniao_sparkline_svg` 聚合查詢，PostgreSQL 規劃器成功啟動 **4 個 Parallel Workers**（`Workers Planned: 4, Workers Launched: 4`），總執行時間 **10.422 ms**（Planning Time `0.080 ms`）
 
+## v0.2.0 重大升級：3-Crate 架構、影像隱私清理／pHash、QR／條碼／TWQR 與獨立多核 CLI
+
+在 `v0.1.0` 建立 16 支圖表函式與 16 套主題之後，`baseniao 0.2.0` 採納與領角鴞（`lingjiaoxiao`）一致的 **3-Crate Cargo Workspace 架構**，將所有「圖片、圖表、條碼與 QR Code」統一收斂在八色鳥名下（全家族維持 15 隻封頂，好記不膨脹）：
+
+1. **`crates/baseniao-core`**：純 Rust 核心（零 PostgreSQL、零 C 依賴），完整保留 `v0.1.0` 全數 16 支繪圖函式與 16 套主題，新增 **Group E（6 支影像隱私／縮圖／浮水印／pHash 函式）** 與 **Group F（7 支 QR／條碼／台灣電子發票／TWQR 函式）**。
+2. **`crates/baseniao-pg`**：薄層 `pgrx 0.19.5` 封裝，將全數 **29 支 `IMMUTABLE PARALLEL SAFE`** 純函式匯出至 PostgreSQL 19，所有非法參數或誤植的 `opts` 鍵名皆嚴格回報標準 SQLSTATE `22023`。
+3. **`crates/baseniao-cli`**：零資料庫依賴的獨立 `baseniao` 單檔執行檔（`7.7 MiB`），內建多核遞迴 `batch` 批次目錄處理，提供 macOS ARM64、macOS x86_64 與 Linux x86_64 預編譯版本。
+
+### Group E：影像隱私清理（EXIF／GPS）、等比縮圖、浮水印與 64 位元感知雜湊（6 支）
+
+| 函式簽章 | 回傳型別 | 說明 |
+| :--- | :--- | :--- |
+| `baseniao_img_inspect(img bytea)` | `jsonb` | 檢視格式、寬高、色彩空間、位元組數、`has_exif`、`exif_tag_count`、`has_gps` 與 `sha256` |
+| `baseniao_img_strip_exif(img bytea, opts jsonb DEFAULT '{}')` | `bytea` | 透過純 Rust 重新編碼徹底清除所有 EXIF／GPS／XMP／IPTC，支援輸出 `png`／`jpeg`／`webp` 與品質設定 |
+| `baseniao_img_resize(img bytea, max_width int, max_height int, opts jsonb DEFAULT '{}')` | `bytea` | 等比 Lanczos3 縮圖並同步清除 EXIF |
+| `baseniao_img_watermark(img bytea, label text, opts jsonb DEFAULT '{}')` | `bytea` | 使用內嵌 DejaVu Sans 疊加半透明對角／右下／置中防偽浮水印（含陰影對比，並清除 EXIF） |
+| `baseniao_img_phash(img bytea)` | `text` | 計算 64 位元 DCT 感知雜湊（16 碼小寫十六進位），抗縮圖與重壓縮 |
+| `baseniao_img_phash_distance(hash_a text, hash_b text)` | `int` | 計算兩組 pHash 的漢明距離（`0..64`），快速揪出重複或近似圖片 |
+
+### Group F：QR Code、1D 條碼、台灣電子發票左 QR 與 TWQR（7 支）
+
+| 函式簽章 | 回傳型別 | 說明 |
+| :--- | :--- | :--- |
+| `baseniao_qr_svg(payload text, opts jsonb DEFAULT '{}')` | `text` | 產出決定性 SVG QR Code（支援 `size`、`ec_level` L/M/Q/H、`fg`、`bg`、`margin`） |
+| `baseniao_qr_png(payload text, opts jsonb DEFAULT '{}')` | `bytea` | 產出像素精準、零模糊的 PNG QR Code |
+| `baseniao_qr_decode(img bytea)` | `jsonb` | 純 Rust `rqrr` 解碼器，回傳 `{count, items: [{payload, version, ec_level}]}` |
+| `baseniao_barcode_svg(code text, symbology text DEFAULT 'code128', opts jsonb DEFAULT '{}')` | `text` | 純 Rust 1D 條碼 SVG，支援 `code128` 與 `ean13`（自動補碼／檢核碼驗證） |
+| `baseniao_barcode_png(code text, symbology text DEFAULT 'code128', opts jsonb DEFAULT '{}')` | `bytea` | 附帶內嵌 DejaVu Sans 判讀字樣的 1D 條碼 PNG |
+| `baseniao_tw_einvoice_qr_png(invoice_no, roc_date, random_code, sales_amt, total_amt, buyer_ubn, seller_ubn, opts)` | `bytea` | 嚴格驗證財政部統一發票左 QR 77 碼固定檔頭（支援選配 `aes_cipher` 與品項 `items`）並繪製可掃描 PNG |
+| `baseniao_twqr_png(bank_code text, account text, amount int DEFAULT NULL, memo text DEFAULT NULL, opts jsonb DEFAULT '{}')` | `bytea` | 產出台灣 `TWQRP://` 轉帳收款 QR PNG，可 100% 透過 `baseniao_qr_decode` 反向驗證 |
+
+### v0.2.0 實作成果預覽（PG 19.0 與獨立 CLI 位元 100% 一致）
+
+{{< figure src="/images/baseniao-v020/watermarked.png" title="八色鳥 v0.2.0 對角半透明浮水印與 EXIF／GPS 清除實測（內嵌 DejaVu Sans）" >}}
+
+{{< figure src="/images/baseniao-v020/barcode_code128.png" title="八色鳥 v0.2.0 純 Rust Code 128 條碼直出 PNG（含 DejaVu Sans 人眼判讀碼）" >}}
+
+{{< figure src="/images/baseniao-v020/tw_einvoice_qr.png" title="八色鳥 v0.2.0 財政部統一發票左 QR Code（77 碼固定檔頭＋品項，100% 可回讀驗證）" >}}
+
+{{< figure src="/images/baseniao-v020/twqr_payment.png" title="八色鳥 v0.2.0 台灣 TWQR（TWQRP://）個人轉帳收款 QR Code（100% 可回讀驗證）" >}}
+
+### v0.2.0 PostgreSQL 19.0 ＋ 獨立 CLI 實測數據
+
+- **系統目錄稽核（`pg_proc`）**：全數 **29/29 支函式**驗證為 `provolatile = 'i'`（`IMMUTABLE`）且 `proparallel = 's'`（`PARALLEL SAFE`）；`v0.1.0` 原有 18/18 繪圖驗證組全數向後相容通過。
+- **EXIF／GPS 隱私清除實測**：合成含真實 TIFF/APP1 EXIF 與台北 GPS 經緯度之 JPEG，處理前 `has_exif=true, exif_tags=7, has_gps=true`（22,752 bytes），經 `baseniao_img_strip_exif` 處理後 `has_exif=false, exif_tags=0, has_gps=false`（21,057 bytes）。
+- **感知雜湊（pHash）距離實測**：原圖對自身 `0`、JPEG 重壓縮 `0`、320×200 等比縮圖 `0`、截然不同圖像 `30`。
+- **QR／TWQR／台灣電子發票雙向回讀**：`qr_png`、`twqr_png`、`tw_einvoice_qr_png` 皆 100% 透過 `baseniao_qr_decode` 無損還原原始 payload。
+- **PG 19.0 平行查詢加速（1,000 筆 `baseniao_qr_png`）**：4 路平行（`Gather`，3 個背景 Worker＋Leader）耗時 **170.754 ms**，對比單工執行 **565.858 ms**，實測加速 **3.31 倍**。
+- **PG 19.0 vs 獨立 CLI 位元一致性**：8 項跨影像／QR／條碼運算輸出 **8/8 SHA-256 100% 位元完全一致**。
+- **獨立 CLI 多核批次處理**：`baseniao batch img-strip-exif ./raw -r -o ./clean -j 4` 處理 4 層子目錄共 **200 張含 EXIF+GPS 的 JPEG**，**200/200 全部成功僅耗時 102.93 ms**（約 1,943 張／秒），完整保留目錄階層且 0 殘留 EXIF／GPS。
+
+### 獨立 CLI 預編譯執行檔下載（v0.2.0）
+
+不需要安裝 PostgreSQL 就能直接下載執行（詳細步驟與 macOS 解除隔離指令見 [`docs/CLI_GUIDE.md`](https://github.com/bunko666-cloud/baseniao/blob/main/docs/CLI_GUIDE.md)）：
+
+- **Release 總覽**：[bunko666-cloud/baseniao v0.2.0](https://github.com/bunko666-cloud/baseniao/releases/tag/v0.2.0)
+- **macOS Apple Silicon (ARM64)**：[`baseniao-v0.2.0-macos-arm64.tar.gz`](https://github.com/bunko666-cloud/baseniao/releases/download/v0.2.0/baseniao-v0.2.0-macos-arm64.tar.gz)
+- **macOS Intel (x86_64)**：[`baseniao-v0.2.0-macos-x86_64.tar.gz`](https://github.com/bunko666-cloud/baseniao/releases/download/v0.2.0/baseniao-v0.2.0-macos-x86_64.tar.gz)
+- **Linux x86_64**：[`baseniao-v0.2.0-linux-x86_64.tar.gz`](https://github.com/bunko666-cloud/baseniao/releases/download/v0.2.0/baseniao-v0.2.0-linux-x86_64.tar.gz)
+- **校驗檔**：[`SHA256SUMS.txt`](https://github.com/bunko666-cloud/baseniao/releases/download/v0.2.0/SHA256SUMS.txt)
+
 ## 開源倉庫與後續方向
 
-- **GitHub 倉庫**：[bunko666-cloud/baseniao](https://github.com/bunko666-cloud/baseniao)（`v0.1.0`，Apache-2.0，含 DejaVu Sans 字型授權聲明 `THIRD_PARTY_NOTICES.md`）
-- **開源作品總覽**：[台灣野生動物 PostgreSQL 擴充家族全覽（已達 14 款）](/projects/)
+- **GitHub 倉庫**：[bunko666-cloud/baseniao](https://github.com/bunko666-cloud/baseniao)（`v0.2.0`，Apache-2.0，含 DejaVu Sans 字型授權聲明 `THIRD_PARTY_NOTICES.md`）
+- **CLI 操作手冊**：[`docs/CLI_GUIDE.md`](https://github.com/bunko666-cloud/baseniao/blob/main/docs/CLI_GUIDE.md)
+- **開源作品總覽**：[台灣野生動物 PostgreSQL 擴充家族全覽（15 款封頂）](/projects/)
 
-八色鳥 `0.1.0` 讓 PostgreSQL 19 不只是資料儲存與運算引擎，更能在記憶體內直接完成高品質 SVG 與 PNG 視覺化輸出，把前面十三款野生動物擴充套件算出的洞察即時變成可嵌入網頁、報表與儀表板的圖表。
+八色鳥 `0.2.0` 讓 PostgreSQL 19 與個人終端機共享同一顆純 Rust 視覺與圖碼引擎——從資料視覺化圖表、照片 EXIF／GPS 隱私淨化、感知雜湊去重，到台灣電子發票左 QR、TWQR 收款碼與 1D 條碼，一套工具全部到位。

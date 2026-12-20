@@ -16,11 +16,11 @@ ShowToc: false
 
 ---
 
-### 八色鳥（`baseniao`）— PostgreSQL 19 純 Rust 記憶體內 SVG／PNG 繪圖擴充套件（16 支純函式 × 16 套八色鳥／現代／日系配色主題）
+### 八色鳥（`baseniao`）— PostgreSQL 19 純 Rust 記憶體內 SVG／PNG 繪圖、影像 EXIF 隱私清理／pHash 與 QR／條碼／TWQR 擴充套件（29 支純函式 × 獨立多核 CLI）
 
-- **GitHub**：[bunko666-cloud/baseniao](https://github.com/bunko666-cloud/baseniao)（`v0.1.0`）
-- **定位**：台灣野生動物 PostgreSQL 擴充家族第 14 號成員（系列累計 14 款）。刻意採純 Rust 原生架構（`pgrx 0.19.5` + `resvg`／`tiny-skia` + 內嵌 DejaVu Sans Regular & Bold 字型，單一 `8.8 MiB` `.so` 零外部 C 與系統字型依賴），無 PL/pgSQL 可攜版。提供 16 支 `IMMUTABLE STRICT PARALLEL SAFE` 純函式（12 類 SVG 圖表：折線、多序列折線、長條、分組／堆疊長條、散佈含 OLS 迴歸與 R²、直方圖、箱型圖、熱力圖、轉換漏斗、圓餅／甜甜圈、Sparkline、時間軸＋PNG 2x 光柵化、Data URI、主題查詢）與 16 套配色主題（4 套八色鳥羽色、6 套 Seaborn／科學配色、6 套日系美學，其中科學配色特別內建 `okabe_ito`（色盲友善類別配色）與 `viridis`（感知均勻連續色階）兩套色盲友善設計，讓紅綠色盲、藍黃色盲讀者與黑白列印報表都能清楚辨讀）；通過 PG 19.0 18/18 驗證組、`GENERATED ALWAYS AS (...) STORED` 與 5,000 條 Sparkline 4 Workers 平行查詢 10.422 ms 實測。
-- **專文介紹**：[八色鳥 baseniao 0.1.0：純 Rust PostgreSQL 19 記憶體內繪圖擴充（SVG／PNG 雙軌、16 套八色鳥與日系／現代配色主題）](/posts/baseniao-pg19-pure-rust-svg-png-charting/)
+- **GitHub**：[bunko666-cloud/baseniao](https://github.com/bunko666-cloud/baseniao)（[v0.2.0 Release](https://github.com/bunko666-cloud/baseniao/releases/tag/v0.2.0) · [CLI 操作手冊](https://github.com/bunko666-cloud/baseniao/blob/main/docs/CLI_GUIDE.md)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 14 號成員（系列 15 款封頂，專責所有圖表、影像與圖碼）。採純 Rust 3-crate 架構（`baseniao-core` + `baseniao-pg` + `baseniao-cli`，`pgrx 0.19.5`、零外部 C 與系統字型依賴），無 PL/pgSQL 可攜版。提供 **29 支 `IMMUTABLE PARALLEL SAFE` 純函式**：完整保留 12 類 SVG 圖表、2x PNG 光柵化與 16 套主題（含色盲友善 `okabe_ito`／`viridis`），`v0.2.0` 再新增影像 EXIF／GPS 檢視與清除（PNG／JPEG／WebP）、等比縮圖、內嵌字型浮水印、64 位元 DCT 感知雜湊（pHash），以及 QR SVG／PNG／解碼、Code 128／EAN-13 條碼、財政部統一發票左 QR 與台灣 TWQR 收款碼；同時提供與 PG 19.0 100% SHA-256 位元一致的獨立 `baseniao` CLI 與多核遞迴 `batch` 批次處理。通過 PG 19.0 29/29 函式稽核、1,000 筆 QR 平行查詢 170.754 ms（對比單工 565.858 ms，3.31 倍加速）與 200 張含 GPS 照片 4 核批次清除 102.93 ms 實測。
+- **專文介紹**：[八色鳥 baseniao 0.2.0：純 Rust PostgreSQL 19 記憶體內繪圖、影像 EXIF 隱私清理、pHash 與 QR／條碼／台灣電子發票／TWQR 雙棲引擎](/posts/baseniao-pg19-pure-rust-svg-png-charting/)
 
 ---
 ### 台灣獼猴（`mihou`）— PostgreSQL 19 URL／UTM 行銷歸因、台灣與國際網域及 User-Agent 解析、Snowflake／ULID／UUIDv7 識別碼解碼擴充套件
