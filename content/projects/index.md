@@ -6,6 +6,14 @@ hideMeta: true
 ShowToc: false
 ---
 
+### 台灣畫眉（`huamei`）— PostgreSQL 19 純 Rust 繁體中文斷詞、原生 GIN 全文檢索、Okapi BM25 精排與獨立 CLI（18 支純函式 × 獨立多核 CLI）
+
+- **GitHub**：[bunko666-cloud/huamei](https://github.com/bunko666-cloud/huamei)（[v0.1.1 Release](https://github.com/bunko666-cloud/huamei/releases/tag/v0.1.1)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 16 號成員。採三層純 Rust 原生架構（`huamei-core` + `huamei-pg` 5.6 MiB + 獨立 CLI 3.1 MiB，`pgrx 0.19.5`，零外部搜尋叢集與系統依賴），內嵌 354,544 筆台灣繁體正規化詞典（1.7 MiB gzip）與 3,881 筆 OpenCC 簡轉繁字表（19 KiB gzip）。提供 18 支全數 `IMMUTABLE` + `PARALLEL SAFE` + `STRICT` 純函式，涵蓋繁簡與台灣異體字正規化（`臺→台`、`裏→裡`、`爲→為`）、DAG 三模式斷詞（`accurate` / `search` / `full`）與單次查詢 `custom_dict`、`GENERATED ALWAYS AS (...) STORED` 原生 `GIN` 索引橋接、Okapi BM25 精排、原文位移無損 `<mark>` 摘要高亮、關鍵字萃取、餘弦相似度與嚴格 `opts` 防呆（SQLSTATE `22023`）。PG 19.0 實測 5,000 篇 GIN + BM25 + 摘要 0.585 ms（`Bitmap Index Scan` 0.019 ms）、30,000 篇 4-Worker 平行查詢 264.457 ms（對比單核 447.729 ms）、PG 與 CLI 100% 位元一致，獨立 CLI 掃描本部落格 117 篇長文 BM25 全文檢索 300.2 ms。
+- **專文介紹**：[台灣畫眉 huamei 0.1.1：純 Rust PostgreSQL 19 繁體中文斷詞、原生 GIN 全文檢索、Okapi BM25 精排與獨立 CLI](/posts/huamei-pg19-tw-chinese-tokenizer-bm25/)
+
+---
+
 ### 領角鴞（`lingjiaoxiao`）— PostgreSQL 19 純 Rust 記憶體內 PDF 與 Excel／CSV 解析、清洗、去浮水印與報表直出擴充套件（24 支純函式 × 獨立多核 CLI）
 
 ![領角鴞 lingjiaoxiao Logo](/images/lingjiaoxiao-logo.jpg)
