@@ -5,6 +5,9 @@ draft: false
 tags: ["PostgreSQL 19", "Rust", "pgrx", "簡體中文斷詞", "GIN", "BM25", "朱䴉", "zhuhuan"]
 categories: ["野生動物系列"]
 description: "為提高繁簡各自語系的斷詞與檢索正確性，與台灣畫眉 huamei 互為鏡像的簡體中文純 Rust PG 19 擴充朱䴉 zhuhuan 0.2.1，整合 jieba 與清華 THUOCL 共 475,840 詞與 22 支純函式。"
+cover:
+  image: "/images/zhuhuan-hero.jpg"
+  alt: "朱䴉 zhuhuan：純 Rust PostgreSQL 19 簡體中文斷詞、清華 THUOCL 11 領域詞庫、原生 GIN 與 Okapi BM25F"
 ---
 
 為了讓繁體中文與簡體中文在全文檢索中都維持最高正確性、避免詞頻與兩岸慣用語互相稀釋，我們在[台灣畫眉 `huamei` 0.2.1](/posts/huamei-pg19-tw-chinese-tokenizer-bm25/)（純台灣繁體語料）之外，同步推出以簡體中文為核心的姊妹擴充——**朱䴉（`zhuhuan`）0.2.1**。兩者共享同一套純 Rust `IMMUTABLE` / `PARALLEL SAFE` 架構，但各自保有純淨的語料庫與同義詞表，一繁一簡、雙鳥並進。
@@ -16,13 +19,13 @@ description: "為提高繁簡各自語系的斷詞與檢索正確性，與台灣
 - **簡體中文核心與領域詞頻詞典（`sc_dict.tsv.gz`，2.61 MiB，475,840 筆）**：
   - **`fxsjy/jieba`（MIT）**：納入 349,046 筆通用簡體中文基礎詞彙與詞頻權重。
   - **`thunlp/THUOCL` 清華大學開放中文詞庫（MIT）**：完整融合 IT、財經、法律、醫學、地名、成語、汽車、飲食、歷史名人、詩詞、動物共 11 大領域詞表，新增 126,788 筆專業領域詞並強化 28,951 筆高頻詞權重。
-- **100% 零 自建零 OpenCC Unihan 引擎 的 Unicode 18.0.0 Unihan ＋ 語料驅動 1 對多消歧 ＋ DAG 分詞邊界感知繁→簡引擎**：完全自主生成（附可重現腳本 `scripts/build_tables.py`），包含 6,884 組 Unihan 單字對照、2,815 筆由簡體語料統計自動萃取的 1 對多歧義詞組與 575 筆（13 大專業領域，含 77 筆歷史譯詞對齊）兩岸雙向慣用語（只在 DAG 斷詞邊界替換，杜絕跨詞誤殺）：
+- **100% 零 OpenCC 的 Unicode 18.0.0 Unihan ＋ 語料驅動 1 對多消歧 ＋ DAG 分詞邊界感知繁→簡引擎**：完全自主生成（附可重現腳本 `scripts/build_tables.py`），包含 6,884 組 Unihan 單字對照、2,815 筆由簡體語料統計自動萃取的 1 對多歧義詞組與 575 筆（13 大專業領域，含 77 筆歷史譯詞對齊）兩岸雙向慣用語（只在 DAG 斷詞邊界替換，杜絕跨詞誤殺）：
   - `zhuhuan_tw2s('伺服器記憶體不足導致記憶體洩漏，海內存知己，天涯若比鄰')` 輸出 `服务器内存不足导致内存泄漏，海内存知己，天涯若比邻`
   - 與 `huamei_s2tw` 雙向串接通過 32 段涵蓋 13 大專業領域、歷史音譯與成語邊界陷阱的實測句 **32 / 32 逐字零誤差往返（Round-trip）**。
 
 ## 三 Crate 工作區與 22 支純函式
 
-- `zhuhuan-core`：DAG Viterbi 動態規劃分詞（`accurate` / `search` / `full` 與 `custom_dict`）、零 自建零 OpenCC Unihan 引擎 Unihan ＋ DAG 分詞邊界感知 T2S/TW2S 正規化、同義詞展開、Okapi BM25 / 多欄位加權 BM25F / 逐詞得分解釋與保留原始偏移量的 `<mark>` 高亮摘要。
+- `zhuhuan-core`：DAG Viterbi 動態規劃分詞（`accurate` / `search` / `full` 與 `custom_dict`）、零 OpenCC Unihan ＋ DAG 分詞邊界感知 T2S/TW2S 正規化、同義詞展開、Okapi BM25 / 多欄位加權 BM25F / 逐詞得分解釋與保留原始偏移量的 `<mark>` 高亮摘要。
 - `zhuhuan-pg`：編譯為 `zhuhuan.so`（6.6 MiB），提供 **22 / 22 支 `IMMUTABLE`、`PARALLEL SAFE`、`STRICT`** 函式，與 `huamei` 介面完全鏡像對稱（`zhuhuan_normalize`、`zhuhuan_t2s`、`zhuhuan_tw2s`、`zhuhuan_to_tsvector_weighted`、`zhuhuan_bm25f_doc`、`zhuhuan_bm25_explain` 等）。
 - `zhuhuan-cli`：單一可執行檔 `zhuhuan`（4.2 MiB），不需資料庫即可在終端機直接進行簡體目錄 BM25 檢索、分詞與繁簡轉換。
 
@@ -57,6 +60,12 @@ SELECT zhuhuan_bm25f_doc(
 - **5,000 筆資料 GIN 檢索＋BM25 Top-10 精排**：`Bitmap Index Scan` 耗時 **`0.031 ms`**，整體 Execution Time **`0.869 ms`**。
 - **30,000 筆全表 BM25 掃描**：單核 **`394.041 ms`**，開啟 4 Worker 平行查詢降至 **`328.801 ms`**。
 - **獨立 CLI 跨語系檢索**：以簡體查詢詞 `PostgreSQL 19 数据库 全文检索` 執行 `zhuhuan search` 掃描本部落格 117 篇繁體 Markdown 文章，自動完成繁轉簡對齊並產生原文 `<mark>` 摘要，總耗時 **`383.91 ms`**。
+
+## 一繁一簡，雙鳥同枝
+
+![台灣畫眉 huamei 與朱䴉 zhuhuan 同枝合唱](/images/huamei-zhuhuan-duet-hero.jpg)
+
+`zhuhuan` 專注於純簡體中文語料，與台灣繁體姊妹專案[台灣畫眉 `huamei`](/posts/huamei-pg19-tw-chinese-tokenizer-bm25/) 各自保有純淨詞典、共享 13 大專業領域 591 組兩岸詞彙與 32 / 32 逐字零誤差雙向往返轉換。
 
 ## 取得原始碼與預編譯 CLI
 
