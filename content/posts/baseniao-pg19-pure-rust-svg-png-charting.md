@@ -225,6 +225,60 @@ SELECT baseniao_svg_to_png(
 );
 ```
 
+## 色盲友善與無障礙視覺設計：`okabe_ito` 與 `viridis` 實測展示
+
+八色鳥的羽色繽紛漂亮，但我們也希望這份漂亮能被每一位讀者看見。根據統計，大約每 12 位男性就有 1 位、每 200 位女性就有 1 位有某種程度的色覺差異；而正式報表也常常被印成黑白稿在會議桌上傳閱。一張作者自己看起來很清楚的圖，對同事、客戶或稽核人員來說，可能剛好把兩條線或兩塊區域看成同一個顏色。因此 `baseniao 0.1.0` 特別準備了兩套以無障礙為核心的科學配色：**`okabe_ito` 負責多類別的資料序列，`viridis` 負責連續數值的色階**。以下兩張圖同樣是在 `PostgreSQL 19.0` 裡以 `scale = 2.0` 直接匯出的原生 PNG。
+
+### 7. 多序列折線圖 — `okabe_ito`（色盲友善類別配色）
+
+Okabe–Ito 配色刻意避開傳統「紅配綠」的組合，改用**藍、橘、藍綠與朱紅**來區分序列。對最常見的綠色盲（deuteranopia）與紅色盲（protanopia）讀者來說，藍色與橘色依然清楚分開；對藍黃色盲（tritanopia）讀者來說，這四個顏色也保有足夠的差異。圖中北、中、南、東四個區域的延遲曲線各自清楚可循，圖例色塊也與線條完全一致。
+
+![四區域 API p95 延遲多序列折線圖（okabe_ito 色盲友善主題）](/images/baseniao-gallery/07_okabe_ito_multi_line.png)
+
+```sql
+SELECT baseniao_svg_to_png(
+  baseniao_multi_line_svg(
+    ARRAY['00:00','02:00','04:00','06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'],
+    '[
+      {"name":"Taipei","values":[42,38,35,40,68,95,112,108,120,134,98,61]},
+      {"name":"Taichung","values":[30,27,25,29,52,74,81,79,88,97,72,45]},
+      {"name":"Kaohsiung","values":[55,51,48,53,70,83,90,86,92,101,110,78]},
+      {"name":"Hualien","values":[18,16,15,17,26,38,44,47,45,41,33,24]}
+    ]'::jsonb,
+    '{"theme":"okabe_ito","title":"Regional API p95 Latency (Okabe-Ito, Colorblind-Safe)","subtitle":"Four regions stay distinct for deuteranopia, protanopia and tritanopia readers","x_label":"Hour of Day","y_label":"p95 Latency (ms)","width":860,"height":480}'::jsonb
+  ),
+  2.0
+);
+```
+
+### 8. 二維矩陣熱力圖 — `viridis`（感知均勻連續色階）
+
+Viridis 從深紫經過藍、綠一路過渡到亮黃，**亮度單調遞增**。因為高低順序主要靠明暗而不是單靠色相來表達，不論讀者屬於哪一種色覺類型，低負載與高負載的格子都會維持相同的順序；即使報表被印成黑白或影印，從深到淺的層次依然一目了然。每個格子同時印出數值，並依底色自動選擇對比清楚的文字顏色，讓資料不必只依賴顏色來傳達。
+
+![每週售票網站各時段負載熱力圖（viridis 感知均勻主題）](/images/baseniao-gallery/08_viridis_heatmap.png)
+
+```sql
+SELECT baseniao_svg_to_png(
+  baseniao_heatmap_svg(
+    ARRAY['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    ARRAY['00-03','03-06','06-09','09-12','12-15','15-18','18-21','21-24'],
+    '[
+      [12, 8, 35, 72, 64, 78, 91, 48],
+      [14, 9, 38, 75, 66, 80, 94, 51],
+      [13, 8, 36, 74, 68, 82, 96, 53],
+      [15, 10, 39, 77, 70, 84, 98, 55],
+      [17, 11, 41, 79, 73, 88, 100, 62],
+      [22, 15, 28, 58, 76, 90, 97, 70],
+      [20, 13, 24, 52, 71, 85, 89, 60]
+    ]'::jsonb,
+    '{"theme":"viridis","title":"Weekly Ticket-Site Load by Time Block (Viridis)","subtitle":"Perceptually uniform luminance stays ordered for every color vision and in grayscale print","x_label":"Time Block","color_bar":true,"width":860,"height":480}'::jsonb
+  ),
+  2.0
+);
+```
+
+色盲友善不是附加的裝飾，而是讓圖表在真實工作環境裡對每個人都公平、可靠的基本設計。只要在 `opts` 裡寫上 `"theme":"okabe_ito"` 或 `"theme":"viridis"`，任何一張 `baseniao` 圖表都能直接套用這份貼心。
+
 ## PostgreSQL 19.0 實測環境與驗證紀錄
 
 - **實測環境**：`PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1)`、`x86_64`、`pgrx 0.19.5`、釋出版 `baseniao.so`（`8.8 MiB`，LTO thin）
