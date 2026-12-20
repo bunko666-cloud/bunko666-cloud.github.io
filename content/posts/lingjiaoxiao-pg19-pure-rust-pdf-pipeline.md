@@ -226,7 +226,7 @@ lingjiaoxiao batch stamp ./cleaned --recursive --output-dir ./stamped \
 
 ## `0.2.0` 重大升級：純 Rust Excel（`.xlsx`）／CSV 套件、`-p`／`--pattern` 防呆與 90° 橫向頁保護
 
-延續台灣野生動物家族「15 隻封頂、職責收斂」的架構原則，`lingjiaoxiao 0.2.0` 將所有辦公室文件與報表能力集中於領角鴞：在原有 16 支 PDF 純函式之外，正式新增 **Group E（8 支純 Rust Excel `.xlsx` 與 CSV 函式）**，全套累計 **24 支 `IMMUTABLE / PARALLEL SAFE` 純函式**，並同步強化 PDF 實戰去浮水印與獨立 CLI 的批次處理體驗。
+為了讓辦公室文件與報表管線能在同一套工具裡順暢串接，`lingjiaoxiao 0.2.0` 將 PDF 與試算表能力整合進領角鴞：在原有 16 支 PDF 純函式之外，正式新增 **Group E（8 支純 Rust Excel `.xlsx` 與 CSV 函式）**，全套累計 **24 支 `IMMUTABLE / PARALLEL SAFE` 純函式**，並同步強化 PDF 實戰去浮水印與獨立 CLI 的批次處理體驗。
 
 ### 1. PDF 實戰強化：90°／270° 橫向圖表頁保護、Form XObject 掃描與 `--opts` 防呆
 

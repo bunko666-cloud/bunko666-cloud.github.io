@@ -331,7 +331,7 @@ SELECT baseniao_svg_to_png(
 
 ## v0.2.0 重大升級：3-Crate 架構、影像隱私清理／pHash、QR／條碼／TWQR 與獨立多核 CLI
 
-在 `v0.1.0` 建立 16 支圖表函式與 16 套主題之後，`baseniao 0.2.0` 採納與領角鴞（`lingjiaoxiao`）一致的 **3-Crate Cargo Workspace 架構**，將所有「圖片、圖表、條碼與 QR Code」統一收斂在八色鳥名下（全家族維持 15 隻封頂，好記不膨脹）：
+在 `v0.1.0` 建立 16 支圖表函式與 16 套主題之後，`baseniao 0.2.0` 採納與領角鴞（`lingjiaoxiao`）一致的 **3-Crate Cargo Workspace 架構**，將「圖片、圖表、條碼與 QR Code」等視覺與圖碼能力整合進八色鳥：
 
 1. **`crates/baseniao-core`**：純 Rust 核心（零 PostgreSQL、零 C 依賴），完整保留 `v0.1.0` 全數 16 支繪圖函式與 16 套主題，新增 **Group E（6 支影像隱私／縮圖／浮水印／pHash 函式）** 與 **Group F（7 支 QR／條碼／台灣電子發票／TWQR 函式）**。
 2. **`crates/baseniao-pg`**：薄層 `pgrx 0.19.5` 封裝，將全數 **29 支 `IMMUTABLE PARALLEL SAFE`** 純函式匯出至 PostgreSQL 19，所有非法參數或誤植的 `opts` 鍵名皆嚴格回報標準 SQLSTATE `22023`。
@@ -392,8 +392,18 @@ SELECT baseniao_svg_to_png(
 
 ## 開源倉庫與後續方向
 
-- **GitHub 倉庫**：[bunko666-cloud/baseniao](https://github.com/bunko666-cloud/baseniao)（`v0.2.0`，Apache-2.0，含 DejaVu Sans 字型授權聲明 `THIRD_PARTY_NOTICES.md`）
+## v0.2.1 升級：內嵌更紗黑體 Mono（正體中文與簡體中文零依賴直出）
+
+針對中文報表與跨區營運圖表需求，`baseniao 0.2.1` 將內嵌字型從 DejaVu Sans 替換為子集化並以 gzip 壓縮的 **Sarasa Mono TC（Regular + Bold，各 4.3 MiB）**，完整收錄 `U+4E00..U+9FFF` 共 20,992 個漢字、注音、假名與全形標點，並同步升級 SVG 標籤截斷函式支援 CJK 雙倍顯示寬度計算。
+
+- **PostgreSQL 19.0 實機驗證**：`baseniao.so`（21 MiB，29 支純函式）與獨立 CLI `baseniao`（15 MiB）皆無需安裝任何系統中文字型，直接渲染正體中文與簡體中文圖表及斜向浮水印；PG 19.0 與 CLI 繁簡中文浮水印輸出 **SHA-256 100% 位元一致**（`7edc7dc78b72c38aed47bd5ff19bd95156be1b7b1673c577f5d5a18bb63737e4`）。
+
+{{< figure src="/images/baseniao-v020/v021_cjk_bar.png" title="八色鳥 v0.2.1 PG 19.0 繁簡中文混排長條圖實測（內嵌更紗黑體 Mono，20,992 漢字全收錄）" >}}
+
+{{< figure src="/images/baseniao-v020/v021_cjk_watermark.png" title="八色鳥 v0.2.1 PG 19.0 繁簡中文折線圖與斜向浮水印實測（PG 與 CLI SHA-256 100% 位元一致）" >}}
+
+- **GitHub 倉庫**：[bunko666-cloud/baseniao](https://github.com/bunko666-cloud/baseniao)（[`v0.2.1`](https://github.com/bunko666-cloud/baseniao/releases/tag/v0.2.1)，Apache-2.0，含 Sarasa Mono TC 的 SIL OFL 1.1 字型授權聲明 `THIRD_PARTY_NOTICES.md`）
 - **CLI 操作手冊**：[`docs/CLI_GUIDE.md`](https://github.com/bunko666-cloud/baseniao/blob/main/docs/CLI_GUIDE.md)
-- **開源作品總覽**：[台灣野生動物 PostgreSQL 擴充家族全覽（15 款封頂）](/projects/)
+- **開源作品總覽**：[台灣野生動物 PostgreSQL 擴充家族全覽](/projects/)
 
 八色鳥 `0.2.0` 讓 PostgreSQL 19 與個人終端機共享同一顆純 Rust 視覺與圖碼引擎——從資料視覺化圖表、照片 EXIF／GPS 隱私淨化、感知雜湊去重，到台灣電子發票左 QR、TWQR 收款碼與 1D 條碼，一套工具全部到位。
