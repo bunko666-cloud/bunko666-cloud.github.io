@@ -1,0 +1,113 @@
+Pager usage is off.
+BEGIN
+SET
+SET
+psql:/workspace/2026/12/20/novel-book15/results/pg19_scenarios.sql:14: NOTICE:  extension "baseniao" already exists, skipping
+CREATE EXTENSION
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ total_functions | contract_ok 
+-----------------+-------------
+              16 |          16
+(1 row)
+
+    theme     | svg_chars | png_bytes_2x | png_magic_hex | is_valid_png 
+--------------+-----------+--------------+---------------+--------------
+ okabe_ito    |      7780 |       163093 | 89504e47      | t
+ pitta_nympha |      7767 |       157328 | 89504e47      | t
+(2 rows)
+
+  theme  | svg_chars | png_bytes_2x | valid_svg 
+---------+-----------+--------------+-----------
+ viridis |     15337 |       211169 | t
+ ukiyoe  |     15336 |       211126 | t
+(2 rows)
+
+ chart_type  |       theme       | svg_chars | png_bytes_1_5x | valid_svg 
+-------------+-------------------+-----------+----------------+-----------
+ bar         | pitta_blue_winged |      4414 |          94302 | t
+ funnel      | seaborn_muted     |      3013 |         108358 | t
+ grouped_bar | washi             |      5896 |         137083 | t
+ pie         | matcha            |      2482 |          80095 | t
+ timeline    | sumi              |      2936 |          91560 | t
+(5 rows)
+
+ chart_type  |    theme     | svg_chars | has_regression_label | png_bytes_2x 
+-------------+--------------+-----------+----------------------+--------------
+ boxplot     | seaborn_deep |      6063 | f                    |       100410
+ histogram   | aizome       |      3851 | f                    |       127058
+ scatter_ols | washi        |      5497 | t                    |       151602
+(3 rows)
+
+CREATE TABLE
+INSERT 0 3
+ room_code | report_week | sparkline_chars |      data_uri_prefix       | audit_png_bytes |  sha256_prefix   
+-----------+-------------+-----------------+----------------------------+-----------------+------------------
+ DL-01     | 2026-W48    |             496 | data:image/svg+xml;base64, |           81494 | cd20a082e47dc2d6
+ DL-03     | 2026-W48    |             496 | data:image/svg+xml;base64, |           76156 | 4fd24b64760c4cbc
+ YL-02     | 2026-W48    |             496 | data:image/svg+xml;base64, |           81230 | 39898b96478503e8
+(3 rows)
+
+ room_code | snapshot_reproducible 
+-----------+-----------------------
+ DL-03     | t
+(1 row)
+
+ base64_chars | base64_png_header | valid_png_base64 
+--------------+-------------------+------------------
+       130304 | iVBORw0KGgoAAAAN  | t
+(1 row)
+
+ total_themes | theme_name | color_0 | color_1 | color_2 | color_3 
+--------------+------------+---------+---------+---------+---------
+           16 | okabe_ito  | #0072B2 | #E69F00 | #009E73 | #D55E00
+(1 row)
+
+SELECT 5000
+ANALYZE
+SET
+SET
+SET
+SET
+                                                QUERY PLAN                                                
+----------------------------------------------------------------------------------------------------------
+ Finalize Aggregate (actual time=8.482..10.134 rows=1.00 loops=1)
+   Buffers: shared hit=140
+   ->  Gather (actual time=8.318..10.130 rows=5.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=140
+         ->  Partial Aggregate (actual time=5.327..5.328 rows=1.00 loops=5)
+               Buffers: shared hit=140
+               ->  Parallel Seq Scan on sensor_batch_5000 (actual time=0.005..0.077 rows=1000.00 loops=5)
+                     Buffers: shared hit=128
+ Planning:
+   Buffers: shared hit=13 read=1
+ Planning Time: 0.074 ms
+ Execution Time: 10.155 ms
+(14 rows)
+
+                                               QUERY PLAN                                               
+--------------------------------------------------------------------------------------------------------
+ Finalize Aggregate (actual time=155.778..155.846 rows=1.00 loops=1)
+   Buffers: shared hit=128
+   ->  Gather (actual time=155.768..155.840 rows=5.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         Buffers: shared hit=128
+         ->  Partial Aggregate (actual time=31.170..31.170 rows=1.00 loops=5)
+               Buffers: shared hit=128
+               ->  Parallel Seq Scan on sensor_batch_5000 (actual time=0.042..0.060 rows=12.00 loops=5)
+                     Filter: (sensor_id <= 60)
+                     Rows Removed by Filter: 988
+                     Buffers: shared hit=128
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.059 ms
+ Execution Time: 155.865 ms
+(16 rows)
+
+ROLLBACK

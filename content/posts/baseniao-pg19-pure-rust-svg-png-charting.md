@@ -79,6 +79,48 @@ cover:
   - `sakura`（櫻吹雪：淡櫻粉底與柔和花瓣色票）
   - `sumi`（水墨朱印：極簡水墨灰階搭配單一朱印重點色）
 
+## 資料庫裡直接出圖，實務上怎麼用？
+
+不少人第一次聽到「在 PostgreSQL 裡直接畫 SVG 與 PNG」，最直覺的疑問通常是：繪圖本來就在應用層或 BI 工具裡做，搬進資料庫到底解決了什麼問題？在真實營運與維運現場，以下五種場景最常讓人有感：
+
+### 1. 大量批次產出（千戶報表、每週摘要、Email／PDF 附圖）
+
+許多團隊每週或每月都要幫幾百家合作商戶、農場或上千顆感測器各自產生一張專屬走勢圖，再塞進 Email 或 PDF 月結報表裡。傳統做法得從資料庫把大量原始列序列化拉到外部，交給 Python Matplotlib 或無頭瀏覽器（Puppeteer／Playwright）一張一張渲染，不僅網路 I/O 沉重、常踩到容器字型缺漏與記憶體洩漏（OOM），排程動輒跑上十幾分鐘。
+
+在 PostgreSQL 19 裡，因為 `baseniao` 全數函式都是 `IMMUTABLE`、`PARALLEL SAFE`，一句 SQL 就能透過 Parallel Query 吃滿多核 CPU，幾秒內在記憶體裡把幾千張 SVG 或 PNG 一次算完；也可以直接放進 `GENERATED ALWAYS AS (...) STORED` 欄位或 Materialized View 快取，寄信與產 PDF 服務只要拿現成圖檔貼上，整套脆弱的外部繪圖微服務可以直接下線。
+
+### 2. 終端機與 `psql` 現場即時看圖
+
+DBA 或後端工程師排查線上異常時，往往開著 SSH 連進機房、手裡只有一個 `psql` 視窗，既不想匯出 CSV 傳回本機，手邊也沒有現成的 BI 看板。搭配支援內嵌圖片協定的現代終端機（iTerm2、Kitty、WezTerm、Ghostty 或 `imgcat`／Sixel），在終端機裡直接跑一行指令就能把高解析 PNG 畫在眼前：
+
+```bash
+psql -Atc "SELECT encode(baseniao_svg_to_png(
+  baseniao_line_svg(
+    ARRAY['00h','04h','08h','12h','16h','20h'],
+    ARRAY[2.1,2.3,2.8,5.9,3.4,2.2],
+    '{"title":"Chiller #3 Overnight Temp","theme":"okabe_ito"}'::jsonb
+  ), 2.0
+), 'base64')" | base64 -d | imgcat
+```
+
+不切視窗、不寫臨時腳本、不搬動敏感資料到本機，在 `psql` 現場一眼就能看懂趨勢曲線。
+
+### 3. 列表內嵌 Sparkline 與即時警報附圖
+
+查詢門市排行榜、冷鏈溫感器狀態或機台清單時，最後一欄可以直接呼叫 `baseniao_sparkline_svg` 或 `baseniao_svg_data_uri`，為每一列即時附上一張極簡迷你走勢圖。前端表格或 HTML Email 零 JavaScript 圖表套件就能直接呈現，也不必為了畫一百條小折線而對後端發一百次 API 請求。
+
+當監控排程偵測到異常時，也可以直接在同一筆查詢裡呼叫 `baseniao_svg_to_png`，把過去幾小時的曲線轉成 PNG `bytea` 附在 Slack 或 LINE 通知裡。值班人員在手機上點開訊息就看得到走勢，不必先連 VPN、再一層層點開儀表板。
+
+### 4. 不可變的視覺稽核快照
+
+動態 BI 儀表板非常適合探索資料，卻有一個常被忽略的痛點：三個月或半年後稽核單位要求重看「當初簽核時看到的那張圖」，儀表板重開後往往因為底層補登資料、預設篩選器微調或套件改版，再也對不上當時的畫面。
+
+因為 `baseniao` 是 `IMMUTABLE` 純函式，團隊可以在月結簽核或品管放行的那一刻，直接把當下生成的 SVG／PNG 連同 `encode(sha256(png_bytes), 'hex')` 雜湊值封存進稽核資料表。圖表本身就和帳目一樣不可變、可重現、可驗算。
+
+### 5. 內網封閉環境與全團隊統一視覺（含色盲友善）
+
+醫院、工廠、農產倉儲與公部門內網常常有嚴格的網路隔離，既不方便多維護一套 Superset 或 Node.js 渲染伺服器，也很難在離線容器裡補齊系統字型與 C 函式庫。`baseniao.so` 單檔內嵌開放字型、零外部 C 相依，裝進既有 PostgreSQL 就能讓最老舊的內部系統立刻輸出風格一致的現代圖表。更重要的是，只要把全單位預設主題設成 `okabe_ito`（多類別色盲友善）與 `viridis`（感知均勻連續色階），就能照顧到團隊裡有紅綠色弱的同仁，不再讓人在會議裡默默對著紅綠折線猜哪一條是哪一台機台。
+
 ## PostgreSQL 19.0 實測出圖畫廊（6 張原生 PNG 實景）
 
 以下 6 張 PNG 全部是在 `PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1)`（`x86_64`）裡直接執行 `baseniao_svg_to_png(baseniao_*_svg(...), 2.0)` 匯出，未經任何外部繪圖程式加工。
