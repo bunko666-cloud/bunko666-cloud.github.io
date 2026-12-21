@@ -8,7 +8,7 @@ ShowToc: false
 
 ### 琵鷺 XMPP（`pilu-xmpp`）— 整合台灣狐蝠、大冠鷲與黑面琵鷺的純 Rust 零信任企業防詐 XMPP 伺服器與用戶端
 
-![琵鷺 XMPP pilu-xmpp Logo![(/images/pilu-xmpp-logo.png)
+![琵鷺 XMPP pilu-xmpp Logo](/images/pilu-xmpp-logo.png)
 
 - **GitHub**：[bunko666-cloud/pilu-xmpp](https://github.com/bunko666-cloud/pilu-xmpp)（[v0.1.0 Release](https://github.com/bunko666-cloud/pilu-xmpp/releases/tag/v0.1.0)）
 - **定位**：整合系統（非 PostgreSQL 擴充套件，台灣野生動物擴充家族維持 22 隻），把第 20 號台灣狐蝠 `hufu`、第 21 號大冠鷲 `daguanjiu` 與第 22 號黑面琵鷺 `heimianpilu` 串成一套可實際收發訊息的零信任企業防詐通訊系統。純 Rust 零 OpenSSL 三 crate：`pilu-xmpp-proto`（RFC 6120 stanza 與 `urn:tw-wildlife:daguanjiu:1`、`urn:tw-wildlife:heimianpilu:1` 擴充命名空間）、`pilu-xmpp-server`（5.2 MiB，RFC 6120 TCP 5222 與 RFC 7395 WebSocket 5280，SASL `DGJ-CERT` 憑證登入，零明文路由，後端直連 PostgreSQL 19.0 三擴充）、`pilu-xmpp-client`（2.4 MiB，三窗格 `ratatui` TUI、腳本化 CLI 與本機零 CDN 桌面 Web GUI，私鑰與雙棘輪狀態留在本機）。真實 TCP XMPP × PostgreSQL 19.0 七大防詐場景端到端實測 154.32 ms 全數通過，資料庫 6 筆封存訊息明文命中 0 筆。
@@ -18,7 +18,7 @@ ShowToc: false
 
 ### 黑面琵鷺（`heimianpilu`）— PostgreSQL 19 純 Rust 後量子混合雙棘輪、群組 Sender Keys、防重放與對話雜湊鏈擴充套件（16 支函式 × 獨立 CLI／TUI）
 
-![黑面琵鷺 heimianpilu Logo![(/images/heimianpilu-logo.png)
+![黑面琵鷺 heimianpilu Logo](/images/heimianpilu-logo.png)
 
 - **GitHub**：[bunko666-cloud/heimianpilu](https://github.com/bunko666-cloud/heimianpilu)（[v0.1.0 Release](https://github.com/bunko666-cloud/heimianpilu/releases/tag/v0.1.0)）
 - **定位**：台灣野生動物 PostgreSQL 擴充家族第 22 號成員（與第 11 號時間區間擴充 `pilu` 為不同套件），與第 20 號台灣狐蝠 `hufu`、第 21 號大冠鷲 `daguanjiu` 組成企業零信任三部曲。純 Rust 零 OpenSSL 三 crate（`heimianpilu.so` 4.6 MiB + CLI 含三窗格 TUI 2.0 MiB），提供 16 支全數 `PARALLEL SAFE` 的 `hmp_*` 函式（10 支 `IMMUTABLE` + 6 支 `VOLATILE`），涵蓋 `X25519 + ML-KEM-768` 後量子混合握手、前向保密與入侵後自癒的雙棘輪（亂序跳過金鑰用後即清）、群組 Sender Keys 與離職世代輪替、128-bit 滑動視窗防重放與 `missing_seqs` 缺口偵測、大檔分片與倒序重組，以及 BLAKE3 對話雜湊鏈；載荷採標準化 `hmp-v1` JSON／base64url 格式，可直接放入 XMPP stanza。PG 19.0 實測 10,000 列 `hmp_chunk_reassemble` 4-Worker 平行查詢 38.736 ms（對比單工 151.110 ms，加速 3.90 倍）。
@@ -28,7 +28,7 @@ ShowToc: false
 
 ### 大冠鷲（`daguanjiu`）— PostgreSQL 19 純 Rust 後量子混合企業 CA、CRL 撤銷、防冒名指令與 M-of-N 多簽擴充套件（14 支函式 × 獨立 CLI／TUI）
 
-![大冠鷲 daguanjiu Logo![(/images/daguanjiu-logo.png)
+![大冠鷲 daguanjiu Logo](/images/daguanjiu-logo.png)
 
 - **GitHub**：[bunko666-cloud/daguanjiu](https://github.com/bunko666-cloud/daguanjiu)（[v0.1.0 Release](https://github.com/bunko666-cloud/daguanjiu/releases/tag/v0.1.0)）
 - **定位**：台灣野生動物 PostgreSQL 擴充家族第 21 號成員（承接第 20 號台灣狐蝠 `hufu` 的後量子混合簽章，建立企業身分信任鏈）。純 Rust 零 OpenSSL 三 crate（`daguanjiu.so` 5.0 MiB + CLI 含三窗格 TUI 2.4 MiB），提供 14 支全數 `PARALLEL SAFE` 的 `dgj_*` 函式（8 支 `IMMUTABLE` + 6 支 `VOLATILE`），涵蓋 `Ed25519 + ML-DSA-65` 企業 Root CA、成員憑證簽發與驗證、版本化簽章 CRL 撤銷名單、防冒名指令簽章與驗證（`dgj_verify_directive`）、M-of-N 多簽提案與驗證（`dgj_proposal_verify`，檢查門檻、角色、金額上限與重複簽核），以及 BLAKE3 防竄改稽核雜湊鏈。PG 19.0 實測 1,000 列 `dgj_verify_cert` 4-Worker 平行查詢 80.263 ms（對比單工 246.845 ms，加速 3.08 倍）。
