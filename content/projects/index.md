@@ -25,6 +25,16 @@ ShowToc: false
 
 ## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
 
+### 台灣紫斑蝶（`zibandie`）— PostgreSQL 19 純 Rust 組織碳盤查（ISO 14064-1）、多階 BOM 產品碳足跡（ISO 14067）、EU CBAM 與台灣碳費聯算擴充套件（15 支純函式 × 獨立 CLI）
+
+![台灣紫斑蝶 zibandie Logo](/images/zibandie-logo.png)
+
+![台灣紫斑蝶 zibandie Hero](/images/zibandie-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/zibandie](https://github.com/bunko666-cloud/zibandie)（[v0.1.0 Release](https://github.com/bunko666-cloud/zibandie/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 24 號成員（系列累計 24 款，與第 23 號寬尾鳳蝶 `kuanwei` 共用多階 BOM DAG 組成「成本 × 碳足跡 / CBAM」雙蝶連線）。採三層純 Rust 工作區（`zibandie-core` + `zibandie-pg` 4.0 MB + 獨立 CLI 1.5 MB，`pgrx 0.19.5`，經 `ldd` 驗證 0 OpenSSL），內建 100% `i128` 定點毫克級運算引擎（`SCALE = 1,000,000`，零浮點漂移）。提供 15 支全數 `IMMUTABLE + PARALLEL SAFE + STRICT` 的 `zbd_*` 純函式（非法輸入一律回傳 SQLSTATE `22023`），涵蓋 IPCC AR6 GWP100、Scope 1/2 雙重報告（T-REC / PPA 自動封頂）與 Scope 3 彙總、多階 BOM 碳足跡與熱點 Pareto、聯產品零殘差最大餘數分攤、2026 EU CBAM 與台灣碳費折抵聯算、集團碳邊界與 LMDI 三因子零殘差歸因、PCAF DQR 與 IPCC 95% 誤差傳播。PG 19.0 實測 50,000 SKUs 4-Worker 並行查詢 `zbd_bom_pcf` 477.195 ms（加速 4.64×）、50,000 筆 `zbd_cbam_calc` 99.914 ms（加速 4.62×）、10,000 組 `zbd_lmdi_bridge` 48.726 ms（加速 4.73×），PG 與 CLI 100% 位元一致，並以單一 SQL CTE 實測串通 `kuanwei` × `zibandie` × `huanghoudiao` × `shuita` 四套擴充零尾差對齊。
+- **專文介紹**：[台灣紫斑蝶 zibandie 0.1.0：在 PostgreSQL 19 記憶體內完成 ISO 14064-1 碳盤查、多階 BOM 碳足跡、EU CBAM 與台灣碳費聯算，雙蝶直連四擴充財會核心](/posts/zibandie-pg19-esg-carbon-cbam/)
+
 ### 寬尾鳳蝶（`kuanwei`）— PostgreSQL 19 純 Rust 多階 BOM 展算、四桶標準成本滾算、分期 MRP 淨需求與製造差異拆解擴充套件（14 支純函式 × 獨立 CLI）
 
 ![寬尾鳳蝶 kuanwei Logo](/images/kuanwei-logo.png)
