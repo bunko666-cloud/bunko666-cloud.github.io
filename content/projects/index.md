@@ -14,7 +14,7 @@ ShowToc: false
 
 - **GitHub**：[bunko666-cloud/shuita](https://github.com/bunko666-cloud/shuita)（[v0.1.0 Release](https://github.com/bunko666-cloud/shuita/releases/tag/v0.1.0)）
 - **定位**：台灣野生動物 PostgreSQL 擴充家族第 19 號成員（與第 18 號黃喉貂 `huanghoudiao` 形成「單體規劃與互惠分攤 → 集團法定合併與外幣換算」黃金雙打）。採三層純 Rust 工作區（`shuita-core` + `shuita-pg` 3.7 MiB + 獨立 CLI 1.5 MiB，`pgrx 0.19.5`，零外部依賴），提供 12 支全數 `IMMUTABLE` + `PARALLEL SAFE` + `STRICT` 純函式（`sht_*`），涵蓋多層交叉持股有效權益求解（直接＋間接持股與少數股權 NCI）、IAS 21 歷史／平均／期末三軌外幣換算與累積換算調整數（CTA）、公司間內部往來對帳與沖銷（`sht_ic_eliminate`，可於單條 SQL 直接承接 `huanghoudiao` 的 `hhd_allocate_reciprocal` 結果並確保借貸差額與守恆誤差皆為 `0.0`）、存貨未實現內部損益（UPII）沖銷、母公司投資成本與子公司權益沖銷（含商譽與 NCI 拆解）、以及試算表四柱合併工作底稿。PG 19.0 實測 50,000 筆 IAS 21 外幣換算 4-Worker 平行查詢 59.131 ms（對比單工 267.445 ms，加速 4.52 倍）。
-- **專文介紹**：[水獺 shuita 0.1.0 × 黃喉貂 huanghoudiao：純 Rust PostgreSQL 19 集團合併報表、IAS 21 外幣換算、公司間沖銷與互惠分攤單條 SQL 實戰](/posts/shuita-pg19-group-consolidation-ias21-huanghoudiao-reciprocal/)
+- **專文介紹**：[水獺 shuita 0.1.0 × 黃喉貂 huanghoudiao：純 Rust PostgreSQL 19 集團合併報表、IAS 21 外幣換算、公司間沖銷與互惠分攤單條 SQL 實戰](/posts/shuita-pg19-group-consolidation-ias21-huanghoudiao-reciprocal/) · [技術小說《第十九部：合併工作底稿上少掉的那條匯差》](/novel/shuita-the-missing-fx-line/)
 
 ---
 

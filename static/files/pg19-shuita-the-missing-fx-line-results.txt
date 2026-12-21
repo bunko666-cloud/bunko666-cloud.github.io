@@ -1,0 +1,297 @@
+Pager usage is off.
+Timing is on.
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+Time: 0.321 ms
+   extname    | extversion 
+--------------+------------
+ huanghoudiao | 0.1.0
+ shuita       | 0.1.0
+(2 rows)
+
+Time: 0.628 ms
+ total_funcs | immutable_parallel_safe 
+-------------+-------------------------
+          12 |                      12
+(1 row)
+
+Time: 0.549 ms
+         cross_holding_ownership         
+-----------------------------------------
+ {                                      +
+     "parent": "TW_PARENT",             +
+     "entities": [                      +
+         {                              +
+             "entity": "TW_PARENT",     +
+             "method": "parent",        +
+             "nci_pct": 0.0,            +
+             "direct_pct": 1.0,         +
+             "effective_pct": 1.0,      +
+             "consolidation_factor": 1.0+
+         },                             +
+         {                              +
+             "entity": "JP_SALES",      +
+             "method": "full",          +
+             "nci_pct": 0.274121,       +
+             "direct_pct": 0.6,         +
+             "effective_pct": 0.725879, +
+             "consolidation_factor": 1.0+
+         },                             +
+         {                              +
+             "entity": "SG_HUB",        +
+             "method": "full",          +
+             "nci_pct": 0.21608,        +
+             "direct_pct": 0.7,         +
+             "effective_pct": 0.78392,  +
+             "consolidation_factor": 1.0+
+         },                             +
+         {                              +
+             "entity": "TW_MFG",        +
+             "method": "full",          +
+             "nci_pct": 0.160804,       +
+             "direct_pct": 0.8,         +
+             "effective_pct": 0.839196, +
+             "consolidation_factor": 1.0+
+         }                              +
+     ],                                 +
+     "has_cross_holding": true          +
+ }
+(1 row)
+
+Time: 0.820 ms
+              jp_ias21_translation               
+-------------------------------------------------
+ {                                              +
+     "accounts": [                              +
+         {                                      +
+             "code": "1100",                    +
+             "name": "現金與應收",              +
+             "category": "asset",               +
+             "rate_type": "closing",            +
+             "applied_rate": 0.214,             +
+             "group_amount": 38520000.0,        +
+             "local_amount": 180000000.0        +
+         },                                     +
+         {                                      +
+             "code": "1300",                    +
+             "name": "存貨",                    +
+             "category": "asset",               +
+             "rate_type": "closing",            +
+             "applied_rate": 0.214,             +
+             "group_amount": 20330000.0,        +
+             "local_amount": 95000000.0         +
+         },                                     +
+         {                                      +
+             "code": "1600",                    +
+             "name": "不動產廠房",              +
+             "category": "asset",               +
+             "rate_type": "closing",            +
+             "applied_rate": 0.214,             +
+             "group_amount": 26750000.0,        +
+             "local_amount": 125000000.0        +
+         },                                     +
+         {                                      +
+             "code": "2100",                    +
+             "name": "應付與借款",              +
+             "category": "liability",           +
+             "rate_type": "closing",            +
+             "applied_rate": 0.214,             +
+             "group_amount": 29960000.0,        +
+             "local_amount": 140000000.0        +
+         },                                     +
+         {                                      +
+             "code": "3100",                    +
+             "name": "股本",                    +
+             "category": "equity",              +
+             "rate_type": "historical_override",+
+             "applied_rate": 0.235,             +
+             "group_amount": 35250000.0,        +
+             "local_amount": 150000000.0        +
+         },                                     +
+         {                                      +
+             "code": "3300",                    +
+             "name": "期初保留盈餘",            +
+             "category": "equity",              +
+             "rate_type": "historical_override",+
+             "applied_rate": 0.232,             +
+             "group_amount": 16240000.0,        +
+             "local_amount": 70000000.0         +
+         },                                     +
+         {                                      +
+             "code": "4100",                    +
+             "name": "銷貨收入",                +
+             "category": "revenue",             +
+             "rate_type": "average",            +
+             "applied_rate": 0.223,             +
+             "group_amount": 46830000.0,        +
+             "local_amount": 210000000.0        +
+         },                                     +
+         {                                      +
+             "code": "5100",                    +
+             "name": "成本與費用",              +
+             "category": "expense",             +
+             "rate_type": "average",            +
+             "applied_rate": 0.223,             +
+             "group_amount": 37910000.0,        +
+             "local_amount": 170000000.0        +
+         }                                      +
+     ],                                         +
+     "cta_plug": -4770000.0,                    +
+     "group_totals": {                          +
+         "assets": 85600000.0,                  +
+         "equity": 51490000.0,                  +
+         "revenue": 46830000.0,                 +
+         "expenses": 37910000.0,                +
+         "net_income": 8920000.0,               +
+         "liabilities": 29960000.0              +
+     },                                         +
+     "local_totals": {                          +
+         "assets": 400000000.0,                 +
+         "equity": 220000000.0,                 +
+         "revenue": 210000000.0,                +
+         "expenses": 170000000.0,               +
+         "net_income": 40000000.0,              +
+         "liabilities": 140000000.0             +
+     },                                         +
+     "group_balance_diff": 0.0,                 +
+     "local_balance_diff": 0.0                  +
+ }
+(1 row)
+
+Time: 0.198 ms
+             jp_cta_explain              
+-----------------------------------------
+ {                                      +
+     "residual": 0.0,                   +
+     "total_cta": -4260000.0,           +
+     "dividends_fx": 60000.0,           +
+     "net_income_fx": -360000.0,        +
+     "opening_net_assets_fx": -3960000.0+
+ }
+(1 row)
+
+Time: 0.102 ms
+           upii_upstream_dta            
+----------------------------------------
+ {                                     +
+     "ic_cogs": 8400000.0,             +
+     "ic_sales": 12000000.0,           +
+     "direction": "upstream",          +
+     "nci_share": 185246.23,           +
+     "gross_profit": 3600000.0,        +
+     "parent_share": 966753.77,        +
+     "gross_margin_pct": 30.0,         +
+     "unrealized_profit": 1440000.0,   +
+     "deferred_tax_asset": 288000.0,   +
+     "ending_inventory_pct": 0.4,      +
+     "net_unrealized_profit": 1152000.0+
+ }
+(1 row)
+
+Time: 0.072 ms
+    method     |                result                 
+---------------+---------------------------------------
+ proportionate | {                                    +
+               |     "goodwill": 4000000.0,           +
+               |     "nci_method": "proportionate",   +
+               |     "consideration": 52000000.0,     +
+               |     "fv_net_assets": 60000000.0,     +
+               |     "ownership_pct": 0.8,            +
+               |     "nci_at_acquisition": 12000000.0,+
+               |     "bargain_purchase_gain": 0.0     +
+               | }
+ fair_value    | {                                    +
+               |     "goodwill": 5500000.0,           +
+               |     "nci_method": "fair_value",      +
+               |     "consideration": 52000000.0,     +
+               |     "fv_net_assets": 60000000.0,     +
+               |     "ownership_pct": 0.8,            +
+               |     "nci_at_acquisition": 13500000.0,+
+               |     "bargain_purchase_gain": 0.0     +
+               | }
+(2 rows)
+
+Time: 0.129 ms
+             tw_mfg_nci_split             
+------------------------------------------
+ {                                       +
+     "nci_equity": 15276381.91,          +
+     "sub_equity": 95000000.0,           +
+     "effective_pct": 0.8391959798994975,+
+     "parent_equity": 79723618.09,       +
+     "nci_net_income": 2709226.13,       +
+     "sub_net_income": 18000000.0,       +
+     "upstream_upi_net": 1152000.0,      +
+     "conservation_diff": 0.0,           +
+     "parent_net_income": 14138773.87,   +
+     "adjusted_net_income": 16848000.0   +
+ }
+(1 row)
+
+Time: 0.057 ms
+ hhd_conservation_diff |       hhd_allocations       |                ic_match                 |                          ic_eliminate                          
+-----------------------+-----------------------------+-----------------------------------------+----------------------------------------------------------------
+                   0.0 | {                          +| {                                      +| {                                                             +
+                       |     "TW_MFG": 3224489.8,   +|     "pairs": [                         +|     "lines": [                                                +
+                       |     "JP_SALES": 3755102.04,+|         {                              +|         {                                                     +
+                       |     "TW_PARENT": 3020408.16+|             "diff": 0.0,               +|             "cr": 0.0,                                        +
+                       | }                           |             "buyer": "JP_SALES",       +|             "dr": 3755102.04,                                 +
+                       |                             |             "seller": "TW_PARENT",     +|             "memo": "Eliminate AR_AP (TW_PARENT -> JP_SALES)",+
+                       |                             |             "status": "matched",       +|             "entity": "JP_SALES",                             +
+                       |                             |             "pair_type": "AR_AP",      +|             "account": "IC_AP"                                +
+                       |                             |             "buyer_amount": 3755102.04,+|         },                                                    +
+                       |                             |             "seller_amount": 3755102.04+|         {                                                     +
+                       |                             |         },                             +|             "cr": 3755102.04,                                 +
+                       |                             |         {                              +|             "dr": 0.0,                                        +
+                       |                             |             "diff": 0.0,               +|             "memo": "Eliminate AR_AP (TW_PARENT -> JP_SALES)",+
+                       |                             |             "buyer": "TW_MFG",         +|             "entity": "TW_PARENT",                            +
+                       |                             |             "seller": "TW_PARENT",     +|             "account": "IC_AR"                                +
+                       |                             |             "status": "matched",       +|         },                                                    +
+                       |                             |             "pair_type": "AR_AP",      +|         {                                                     +
+                       |                             |             "buyer_amount": 3224489.8, +|             "cr": 0.0,                                        +
+                       |                             |             "seller_amount": 3224489.8 +|             "dr": 3224489.8,                                  +
+                       |                             |         }                              +|             "memo": "Eliminate AR_AP (TW_PARENT -> TW_MFG)",  +
+                       |                             |     ],                                 +|             "entity": "TW_MFG",                               +
+                       |                             |     "diff_count": 0,                   +|             "account": "IC_AP"                                +
+                       |                             |     "total_pairs": 2,                  +|         },                                                    +
+                       |                             |     "matched_count": 2,                +|         {                                                     +
+                       |                             |     "total_abs_diff": 0.0,             +|             "cr": 3224489.8,                                  +
+                       |                             |     "unmatched_count": 0               +|             "dr": 0.0,                                        +
+                       |                             | }                                       |             "memo": "Eliminate AR_AP (TW_PARENT -> TW_MFG)",  +
+                       |                             |                                         |             "entity": "TW_PARENT",                            +
+                       |                             |                                         |             "account": "IC_AR"                                +
+                       |                             |                                         |         }                                                     +
+                       |                             |                                         |     ],                                                        +
+                       |                             |                                         |     "policy": "seller_wins",                                  +
+                       |                             |                                         |     "total_cr": 6979591.84,                                   +
+                       |                             |                                         |     "total_dr": 6979591.84,                                   +
+                       |                             |                                         |     "imbalance": 0.0                                          +
+                       |                             |                                         | }
+(1 row)
+
+Time: 1.268 ms
+              consolidated_tb              |         balance_check          
+-------------------------------------------+--------------------------------
+ {                                        +| {                             +
+     "cta": -4770000.0,                   +|     "cta": -4770000.0,        +
+     "assets": 536160000.0,               +|     "diff": 0.0,              +
+     "equity": 263490000.0,               +|     "assets": 536160000.0,    +
+     "revenue": 250830000.0,              +|     "equity": 263490000.0,    +
+     "balanced": true,                    +|     "balanced": true,         +
+     "expenses": 187350000.0,             +|     "rhs_total": 536160000.0, +
+     "liabilities": 213960000.0,          +|     "lhs_assets": 536160000.0,+
+     "entity_count": 4,                   +|     "net_income": 63480000.0, +
+     "full_entities": 4,                  +|     "liabilities": 213960000.0+
+     "nci_net_income": 7068172.0,         +| }
+     "parent_net_income": 56411828.0,     +| 
+     "equity_method_income": 0.0,         +| 
+     "balance_equation_diff": 0.0,        +| 
+     "equity_method_entities": 0,         +| 
+     "consolidated_net_income": 63480000.0+| 
+ }                                         | 
+(1 row)
+
+Time: 1.121 ms
