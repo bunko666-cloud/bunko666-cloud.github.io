@@ -1,6 +1,6 @@
 ---
 title: "台灣紫斑蝶 zibandie 0.1.0：在 PostgreSQL 19 記憶體內完成 ISO 14064-1 碳盤查、多階 BOM 碳足跡、EU CBAM 與台灣碳費聯算，雙蝶直連四擴充財會核心"
-date: 2026-12-22T07:45:00+08:00
+date: 2026-12-22T07:30:00+08:00
 draft: false
 tags: ["PostgreSQL 19", "Rust", "pgrx", "ESG", "ISO 14064-1", "ISO 14067", "EU CBAM", "台灣碳費", "台灣紫斑蝶", "zibandie", "寬尾鳳蝶", "黃喉貂", "水獺"]
 categories: ["台灣野生動物系列"]
