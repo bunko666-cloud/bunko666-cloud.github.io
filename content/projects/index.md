@@ -14,7 +14,7 @@ ShowToc: false
 
 ![台灣百合 baihe Logo](/images/baihe-logo.png)
 
-![台灣百合 baihe Hero](/images/baihe-hero.jpg)
+![台灣百合 baihe Hero](/images/baihe-lily-cliff.jpg)
 
 - **GitHub**：[bunko666-cloud/baihe](https://github.com/bunko666-cloud/baihe)（[v0.1.0 Release — Linux x86_64 + Android arm64-v8a APK](https://github.com/bunko666-cloud/baihe/releases/tag/v0.1.0)）
 - **定位**：台灣花卉系列第一彈，專為 **1 台地端伺服器對多支 Android 裝置** 的系統監控告警、PostgreSQL 19 `LISTEN/NOTIFY` 事件推播、一鍵簽核回覆與雙向端對端安全通訊打造。傳輸層採 iroh 0.35 純 Rust QUIC 穿透家用 NAT、企業 NAT 與 5G 電信 CGNAT（支援同區網 mDNS 直連與自建 `--relay-url`），應用層整合黑翅鳶 `heichiyuan-core` 混合後量子雙棘輪（`X25519 + ML-KEM-768 / XChaCha20-Poly1305`），編譯產物經 `ldd` 驗證 **0 OpenSSL / 0 libcrypto**。
