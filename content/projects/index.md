@@ -133,11 +133,11 @@ ShowToc: false
 
 ---
 
-### 黑翅鳶（`pilu`）— PostgreSQL 19 時間區間集合代數、掃描線併發峰值、跨日切分與台灣勞基法加班／輪班合規擴充套件
+### 黑面琵鷺（`pilu`）— PostgreSQL 19 時間區間集合代數、掃描線併發峰值、跨日切分與台灣勞基法加班／輪班合規擴充套件
 
 - **GitHub**：[bunko666-cloud/pilu](https://github.com/bunko666-cloud/pilu)（`v0.1.0`）
 - **定位**：台灣野生動物 PostgreSQL 擴充家族第 11 號成員。用 Rust / `pgrx 0.19.5` 打造 16 支不依賴 session `TimeZone` 的 `IMMUTABLE STRICT PARALLEL SAFE` 純函式，涵蓋 `tstzrange` 集合代數（合併、空檔、差集、交集、總秒數）、掃描線同時段併發峰值與階梯時間軸、視窗覆蓋率、固定時區偏移跨日切分、夜間時段秒數、淨工時，以及台灣《勞動基準法》加班分段、法定分數（`4/3`、`5/3`、`8/3`）與業界小數（`1.34`、`1.67`、`2.67`）加班費試算與第 34 條 11 小時輪班間隔合規檢查；PG 19.0 + `pg_tle 1.5.3` 真三路 Test Oracle 1,505 × 3 = 4,515 次 100% `::text` 位元一致、0 失敗。
-- **專文介紹**：[黑翅鳶 pilu 與可攜版 pilu_portable 0.1.0：時間區間集合代數、掃描線併發峰值、跨日切分與台灣勞基法加班／輪班合規](/posts/pilu-pg19-interval-concurrency-tw-overtime-portable/)
+- **專文介紹**：[黑面琵鷺 pilu 與可攜版 pilu_portable 0.1.0：時間區間集合代數、掃描線併發峰值、跨日切分與台灣勞基法加班／輪班合規](/posts/pilu-pg19-interval-concurrency-tw-overtime-portable/)
 - **可攜版**（純 SQL / PL/pgSQL，零外部擴充依賴，供 RDS、Aurora、Supabase、AlloyDB 等託管服務使用）：[github.com/bunko666-cloud/pilu_portable](https://github.com/bunko666-cloud/pilu_portable)（`v0.1.0`）· [PG 14–19 CI 18 種組合全數通過](https://github.com/bunko666-cloud/pilu_portable/actions/workflows/ci.yml)
 
 ---
