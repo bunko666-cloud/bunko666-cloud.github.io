@@ -25,6 +25,18 @@ ShowToc: false
 
 ## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
 
+### 寬尾鳳蝶（`kuanwei`）— PostgreSQL 19 純 Rust 多階 BOM 展算、四桶標準成本滾算、分期 MRP 淨需求與製造差異拆解擴充套件（14 支純函式 × 獨立 CLI）
+
+![寬尾鳳蝶 kuanwei Logo](/images/kuanwei-logo.png)
+
+![寬尾鳳蝶 kuanwei Hero](/images/kuanwei-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/kuanwei](https://github.com/bunko666-cloud/kuanwei)（[v0.1.0 Release](https://github.com/bunko666-cloud/kuanwei/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 23 號成員（銜接第 18 號黃喉貂 `huanghoudiao` 與第 19 號水獺 `shuita`，補齊企業製造核心拼圖）。採三層純 Rust 工作區（`kuanwei-core` + `kuanwei-pg` 4.1 MiB + 獨立 CLI 1.8 MiB，`pgrx 0.19.5`，經 `ldd` 驗證 0 OpenSSL），內建 100% `i128` 定點精確運算引擎（`SCALE = 1_000_000`，零 IEEE-754 浮點漂移）。提供 14 支全數 `IMMUTABLE + PARALLEL SAFE + STRICT` 的 `kw_*` 純函式（非法輸入一律回傳 SQLSTATE `22023`），涵蓋 DFS 循環環路偵測、Kahn 低階碼、多階 BOM 展算與彙總（生效／失效日、`additive`／`yield` 損耗、虛擬件穿透）、反向母件追蹤、ECN 版本比對、自底向上四桶（材料／人工／製費／委外）雙層（本階／下階）標準成本滾算、漲價／匯率 What-If 敏感度與毛利侵蝕試算、依低階碼分期 MRP 淨需求（L4L／FOQ／MOQ+倍數、前置時間倒推）、RCCP 產能瓶頸檢核、PPV／量差／良率／途程差異精確恆等拆解、替代料分配與稽核級成本拆解樹。PG 19.0 實測 50,000 筆多階 SKU 4-Worker 平行查詢 `kw_cost_rollup` 431.025 ms（對比單核 2,034.760 ms，加速 4.72×）、`kw_explode` 230.219 ms（加速 4.58×），PG 與 CLI 輸出 100% 位元一致，並以單一 SQL CTE 實測串通 `kuanwei` × `huanghoudiao` × `shuita` 三套擴充零尾差對齊。
+- **專文介紹**：[寬尾鳳蝶 kuanwei 0.1.0：在 PostgreSQL 19 記憶體內完成多階 BOM 展算、四桶標準成本滾算、分期 MRP 淨需求與三擴充財會直連](/posts/kuanwei-pg19-bom-cost-rollup-mrp/)
+
+---
+
 ### 鳶 XMPP（`yuan-xmpp`）— 整合台灣狐蝠、大冠鷲與黑翅鳶的純 Rust 零信任企業防詐 XMPP 伺服器與用戶端
 
 ![鳶 XMPP yuan-xmpp Logo](/images/yuan-xmpp-logo.png)
