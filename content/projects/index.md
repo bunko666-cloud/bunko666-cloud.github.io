@@ -14,7 +14,7 @@ ShowToc: false
 
 - **GitHub**：[bunko666-cloud/hufu](https://github.com/bunko666-cloud/hufu)（[v0.1.0 Release](https://github.com/bunko666-cloud/hufu/releases/tag/v0.1.0)）
 - **定位**：台灣野生動物 PostgreSQL 擴充家族第 20 號成員（承接第 19 號水獺 `shuita` 的跨國集團合併底稿，補上跨國資料加密與安全通訊）。採三層純 Rust 工作區（`hufu-core` + `hufu-pg` 5.2 MiB + 獨立 CLI 1.9 MiB，`pgrx 0.19.5`，零 OpenSSL 依賴），提供 18 支全數 `PARALLEL SAFE` 的 `hfu_*` 函式（11 支 `IMMUTABLE` + 7 支使用 CSPRNG 的 `VOLATILE`），涵蓋 `XChaCha20-Poly1305` 與 `AES-256-GCM-SIV` 欄位級 AEAD（強制綁定 AAD 防止跨列搬移、`HFU1` 版本化標頭與 `kid` 金鑰輪替 `hfu_aead_rewrap`）、BLAKE3 帶金鑰盲索引、HKDF-SHA256、Argon2id、`X25519 + ML-KEM-768`（NIST FIPS 203）後量子混合信封、`Ed25519 + ML-DSA-65`（NIST FIPS 204）後量子混合簽章，以及 BLAKE3 防竄改稽核雜湊鏈。PG 19.0 實測 10,000 列 `hfu_aead_decrypt` 4-Worker 平行查詢 12.030 ms（對比單工 22.840 ms，加速 1.90 倍），並以一條 SQL 完成 `shuita` × `hufu` 合併底稿封裝、簽章、驗章、開封與稽核鏈驗證。
-- **專文介紹**：[台灣狐蝠 hufu 0.1.0：在 PostgreSQL 19 記憶體內完成抗誤用 AEAD、BLAKE3 盲索引與後量子混合信封簽章](/posts/hufu-pg19-pqc-hybrid-crypto-aead-blind-index/)
+- **專文介紹**：[台灣狐蝠 hufu 0.1.0：在 PostgreSQL 19 記憶體內完成抗誤用 AEAD、BLAKE3 盲索引與後量子混合信封簽章](/posts/hufu-pg19-pqc-hybrid-crypto-aead-blind-index/) · [技術小說《第二十部：跨海夜航的密文》](/novel/hufu-night-flight-across-borders/)
 
 ---
 

@@ -1,0 +1,198 @@
+Pager usage is off.
+Timing is off.
+psql:/workspace/2026/12/21/hufu/blog-repo-novel/static/files/pg19-hufu-night-flight-across-borders-repro.sql:11: NOTICE:  extension "hufu" already exists, skipping
+CREATE EXTENSION
+psql:/workspace/2026/12/21/hufu/blog-repo-novel/static/files/pg19-hufu-night-flight-across-borders-repro.sql:12: NOTICE:  extension "shuita" already exists, skipping
+CREATE EXTENSION
+=== 1. Extension Version & pg_proc Volatility / Parallel Safety Audit ===
+ hufu_version | shuita_version |                            animal                             | module_count 
+--------------+----------------+---------------------------------------------------------------+--------------
+ 0.1.0        | 0.1.0          | Formosan Flying Fox (台灣狐蝠 / Pteropus dasymallus formosus) |            5
+(1 row)
+
+ total_funcs | immutable_count | volatile_count | parallel_safe_count 
+-------------+-----------------+----------------+---------------------
+          18 |              11 |              7 |                  18
+(1 row)
+
+       proname       | provolatile | proparallel 
+---------------------+-------------+-------------
+ hfu_aead_decrypt    | i           | s
+ hfu_aead_encrypt    | v           | s
+ hfu_aead_rewrap     | v           | s
+ hfu_argon2id_hash   | v           | s
+ hfu_argon2id_verify | i           | s
+ hfu_blind_index     | i           | s
+ hfu_chain_link      | i           | s
+ hfu_chain_verify    | i           | s
+ hfu_hkdf_sha256     | i           | s
+ hfu_info            | i           | s
+ hfu_inspect         | i           | s
+ hfu_kem_keygen      | v           | s
+ hfu_open            | i           | s
+ hfu_seal            | v           | s
+ hfu_sign            | v           | s
+ hfu_sign_keygen     | v           | s
+ hfu_verify          | i           | s
+ hfu_version         | i           | s
+(18 rows)
+
+=== 2. Field-Level AEAD (XChaCha20-Poly1305 & AES-256-GCM-SIV) + AAD Transplant Defense ===
+psql:/workspace/2026/12/21/hufu/blog-repo-novel/static/files/pg19-hufu-night-flight-across-borders-repro.sql:39: NOTICE:  table "sb_vendor_terms" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+INSERT 0 5
+ row_id | entity_code | vendor_code |        alg        | kid |         decrypted_terms         
+--------+-------------+-------------+-------------------+-----+---------------------------------
+    101 | TW_PARENT   | V-ALU-TW01  | aes256gcmsiv      | v1  | NET45|REBATE=4.5%|FLOOR=1850TWD
+    102 | TW_MFG      | V-FAB-TW09  | aes256gcmsiv      | v1  | NET60|REBATE=6.0%|FLOOR=420TWD
+    103 | JP_SALES    | V-YOK-JP04  | xchacha20poly1305 | v1  | NET30|REBATE=3.2%|FLOOR=9800JPY
+    104 | SG_HUB      | V-LOG-SG02  | xchacha20poly1305 | v1  | NET45|REBATE=5.0%|FLOOR=145USD
+    105 | EU_PARTNER  | V-MUN-DE07  | aes256gcmsiv      | v1  | NET60|REBATE=7.2%|FLOOR=132EUR
+(5 rows)
+
+--- 2b. Cross-Row Ciphertext Transplant Attack Test ---
+psql:/workspace/2026/12/21/hufu/blog-repo-novel/static/files/pg19-hufu-night-flight-across-borders-repro.sql:117: NOTICE:  TRANSPLANT_BLOCKED: hfu_aead_decrypt: authentication failed (ciphertext, header, AAD, or key mismatch)
+DO
+=== 3. BLAKE3 Blind Index Exact Lookup & Domain Separation ===
+ row_id | entity_code | vendor_code | blind_hex_len | domain_separated |  decrypted_bank_acct   
+--------+-------------+-------------+---------------+------------------+------------------------
+    105 | EU_PARTNER  | V-MUN-DE07  |            32 | t                | DE89370400440532013000
+(1 row)
+
+=== 4. Zero-Downtime Key Rotation (v1 -> v2, unified to xchacha20poly1305) ===
+UPDATE 5
+ current_kid |    current_alg    | row_count | all_decrypt_ok_with_v2 
+-------------+-------------------+-----------+------------------------
+ v2          | xchacha20poly1305 |         5 | t
+(1 row)
+
+=== 5. Cross-Border shuita x hufu Hybrid PQC Pipeline + Dual-Half Tamper Tests ===
+psql:/workspace/2026/12/21/hufu/blog-repo-novel/static/files/pg19-hufu-night-flight-across-borders-repro.sql:176: NOTICE:  table "sb_pqc_dispatch" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+INSERT 0 1
+           envelope_alg            | envelope_bytes |  signature_alg  | signature_bytes | sig_valid | open_exact_match | consol_balanced | consol_assets 
+-----------------------------------+----------------+-----------------+-----------------+-----------+------------------+-----------------+---------------
+ x25519-mlkem768-xchacha20poly1305 |           1572 | ed25519-mldsa65 |            3399 | t         | t                | t               |   628400000.0
+(1 row)
+
+--- 5b. Hybrid PQC Dual-Half Tamper Defense (Classical Half vs PQC Half) ---
+psql:/workspace/2026/12/21/hufu/blog-repo-novel/static/files/pg19-hufu-night-flight-across-borders-repro.sql:271: NOTICE:  SIG_TAMPER_CLASSICAL_ED25519_VALID=f | SIG_TAMPER_PQC_MLDSA65_VALID=f
+psql:/workspace/2026/12/21/hufu/blog-repo-novel/static/files/pg19-hufu-night-flight-across-borders-repro.sql:271: NOTICE:  ENV_TAMPER_CLASSICAL_X25519_BLOCKED: hfu_open: authentication failed (ciphertext, header, AAD, or key mismatch)
+psql:/workspace/2026/12/21/hufu/blog-repo-novel/static/files/pg19-hufu-night-flight-across-borders-repro.sql:271: NOTICE:  ENV_TAMPER_PQC_MLKEM768_BLOCKED: hfu_open: authentication failed (ciphertext, header, AAD, or key mismatch)
+DO
+=== 6. BLAKE3 Tamper-Evident Audit Hash Chain (5-Step Closing Trail) ===
+ clean_chain_valid | clean_checked_count | tampered_chain_valid | first_broken_index 
+-------------------+---------------------+----------------------+--------------------
+ t                 |                   5 | f                    |                  2
+(1 row)
+
+=== 7. Live PG 19.0 Benchmarks (10,000-Row AEAD/Blind-Index + 100-Packet Hybrid PQC) ===
+psql:/workspace/2026/12/21/hufu/blog-repo-novel/static/files/pg19-hufu-night-flight-across-borders-repro.sql:315: NOTICE:  table "sb_bench_10k" does not exist, skipping
+DROP TABLE
+SELECT 10000
+ANALYZE
+--- 7a. 10,000-row hfu_aead_decrypt (Serial: max_parallel_workers_per_gather = 0) ---
+SET
+                                    QUERY PLAN                                    
+----------------------------------------------------------------------------------
+ Aggregate (actual time=23.711..23.712 rows=1.00 loops=1)
+   ->  Seq Scan on sb_bench_10k (actual time=0.115..23.414 rows=10000.00 loops=1)
+         Filter: (length(hfu_aead_decrypt(ct, dek, aad)) > 0)
+ Planning Time: 0.034 ms
+ Execution Time: 23.727 ms
+(5 rows)
+
+--- 7b. 10,000-row hfu_aead_decrypt (Parallel 4 Workers) ---
+SET
+SET
+SET
+SET
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Finalize Aggregate (actual time=19.939..22.889 rows=1.00 loops=1)
+   ->  Gather (actual time=19.856..22.885 rows=5.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         ->  Partial Aggregate (actual time=15.038..15.039 rows=1.00 loops=5)
+               ->  Parallel Seq Scan on sb_bench_10k (actual time=0.167..14.510 rows=2000.00 loops=5)
+                     Filter: (length(hfu_aead_decrypt(ct, dek, aad)) > 0)
+ Planning Time: 0.068 ms
+ Execution Time: 22.911 ms
+(9 rows)
+
+--- 7c. 10,000-row hfu_blind_index (Serial vs Parallel 4 Workers) ---
+SET
+                                       QUERY PLAN                                       
+----------------------------------------------------------------------------------------
+ Aggregate (actual time=5.682..5.683 rows=1.00 loops=1)
+   ->  Seq Scan on sb_bench_10k (actual time=0.012..5.412 rows=10000.00 loops=1)
+         Filter: (length(hfu_blind_index(tax_id, bik, 'vendor_tax_id'::text, 16)) = 32)
+ Planning Time: 0.031 ms
+ Execution Time: 5.695 ms
+(5 rows)
+
+SET
+                                             QUERY PLAN                                              
+-----------------------------------------------------------------------------------------------------
+ Finalize Aggregate (actual time=4.881..7.149 rows=1.00 loops=1)
+   ->  Gather (actual time=4.822..7.135 rows=5.00 loops=1)
+         Workers Planned: 4
+         Workers Launched: 4
+         ->  Partial Aggregate (actual time=1.370..1.370 rows=1.00 loops=5)
+               ->  Parallel Seq Scan on sb_bench_10k (actual time=0.048..1.306 rows=2000.00 loops=5)
+                     Filter: (length(hfu_blind_index(tax_id, bik, 'vendor_tax_id'::text, 16)) = 32)
+ Planning Time: 0.032 ms
+ Execution Time: 7.169 ms
+(9 rows)
+
+--- 7d. 100-Packet Hybrid PQC Latency (hfu_seal / hfu_open / hfu_sign / hfu_verify) ---
+SET
+psql:/workspace/2026/12/21/hufu/blog-repo-novel/static/files/pg19-hufu-night-flight-across-borders-repro.sql:357: NOTICE:  table "sb_bench_pqc100" does not exist, skipping
+DROP TABLE
+SELECT 100
+ANALYZE
+--- 7d-1. 100x hfu_seal (X25519 + ML-KEM-768) ---
+                                                 QUERY PLAN                                                  
+-------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=13.892..13.893 rows=1.00 loops=1)
+   ->  Seq Scan on sb_bench_pqc100 (actual time=0.319..13.878 rows=100.00 loops=1)
+         Filter: (length(hfu_seal(packet_json, hq_pk, 'from=JP|to=TW'::text, 'hq-taipei-2026Q2'::text)) > 0)
+ Planning Time: 0.031 ms
+ Execution Time: 13.908 ms
+(5 rows)
+
+--- 7d-2. 100x hfu_open (X25519 + ML-KEM-768) ---
+                                                QUERY PLAN                                                 
+-----------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=17.786..17.786 rows=1.00 loops=1)
+   ->  Seq Scan on sb_bench_pqc100 (actual time=0.265..17.765 rows=100.00 loops=1)
+         Filter: (length(hfu_open(envelope, hq_sk, 'from=JP_SALES|to=TW_PARENT|period=2026Q2'::text)) > 0)
+ Planning Time: 0.044 ms
+ Execution Time: 17.803 ms
+(5 rows)
+
+--- 7d-3. 100x hfu_sign (Ed25519 + ML-DSA-65) ---
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=73.163..73.164 rows=1.00 loops=1)
+   ->  Seq Scan on sb_bench_pqc100 (actual time=0.960..73.134 rows=100.00 loops=1)
+         Filter: (length(hfu_sign(envelope, jp_sk, 'seabreeze-consol-2026Q2'::text, 'jp-shibuya-2026Q2'::text)) > 0)
+ Planning Time: 0.026 ms
+ Execution Time: 73.177 ms
+(5 rows)
+
+--- 7d-4. 100x hfu_verify (Ed25519 + ML-DSA-65) ---
+                                       QUERY PLAN                                        
+-----------------------------------------------------------------------------------------
+ Aggregate (actual time=23.944..23.945 rows=1.00 loops=1)
+   ->  Seq Scan on sb_bench_pqc100 (actual time=0.282..23.926 rows=100.00 loops=1)
+         Filter: hfu_verify(envelope, signature, jp_pk, 'seabreeze-consol-2026Q2'::text)
+ Planning Time: 0.029 ms
+ Execution Time: 23.957 ms
+(5 rows)
+
+DROP TABLE
