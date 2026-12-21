@@ -6,6 +6,25 @@ hideMeta: true
 ShowToc: false
 ---
 
+## 台灣花卉系列・獨立純 Rust 跨平台實用軟體
+
+與台灣野生動物系列（PostgreSQL 擴充套件家族）清楚區隔，台灣花卉系列專注於**獨立運作、零中心伺服器、純 Rust 跨平台實用軟體**。
+
+### #1 台灣百合（`baihe` v0.1.0）— 零中心伺服器、零 Firebase、零 OpenSSL 的後量子雙向訊息與監控告警總線
+
+![台灣百合 baihe Logo](/images/baihe-logo.png)
+
+![台灣百合 baihe Hero](/images/baihe-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/baihe](https://github.com/bunko666-cloud/baihe)（[v0.1.0 Release — Linux x86_64 + Android arm64-v8a APK](https://github.com/bunko666-cloud/baihe/releases/tag/v0.1.0)）
+- **定位**：台灣花卉系列第一彈，專為 **1 台地端伺服器對多支 Android 裝置** 的系統監控告警、PostgreSQL 19 `LISTEN/NOTIFY` 事件推播、一鍵簽核回覆與雙向端對端安全通訊打造。傳輸層採 iroh 0.35 純 Rust QUIC 穿透家用 NAT、企業 NAT 與 5G 電信 CGNAT（支援同區網 mDNS 直連與自建 `--relay-url`），應用層整合黑翅鳶 `heichiyuan-core` 混合後量子雙棘輪（`X25519 + ML-KEM-768 / XChaCha20-Poly1305`），編譯產物經 `ldd` 驗證 **0 OpenSSL / 0 libcrypto**。
+- **實機五階段驗收（PostgreSQL 19.0 × 雙節點 `baihe-server`）**：裝置配對註冊 `direct` 4.50 ms；PG 19 `INSERT INTO baihe_outbox` + `NOTIFY` 觸發 50.86 ms；在線後量子直推（`critical`，`dh_step=1`）4.74 ms；手機一鍵按鈕回覆「確認收到」（`dh_step=2`）2.98 ms；目標離線自動寫入 `outbox.json`（`queued_offline`）並於重連註冊後 112.40 ms 自動補發送達（`delivered`）。
+- **網頁控制台實機截圖**：[檢視台灣百合即時網頁控制台實拍](/images/baihe-console-live.png)
+
+---
+
+## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
+
 ### 鳶 XMPP（`yuan-xmpp`）— 整合台灣狐蝠、大冠鷲與黑翅鳶的純 Rust 零信任企業防詐 XMPP 伺服器與用戶端
 
 ![鳶 XMPP yuan-xmpp Logo](/images/yuan-xmpp-logo.png)
