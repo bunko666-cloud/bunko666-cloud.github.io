@@ -6,6 +6,26 @@ hideMeta: true
 ShowToc: false
 ---
 
+### 水獺（`shuita`）— PostgreSQL 19 純 Rust 集團合併報表、IAS 21 外幣換算、股權權益與公司間內部交易沖銷引擎（12 支純函式 × 獨立 CLI）
+
+![水獺（shuita）PostgreSQL 19 集團合併報表與 IAS 21 外幣換算擴充](/images/shuita-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/shuita](https://github.com/bunko666-cloud/shuita)（[v0.1.0 Release](https://github.com/bunko666-cloud/shuita/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 19 號成員（與第 18 號黃喉貂 `huanghoudiao` 形成「單體規劃與互惠分攤 → 集團法定合併與外幣換算」黃金雙打）。採三層純 Rust 工作區（`shuita-core` + `shuita-pg` 3.7 MiB + 獨立 CLI 1.5 MiB，`pgrx 0.19.5`，零外部依賴），提供 12 支全數 `IMMUTABLE` + `PARALLEL SAFE` + `STRICT` 純函式（`sht_*`），涵蓋多層交叉持股有效權益求解（直接＋間接持股與少數股權 NCI）、IAS 21 歷史／平均／期末三軌外幣換算與累積換算調整數（CTA）、公司間內部往來對帳與沖銷（`sht_ic_eliminate`，可於單條 SQL 直接承接 `huanghoudiao` 的 `hhd_allocate_reciprocal` 結果並確保借貸差額與守恆誤差皆為 `0.0`）、存貨未實現內部損益（UPII）沖銷、母公司投資成本與子公司權益沖銷（含商譽與 NCI 拆解）、以及試算表四柱合併工作底稿。PG 19.0 實測 50,000 筆 IAS 21 外幣換算 4-Worker 平行查詢 59.131 ms（對比單工 267.445 ms，加速 4.52 倍）。
+- **專文介紹**：[水獺 shuita 0.1.0 × 黃喉貂 huanghoudiao：純 Rust PostgreSQL 19 集團合併報表、IAS 21 外幣換算、公司間沖銷與互惠分攤單條 SQL 實戰](/posts/shuita-pg19-group-consolidation-ias21-huanghoudiao-reciprocal/)
+
+---
+
+### 黃喉貂（`huanghoudiao`）— PostgreSQL 19 純 Rust 企業預算規劃、互惠分攤聯立方程、PVM／FX 差異橋接與鎖定回推引擎（14 支純函式 × 獨立 CLI）
+
+![黃喉貂（huanghoudiao）PostgreSQL 19 企業預算規劃、互惠分攤與差異橋接擴充](/images/huanghoudiao-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/huanghoudiao](https://github.com/bunko666-cloud/huanghoudiao)（[v0.1.0 Release](https://github.com/bunko666-cloud/huanghoudiao/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 18 號成員（EPM／FP&A 單體規劃與管理會計引擎）。採三層純 Rust 工作區（`huanghoudiao-core` + `huanghoudiao-pg` 3.9 MiB + 獨立 CLI 1.4 MiB，`pgrx 0.19.5`，零外部依賴），提供 14 支全數 `IMMUTABLE` + `PARALLEL SAFE` + `STRICT` 純函式（`hhd_*`），涵蓋有號財務科目階層捲上與比率重算、最大餘額法（Hamilton）零元差精準尾差分配、多層瀑布式分攤、雙向互惠服務部門聯立方程組求解（`hhd_allocate_reciprocal`）、價量組合（PVM）與匯率（FX）四因子差異橋接、自上而下鎖定儲存格比例回推（Top-down Lock Spread）、多版本 What-If 情境試算與會計年度滾動彙總。PG 19.0 實測 50,000 筆 4-Worker 平行查詢 15.702 ms（對比單工 27.770 ms）。
+- **專文介紹**：[黃喉貂 huanghoudiao 0.1.0：純 Rust PostgreSQL 19 企業預算規劃、互惠分攤與差異橋接引擎](/posts/huanghoudiao-pg19-epm-planning-allocation-variance/) · [技術小說《第十八部：預算表裡多出來的那兩塊錢》](/novel/huanghoudiao-two-dollars-in-the-budget/)
+
+---
+
 ![台灣畫眉 huamei 與朱䴉 zhuhuan 同枝合唱](/images/huamei-zhuhuan-duet-hero.jpg)
 
 ### 朱䴉（`zhuhuan`）— PostgreSQL 19 純 Rust 簡體中文斷詞、清華 THUOCL 11 領域詞庫、原生 GIN 與 Okapi BM25F（22 支純函式 × 獨立多核 CLI）
