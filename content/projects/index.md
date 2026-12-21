@@ -8,6 +8,8 @@ ShowToc: false
 
 ### 水獺（`shuita`）— PostgreSQL 19 純 Rust 集團合併報表、IAS 21 外幣換算、股權權益與公司間內部交易沖銷引擎（12 支純函式 × 獨立 CLI）
 
+![水獺 shuita Logo](/images/shuita-logo.jpg)
+
 ![水獺（shuita）PostgreSQL 19 集團合併報表與 IAS 21 外幣換算擴充](/images/shuita-hero.jpg)
 
 - **GitHub**：[bunko666-cloud/shuita](https://github.com/bunko666-cloud/shuita)（[v0.1.0 Release](https://github.com/bunko666-cloud/shuita/releases/tag/v0.1.0)）
@@ -17,6 +19,8 @@ ShowToc: false
 ---
 
 ### 黃喉貂（`huanghoudiao`）— PostgreSQL 19 純 Rust 企業預算規劃、互惠分攤聯立方程、PVM／FX 差異橋接與鎖定回推引擎（14 支純函式 × 獨立 CLI）
+
+![黃喉貂 huanghoudiao Logo](/images/huanghoudiao-logo.jpg)
 
 ![黃喉貂（huanghoudiao）PostgreSQL 19 企業預算規劃、互惠分攤與差異橋接擴充](/images/huanghoudiao-hero.jpg)
 
@@ -30,6 +34,8 @@ ShowToc: false
 
 ### 朱䴉（`zhuhuan`）— PostgreSQL 19 純 Rust 簡體中文斷詞、清華 THUOCL 11 領域詞庫、原生 GIN 與 Okapi BM25F（22 支純函式 × 獨立多核 CLI）
 
+![朱䴉 zhuhuan Logo](/images/zhuhuan-logo.jpg)
+
 ![朱䴉（zhuhuan）PostgreSQL 19 簡體中文斷詞與 BM25F 擴充](/images/zhuhuan-hero.jpg)
 
 - **GitHub**：[bunko666-cloud/zhuhuan](https://github.com/bunko666-cloud/zhuhuan)（[v0.2.1 Release](https://github.com/bunko666-cloud/zhuhuan/releases/tag/v0.2.1)）
@@ -39,6 +45,8 @@ ShowToc: false
 ---
 
 ### 台灣畫眉（`huamei`）— PostgreSQL 19 純 Rust 繁體中文斷詞、原生 GIN 全文檢索、Okapi BM25 精排與獨立 CLI（22 支純函式 × 獨立多核 CLI）
+
+![台灣畫眉 huamei Logo](/images/huamei-logo.jpg)
 
 ![台灣畫眉（huamei）PostgreSQL 19 台灣繁體中文斷詞與 BM25F 擴充](/images/huamei-hero.jpg)
 
