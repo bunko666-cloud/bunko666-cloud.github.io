@@ -1,11 +1,11 @@
 ---
-title: "技術小說：PostgreSQL 19 台灣實戰二十部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全二十部共 241 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+title: "技術小說：PostgreSQL 19 台灣實戰二十一部曲"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全二十一部共 253 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
 
-二十間不同產業的台灣企業與團隊、二十場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
+二十一間不同產業的台灣企業與團隊、二十一場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
 
 ### [第一部：島嶼百貨的最後一個中秋](/novel/island-mall/)
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
@@ -86,6 +86,10 @@ ShowToc: false
 ### [第二十部：跨海夜航的密文](/novel/hufu-night-flight-across-borders/)
 一間橫跨台北、台中、東京、新加坡與慕尼黑的台灣戶外裝備集團、一份在例行還原演練中多看了一眼的備份檔、一則從歐洲寄來的十年長期保存備忘，以及幾支越補越重的外部加密腳本。沒有誰催促上線，只是當跨國帳本算得再平，真正還沒鎖上的門其實在別的地方。
 - 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-hufu-night-flight-across-borders-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-hufu-night-flight-across-borders-results.txt)
+
+### [第二十一部：雙翼落地的清單](/novel/yuan-xmpp-two-wings-on-the-floor/)
+一個沒有急件的週二下午、兩位在大稻埕櫃檯後算著聯名禮盒成本的老闆、三張護貝起來的操作卡片，以及一套從小店內網一路走進百貨採購與跨海據點的通訊規矩。
+- 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-yuan-xmpp-two-wings-on-the-floor-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-yuan-xmpp-two-wings-on-the-floor-results.txt)
 
 ### 番外篇：四張工單，一個下午（互動問答特輯）
 一個週日下午，線上技術頻道裡接連跳出四張工單，謙哥與 RustBoy 在對話串裡現場回覆，用同一個下午把兩套新版本的本事一次聊完。

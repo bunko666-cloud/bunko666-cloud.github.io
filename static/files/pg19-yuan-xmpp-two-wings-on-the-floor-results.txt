@@ -1,0 +1,41 @@
+Timing is on.
+psql:/workspace/2026/12/21/novel-book21/pg19-book21-repro.sql:7: NOTICE:  extension "hufu" already exists, skipping
+CREATE EXTENSION
+Time: 0.193 ms
+psql:/workspace/2026/12/21/novel-book21/pg19-book21-repro.sql:8: NOTICE:  extension "daguanjiu" already exists, skipping
+CREATE EXTENSION
+Time: 0.042 ms
+psql:/workspace/2026/12/21/novel-book21/pg19-book21-repro.sql:9: NOTICE:  extension "heichiyuan" already exists, skipping
+CREATE EXTENSION
+Time: 0.030 ms
+ hufu_ver | daguanjiu_ver | heichiyuan_ver 
+----------+---------------+----------------
+ 0.1.0    | 0.1.0         | 0.1.0
+(1 row)
+
+Time: 1.770 ms
+  extension_name  | total_funcs | parallel_safe | immutable_cnt | volatile_cnt 
+------------------+-------------+---------------+---------------+--------------
+ daguanjiu (#21)  |          14 |            14 |             8 |            6
+ heichiyuan (#22) |          16 |            16 |            10 |            6
+ hufu (#20)       |          18 |            18 |            11 |            7
+(3 rows)
+
+Time: 1.254 ms
+psql:/workspace/2026/12/21/novel-book21/pg19-book21-repro.sql:33: NOTICE:  table "book21_sealed_archive" does not exist, skipping
+DROP TABLE
+Time: 0.158 ms
+CREATE TABLE
+Time: 28.902 ms
+psql:/workspace/2026/12/21/novel-book21/pg19-book21-repro.sql:268: NOTICE:  [TIER 1 PASS] Offboarded CRL=cert_revoked, Epoch 2 blocked=t, Out-of-order 2->0->1 OK, Replay blocked=t
+psql:/workspace/2026/12/21/novel-book21/pg19-book21-repro.sql:268: NOTICE:  [TIER 2 PASS] Forged 12.8M valid=false, error=invalid_ca_signature, Legitimate 3.5M 2-of-2 approved=true (2/2 )
+psql:/workspace/2026/12/21/novel-book21/pg19-book21-repro.sql:268: NOTICE:  [TIER 3 PASS] Archive plaintext_hits=0, hfu_open=OK, transcript_chain valid=true, audit_chain valid=true
+DO
+Time: 22.059 ms
+ id | tier  |     room_id      |                   sealed_preview                    | blob_bytes 
+----+-------+------------------+-----------------------------------------------------+------------
+  1 | tier1 | dm:xl-hq         | SEZVMQECEAAWc2VhYnJlZXplLWFyY2hpdmUtMjAyNg4anlqh... |       2166
+  2 | tier3 | room:tpe-tyo-muc | SEZVMQECEAAWc2VhYnJlZXplLWFyY2hpdmUtMjAyNsbeqO-8... |       2131
+(2 rows)
+
+Time: 0.272 ms
