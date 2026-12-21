@@ -1,6 +1,6 @@
 ---
 title: "水獺 shuita 0.1.0 × 黃喉貂 huanghoudiao：在 PostgreSQL 19 記憶體內串聯多廠區互惠分攤與 IFRS 10 跨幣別集團合併報表"
-date: 2026-12-21T13:20:00+08:00
+date: 2026-12-21T13:15:00+08:00
 draft: false
 tags: ["PostgreSQL 19", "Rust", "pgrx", "IFRS 10", "IAS 21", "集團合併報表", "互惠分攤", "水獺", "shuita", "黃喉貂", "huanghoudiao"]
 categories: ["台灣野生動物系列"]
