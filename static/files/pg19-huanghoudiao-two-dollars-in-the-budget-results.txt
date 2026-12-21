@@ -1,0 +1,244 @@
+Timing is on.
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+Time: 1.150 ms
+   extname    | extversion 
+--------------+------------
+ baseniao     | 0.2.1
+ huanghoudiao | 0.1.0
+(2 rows)
+
+Time: 1.419 ms
+         proname         | provolatile | proparallel 
+-------------------------+-------------+-------------
+ hhd_allocate            | i           | s
+ hhd_allocate_reciprocal | i           | s
+ hhd_allocate_waterfall  | i           | s
+ hhd_hierarchy_explain   | i           | s
+ hhd_hierarchy_rollup    | i           | s
+ hhd_hierarchy_validate  | i           | s
+ hhd_info                | i           | s
+ hhd_period_rollup       | i           | s
+ hhd_spread_topdown      | i           | s
+ hhd_variance_bridge     | i           | s
+ hhd_variance_fx         | i           | s
+ hhd_variance_pvm        | i           | s
+ hhd_version             | i           | s
+ hhd_whatif_sensitivity  | i           | s
+(14 rows)
+
+Time: 1.579 ms
+ naive_round_sum | naive_drift_dollars |             hhd_hamilton_alloc              | hhd_sum 
+-----------------+---------------------+---------------------------------------------+---------
+         1000002 |                   2 | {166667,166667,166667,166667,166666,166666} | 1000000
+(1 row)
+
+Time: 2.460 ms
+ hierarchy_valid |  net_rev   | gross_profit |   ebit    | gm_pct | om_pct |                                   ebit_formula                                   
+-----------------+------------+--------------+-----------+--------+--------+----------------------------------------------------------------------------------
+ true            | 20000000.0 | 7200000.0    | 3000000.0 | 36.0   | 15.0   | + GROSS_PROFIT(7200000) - OPEX_MKT(2100000) - OPEX_CS(1500000) - OPEX_IT(600000)
+(1 row)
+
+Time: 1.700 ms
+        q1_to_q4_revised_budget        | total_check 
+---------------------------------------+-------------
+ {38500000,41662500,45450000,64387500} |   190000000
+(1 row)
+
+Time: 0.187 ms
+         waterfall_result         
+----------------------------------
+ {                               +
+     "steps": [                  +
+         {                       +
+             "to": "WAREHOUSE",  +
+             "from": "IT",       +
+             "step": 1,          +
+             "amount": 180000.0, +
+             "weight": 30.0,     +
+             "share_pct": 30.0   +
+         },                      +
+         {                       +
+             "to": "CS",         +
+             "from": "IT",       +
+             "step": 1,          +
+             "amount": 120000.0, +
+             "weight": 20.0,     +
+             "share_pct": 20.0   +
+         },                      +
+         {                       +
+             "to": "GIFT",       +
+             "from": "IT",       +
+             "step": 1,          +
+             "amount": 150000.0, +
+             "weight": 25.0,     +
+             "share_pct": 25.0   +
+         },                      +
+         {                       +
+             "to": "SELECT",     +
+             "from": "IT",       +
+             "step": 1,          +
+             "amount": 150000.0, +
+             "weight": 25.0,     +
+             "share_pct": 25.0   +
+         },                      +
+         {                       +
+             "to": "GIFT",       +
+             "from": "WAREHOUSE",+
+             "step": 2,          +
+             "amount": 623000.0, +
+             "weight": 35.0,     +
+             "share_pct": 35.0   +
+         },                      +
+         {                       +
+             "to": "SELECT",     +
+             "from": "WAREHOUSE",+
+             "step": 2,          +
+             "amount": 445000.0, +
+             "weight": 25.0,     +
+             "share_pct": 25.0   +
+         },                      +
+         {                       +
+             "to": "COLD",       +
+             "from": "WAREHOUSE",+
+             "step": 2,          +
+             "amount": 712000.0, +
+             "weight": 40.0,     +
+             "share_pct": 40.0   +
+         },                      +
+         {                       +
+             "to": "GIFT",       +
+             "from": "CS",       +
+             "step": 3,          +
+             "amount": 486000.0, +
+             "weight": 30.0,     +
+             "share_pct": 30.0   +
+         },                      +
+         {                       +
+             "to": "SELECT",     +
+             "from": "CS",       +
+             "step": 3,          +
+             "amount": 486000.0, +
+             "weight": 30.0,     +
+             "share_pct": 30.0   +
+         },                      +
+         {                       +
+             "to": "COLD",       +
+             "from": "CS",       +
+             "step": 3,          +
+             "amount": 324000.0, +
+             "weight": 20.0,     +
+             "share_pct": 20.0   +
+         },                      +
+         {                       +
+             "to": "TEA",        +
+             "from": "CS",       +
+             "step": 3,          +
+             "amount": 324000.0, +
+             "weight": 20.0,     +
+             "share_pct": 20.0   +
+         }                       +
+     ],                          +
+     "total_input": 3700000.0,   +
+     "total_output": 3700000.0,  +
+     "final_balances": {         +
+         "CS": 0.0,              +
+         "IT": 0.0,              +
+         "TEA": 324000.0,        +
+         "COLD": 1036000.0,      +
+         "GIFT": 1259000.0,      +
+         "SELECT": 1081000.0,    +
+         "WAREHOUSE": 0.0        +
+     },                          +
+     "conservation_diff": 0.0    +
+ }
+(1 row)
+
+Time: 0.250 ms
+ base_total | volume_variance | mix_variance | price_variance | fx_variance | actual_total | residual 
+------------+-----------------+--------------+----------------+-------------+--------------+----------
+ 17549600.0 |     824477.8523 |  474122.1477 |       324000.0 |     80640.0 |   19252840.0 |      0.0
+(1 row)
+
+Time: 0.456 ms
+ vol_pct | price_pct | operating_income | op_margin_pct 
+---------+-----------+------------------+---------------
+ -10.0   | -4.0      |         12720000 |          7.75
+ -10.0   | -2.0      |         16140000 |          9.63
+ -10.0   | 0.0       |         19560000 |         11.44
+ -10.0   | 2.0       |         22980000 |         13.18
+ -10.0   | 4.0       |         26400000 |         14.84
+ -5.0    | -4.0      |         15760000 |          9.10
+ -5.0    | -2.0      |         19370000 |         10.95
+ -5.0    | 0.0       |         22980000 |         12.73
+ -5.0    | 2.0       |         26590000 |         14.44
+ -5.0    | 4.0       |         30200000 |         16.09
+ 0.0     | -4.0      |         18800000 |         10.31
+ 0.0     | -2.0      |         22600000 |         12.14
+ 0.0     | 0.0       |         26400000 |         13.89
+ 0.0     | 2.0       |         30200000 |         15.58
+ 0.0     | 4.0       |         34000000 |         17.21
+ 5.0     | -4.0      |         21840000 |         11.40
+ 5.0     | -2.0      |         25830000 |         13.21
+ 5.0     | 0.0       |         29820000 |         14.95
+ 5.0     | 2.0       |         33810000 |         16.62
+ 5.0     | 4.0       |         37800000 |         18.22
+ 10.0    | -4.0      |         24880000 |         12.40
+ 10.0    | -2.0      |         29060000 |         14.19
+ 10.0    | 0.0       |         33240000 |         15.90
+ 10.0    | 2.0       |         37420000 |         17.55
+ 10.0    | 4.0       |         41600000 |         19.14
+(25 rows)
+
+Time: 0.662 ms
+DROP TABLE
+Time: 0.154 ms
+SELECT 50000
+Time: 100.536 ms
+ANALYZE
+Time: 105.144 ms
+SET
+Time: 0.120 ms
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=2088.00..2088.01 rows=1 width=16) (actual time=51.141..51.143 rows=1.00 loops=1)
+   Buffers: shared hit=2150 dirtied=2 written=4
+   ->  Seq Scan on island_sku_budgets  (cost=0.00..1588.00 rows=50000 width=137) (actual time=0.364..4.211 rows=50000.00 loops=1)
+         Buffers: shared hit=2150 dirtied=2 written=4
+ Planning:
+   Buffers: shared hit=17
+ Planning Time: 0.134 ms
+ Execution Time: 51.185 ms
+(8 rows)
+
+Time: 51.790 ms
+SET
+Time: 0.089 ms
+SET
+Time: 0.045 ms
+SET
+Time: 0.028 ms
+                                                                      QUERY PLAN                                                                       
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=1676.26..1676.27 rows=1 width=16) (actual time=28.152..32.020 rows=1.00 loops=1)
+   Buffers: shared hit=1091
+   ->  Gather  (cost=1676.24..1676.25 rows=2 width=16) (actual time=28.040..32.013 rows=2.00 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=1091
+         ->  Partial Aggregate  (cost=1676.24..1676.25 rows=1 width=16) (actual time=24.996..24.997 rows=1.00 loops=2)
+               Buffers: shared hit=1091
+               ->  Parallel Seq Scan on island_sku_budgets  (cost=0.00..1382.12 rows=29412 width=137) (actual time=0.008..1.253 rows=25000.00 loops=2)
+                     Buffers: shared hit=1088
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.158 ms
+ Execution Time: 32.060 ms
+(14 rows)
+
+Time: 32.431 ms
+DROP TABLE
+Time: 2.320 ms

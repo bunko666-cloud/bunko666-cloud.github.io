@@ -1,11 +1,11 @@
 ---
-title: "技術小說：PostgreSQL 19 台灣實戰十六部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全十六部共 193 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+title: "技術小說：PostgreSQL 19 台灣實戰十八部曲"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全十八部共 217 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
 
-十六間不同產業的台灣企業與團隊、十六場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
+十八間不同產業的台灣企業與團隊、十八場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
 
 ### [第一部：島嶼百貨的最後一個中秋](/novel/island-mall/)
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
@@ -74,6 +74,10 @@ ShowToc: false
 ### [第十七部：同一根枝頭上的兩首歌](/novel/huamei-zhuhuan-two-songs-one-branch/)
 一座由台北與蘇州工程師志工共同維護的華文開源技術書房、幾千篇橫跨資料庫、作業系統、晶片與機器學習的排錯手記，以及幾支在論壇建議下越補越厚的外部轉換與同步腳本。沒有誰催著上線，也沒有誰想改變誰的習慣，只是明明住在同一座資料庫裡，兩邊讀者打下自己最熟悉的字眼時，卻總有一半的好文章靜靜沉在搜尋結果之外。
 - 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-huamei-zhuhuan-two-songs-one-branch-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-huamei-zhuhuan-two-songs-one-branch-results.txt)
+
+### [第十八部：預算表裡多出來的那兩塊錢](/novel/huanghoudiao-two-dollars-in-the-budget/)
+一間走過數位轉型、系統已經安靜運作一年的在地電商、四個逐漸長大的品牌館，幾張怎麼對總會差一兩塊錢的共用分攤表，以及資料夾裡越積越厚的外部試算腳本。沒有誰催促上線，只是當帳本穩了以後，新的難題才剛開始浮上桌面。
+- 全 12 章線上閱讀 ｜ [可重現 SQL](/files/pg19-huanghoudiao-two-dollars-in-the-budget-repro.sql) ｜ [PG 19 實測紀錄](/files/pg19-huanghoudiao-two-dollars-in-the-budget-results.txt)
 
 ### 番外篇：四張工單，一個下午（互動問答特輯）
 一個週日下午，線上技術頻道裡接連跳出四張工單，謙哥與 RustBoy 在對話串裡現場回覆，用同一個下午把兩套新版本的本事一次聊完。
