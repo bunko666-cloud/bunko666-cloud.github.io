@@ -1,11 +1,11 @@
 ---
-title: "技術小說：PostgreSQL 19 台灣實戰二十二部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全二十二部共 265 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+title: "技術小說：PostgreSQL 19 台灣實戰二十三部曲"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全二十三部共 277 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
 
-二十二間不同產業的台灣企業與團隊、二十二場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
+二十三間不同產業的台灣企業與團隊、二十三場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
 
 ### [第一部：島嶼百貨的最後一個中秋](/novel/island-mall/)
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
@@ -94,6 +94,10 @@ ShowToc: false
 ### [第二十二部：愛與勇氣的冒險故事——台灣百合](/novel/baihe-love-and-courage/)
 台 11 線港邊的一場深夜斷訊、三層 NAT 與 5G 電信高牆後的地端主機、兩位並肩提燈的小夥伴，以及一場從零開始、不靠溫室也能在海風峭壁綻放的開源工程冒險。
 - 全 12 章線上閱讀 ｜ [GitHub 開源專案（baihe v0.1.0）](https://github.com/bunko666-cloud/baihe) ｜ [Linux / Android APK 下載](https://github.com/bunko666-cloud/baihe/releases)
+
+### [第二十三部：雙蝶之翼——成本與碳排的冒險](/novel/twin-butterflies-cost-and-carbon/)
+一間台中大雅與彰化鹿港之間的電動載具電池包出口商、兩張在財務成本與歐盟 CBAM 碳足跡之間永遠對不起來的零件表、一場從零點一加零點二開始的重構，以及寬尾鳳蝶（`kuanwei`）與台灣紫斑蝶（`zibandie`）在 PostgreSQL 19 記憶體裡並肩展翅的冒險。
+- 全 12 章線上閱讀 ｜ [寬尾鳳蝶 GitHub（#23）](https://github.com/bunko666-cloud/kuanwei) ｜ [台灣紫斑蝶 GitHub（#24）](https://github.com/bunko666-cloud/zibandie)
 
 ### 番外篇：四張工單，一個下午（互動問答特輯）
 一個週日下午，線上技術頻道裡接連跳出四張工單，謙哥與 RustBoy 在對話串裡現場回覆，用同一個下午把兩套新版本的本事一次聊完。
