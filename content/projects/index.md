@@ -6,23 +6,23 @@ hideMeta: true
 ShowToc: false
 ---
 
-### 琵鷺 XMPP（`pilu-xmpp`）— 整合台灣狐蝠、大冠鷲與黑面琵鷺的純 Rust 零信任企業防詐 XMPP 伺服器與用戶端
+### 鳶 XMPP（`yuan-xmpp`）— 整合台灣狐蝠、大冠鷲與黑翅鳶的純 Rust 零信任企業防詐 XMPP 伺服器與用戶端
 
-![琵鷺 XMPP pilu-xmpp Logo](/images/pilu-xmpp-logo.png)
+![鳶 XMPP yuan-xmpp Logo](/images/yuan-xmpp-logo.png)
 
-- **GitHub**：[bunko666-cloud/pilu-xmpp](https://github.com/bunko666-cloud/pilu-xmpp)（[v0.1.0 Release](https://github.com/bunko666-cloud/pilu-xmpp/releases/tag/v0.1.0)）
-- **定位**：整合系統（非 PostgreSQL 擴充套件，台灣野生動物擴充家族維持 22 隻），把第 20 號台灣狐蝠 `hufu`、第 21 號大冠鷲 `daguanjiu` 與第 22 號黑面琵鷺 `heimianpilu` 串成一套可實際收發訊息的零信任企業防詐通訊系統。純 Rust 零 OpenSSL 三 crate：`pilu-xmpp-proto`（RFC 6120 stanza 與 `urn:tw-wildlife:daguanjiu:1`、`urn:tw-wildlife:heimianpilu:1` 擴充命名空間）、`pilu-xmpp-server`（5.2 MiB，RFC 6120 TCP 5222 與 RFC 7395 WebSocket 5280，SASL `DGJ-CERT` 憑證登入，零明文路由，後端直連 PostgreSQL 19.0 三擴充）、`pilu-xmpp-client`（2.4 MiB，三窗格 `ratatui` TUI、腳本化 CLI 與本機零 CDN 桌面 Web GUI，私鑰與雙棘輪狀態留在本機）。真實 TCP XMPP × PostgreSQL 19.0 七大防詐場景端到端實測 154.32 ms 全數通過，資料庫 6 筆封存訊息明文命中 0 筆。
-- **專文介紹**：[零信任企業防詐通訊三部曲：大冠鷲 daguanjiu、黑面琵鷺 heimianpilu 與琵鷺 XMPP pilu-xmpp 整合實戰](/posts/zero-trust-xmpp-daguanjiu-heimianpilu-pilu-xmpp/)
+- **GitHub**：[bunko666-cloud/yuan-xmpp](https://github.com/bunko666-cloud/yuan-xmpp)（[v0.1.0 Release](https://github.com/bunko666-cloud/yuan-xmpp/releases/tag/v0.1.0)）
+- **定位**：整合系統（非 PostgreSQL 擴充套件，台灣野生動物擴充家族維持 22 隻），把第 20 號台灣狐蝠 `hufu`、第 21 號大冠鷲 `daguanjiu` 與第 22 號黑翅鳶 `heichiyuan` 串成一套可實際收發訊息的零信任企業防詐通訊系統。純 Rust 零 OpenSSL 三 crate：`yuan-xmpp-proto`（RFC 6120 stanza 與 `urn:tw-wildlife:daguanjiu:1`、`urn:tw-wildlife:heichiyuan:1` 擴充命名空間）、`yuan-xmpp-server`（5.3 MiB，RFC 6120 TCP 5222 與 RFC 7395 WebSocket 5280，SASL `DGJ-CERT` 憑證登入，零明文路由，後端直連 PostgreSQL 19.0 三擴充）、`yuan-xmpp-client`（2.3 MiB，三窗格 `ratatui` TUI、腳本化 CLI 與本機零 CDN 桌面 Web GUI，私鑰與雙棘輪狀態留在本機）。真實 TCP XMPP × PostgreSQL 19.0 七大防詐場景端到端實測 160.52 ms 全數通過，資料庫 6 筆封存訊息明文命中 0 筆。
+- **專文介紹**：[零信任企業防詐通訊三部曲：大冠鷲 daguanjiu、黑翅鳶 heichiyuan 與鳶 XMPP yuan-xmpp 整合實戰](/posts/zero-trust-xmpp-daguanjiu-heichiyuan-yuan-xmpp/)
 
 ---
 
-### 黑面琵鷺（`heimianpilu`）— PostgreSQL 19 純 Rust 後量子混合雙棘輪、群組 Sender Keys、防重放與對話雜湊鏈擴充套件（16 支函式 × 獨立 CLI／TUI）
+### 黑翅鳶（`heichiyuan`）— PostgreSQL 19 純 Rust 後量子混合雙棘輪、群組 Sender Keys、防重放與對話雜湊鏈擴充套件（16 支函式 × 獨立 CLI／TUI）
 
-![黑面琵鷺 heimianpilu Logo](/images/heimianpilu-logo.png)
+![黑翅鳶 heichiyuan Logo](/images/heichiyuan-logo.png)
 
-- **GitHub**：[bunko666-cloud/heimianpilu](https://github.com/bunko666-cloud/heimianpilu)（[v0.1.0 Release](https://github.com/bunko666-cloud/heimianpilu/releases/tag/v0.1.0)）
-- **定位**：台灣野生動物 PostgreSQL 擴充家族第 22 號成員（與第 11 號時間區間擴充 `pilu` 為不同套件），與第 20 號台灣狐蝠 `hufu`、第 21 號大冠鷲 `daguanjiu` 組成企業零信任三部曲。純 Rust 零 OpenSSL 三 crate（`heimianpilu.so` 4.6 MiB + CLI 含三窗格 TUI 2.0 MiB），提供 16 支全數 `PARALLEL SAFE` 的 `hmp_*` 函式（10 支 `IMMUTABLE` + 6 支 `VOLATILE`），涵蓋 `X25519 + ML-KEM-768` 後量子混合握手、前向保密與入侵後自癒的雙棘輪（亂序跳過金鑰用後即清）、群組 Sender Keys 與離職世代輪替、128-bit 滑動視窗防重放與 `missing_seqs` 缺口偵測、大檔分片與倒序重組，以及 BLAKE3 對話雜湊鏈；載荷採標準化 `hmp-v1` JSON／base64url 格式，可直接放入 XMPP stanza。PG 19.0 實測 10,000 列 `hmp_chunk_reassemble` 4-Worker 平行查詢 38.736 ms（對比單工 151.110 ms，加速 3.90 倍）。
-- **專文介紹**：[零信任企業防詐通訊三部曲：大冠鷲 daguanjiu、黑面琵鷺 heimianpilu 與琵鷺 XMPP pilu-xmpp 整合實戰](/posts/zero-trust-xmpp-daguanjiu-heimianpilu-pilu-xmpp/)
+- **GitHub**：[bunko666-cloud/heichiyuan](https://github.com/bunko666-cloud/heichiyuan)（[v0.1.0 Release](https://github.com/bunko666-cloud/heichiyuan/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 22 號成員（與第 21 號大冠鷲組成雙猛禽零信任防線），與第 20 號台灣狐蝠 `hufu`、第 21 號大冠鷲 `daguanjiu` 組成企業零信任三部曲。純 Rust 零 OpenSSL 三 crate（`heichiyuan.so` 4.6 MiB + CLI 含三窗格 TUI 2.0 MiB），提供 16 支全數 `PARALLEL SAFE` 的 `hcy_*` 函式（10 支 `IMMUTABLE` + 6 支 `VOLATILE`），涵蓋 `X25519 + ML-KEM-768` 後量子混合握手、前向保密與入侵後自癒的雙棘輪（亂序跳過金鑰用後即清）、群組 Sender Keys 與離職世代輪替、128-bit 滑動視窗防重放與 `missing_seqs` 缺口偵測、大檔分片與倒序重組，以及 BLAKE3 對話雜湊鏈；載荷採標準化 `hcy-v1` JSON／base64url 格式，可直接放入 XMPP stanza。PG 19.0 實測 10,000 列 `hcy_chunk_reassemble` 4-Worker 平行查詢 59.899 ms（對比單工 167.368 ms，加速 2.79 倍）。
+- **專文介紹**：[零信任企業防詐通訊三部曲：大冠鷲 daguanjiu、黑翅鳶 heichiyuan 與鳶 XMPP yuan-xmpp 整合實戰](/posts/zero-trust-xmpp-daguanjiu-heichiyuan-yuan-xmpp/)
 
 ---
 
@@ -31,8 +31,8 @@ ShowToc: false
 ![大冠鷲 daguanjiu Logo](/images/daguanjiu-logo.png)
 
 - **GitHub**：[bunko666-cloud/daguanjiu](https://github.com/bunko666-cloud/daguanjiu)（[v0.1.0 Release](https://github.com/bunko666-cloud/daguanjiu/releases/tag/v0.1.0)）
-- **定位**：台灣野生動物 PostgreSQL 擴充家族第 21 號成員（承接第 20 號台灣狐蝠 `hufu` 的後量子混合簽章，建立企業身分信任鏈）。純 Rust 零 OpenSSL 三 crate（`daguanjiu.so` 5.0 MiB + CLI 含三窗格 TUI 2.4 MiB），提供 14 支全數 `PARALLEL SAFE` 的 `dgj_*` 函式（8 支 `IMMUTABLE` + 6 支 `VOLATILE`），涵蓋 `Ed25519 + ML-DSA-65` 企業 Root CA、成員憑證簽發與驗證、版本化簽章 CRL 撤銷名單、防冒名指令簽章與驗證（`dgj_verify_directive`）、M-of-N 多簽提案與驗證（`dgj_proposal_verify`，檢查門檻、角色、金額上限與重複簽核），以及 BLAKE3 防竄改稽核雜湊鏈。PG 19.0 實測 1,000 列 `dgj_verify_cert` 4-Worker 平行查詢 80.263 ms（對比單工 246.845 ms，加速 3.08 倍）。
-- **專文介紹**：[零信任企業防詐通訊三部曲：大冠鷲 daguanjiu、黑面琵鷺 heimianpilu 與琵鷺 XMPP pilu-xmpp 整合實戰](/posts/zero-trust-xmpp-daguanjiu-heimianpilu-pilu-xmpp/)
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 21 號成員（承接第 20 號台灣狐蝠 `hufu` 的後量子混合簽章，建立企業身分信任鏈）。純 Rust 零 OpenSSL 三 crate（`daguanjiu.so` 5.0 MiB + CLI 含三窗格 TUI 2.3 MiB），提供 14 支全數 `PARALLEL SAFE` 的 `dgj_*` 函式（8 支 `IMMUTABLE` + 6 支 `VOLATILE`），涵蓋 `Ed25519 + ML-DSA-65` 企業 Root CA、成員憑證簽發與驗證、版本化簽章 CRL 撤銷名單、防冒名指令簽章與驗證（`dgj_verify_directive`）、M-of-N 多簽提案與驗證（`dgj_proposal_verify`，檢查門檻、角色、金額上限與重複簽核），以及 BLAKE3 防竄改稽核雜湊鏈。PG 19.0 實測 1,000 列 `dgj_verify_cert` 4-Worker 平行查詢 80.263 ms（對比單工 246.845 ms，加速 3.08 倍）。
+- **專文介紹**：[零信任企業防詐通訊三部曲：大冠鷲 daguanjiu、黑翅鳶 heichiyuan 與鳶 XMPP yuan-xmpp 整合實戰](/posts/zero-trust-xmpp-daguanjiu-heichiyuan-yuan-xmpp/)
 
 ---
 
@@ -43,7 +43,7 @@ ShowToc: false
 ![台灣狐蝠 hufu 主圖](/images/hufu-hero.jpg)
 
 - **GitHub**：[bunko666-cloud/hufu](https://github.com/bunko666-cloud/hufu)（[v0.1.0 Release](https://github.com/bunko666-cloud/hufu/releases/tag/v0.1.0)）
-- **定位**：台灣野生動物 PostgreSQL 擴充家族第 20 號成員（承接第 19 號水獺 `shuita` 的跨國集團合併底稿，補上跨國資料加密與安全通訊）。採三層純 Rust 工作區（`hufu-core` + `hufu-pg` 5.2 MiB + 獨立 CLI 1.9 MiB，`pgrx 0.19.5`，零 OpenSSL 依賴），提供 18 支全數 `PARALLEL SAFE` 的 `hfu_*` 函式（11 支 `IMMUTABLE` + 7 支使用 CSPRNG 的 `VOLATILE`），涵蓋 `XChaCha20-Poly1305` 與 `AES-256-GCM-SIV` 欄位級 AEAD（強制綁定 AAD 防止跨列搬移、`HFU1` 版本化標頭與 `kid` 金鑰輪替 `hfu_aead_rewrap`）、BLAKE3 帶金鑰盲索引、HKDF-SHA256、Argon2id、`X25519 + ML-KEM-768`（NIST FIPS 203）後量子混合信封、`Ed25519 + ML-DSA-65`（NIST FIPS 204）後量子混合簽章，以及 BLAKE3 防竄改稽核雜湊鏈。PG 19.0 實測 10,000 列 `hfu_aead_decrypt` 4-Worker 平行查詢 12.030 ms（對比單工 22.840 ms，加速 1.90 倍），並以一條 SQL 完成 `shuita` × `hufu` 合併底稿封裝、簽章、驗章、開封與稽核鏈驗證。
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 20 號成員（承接第 19 號水獺 `shuita` 的跨國集團合併底稿，補上跨國資料加密與安全通訊）。採三層純 Rust 工作區（`hufu-core` + `hufu-pg` 5.3 MiB + 獨立 CLI 1.9 MiB，`pgrx 0.19.5`，零 OpenSSL 依賴），提供 18 支全數 `PARALLEL SAFE` 的 `hfu_*` 函式（11 支 `IMMUTABLE` + 7 支使用 CSPRNG 的 `VOLATILE`），涵蓋 `XChaCha20-Poly1305` 與 `AES-256-GCM-SIV` 欄位級 AEAD（強制綁定 AAD 防止跨列搬移、`HFU1` 版本化標頭與 `kid` 金鑰輪替 `hfu_aead_rewrap`）、BLAKE3 帶金鑰盲索引、HKDF-SHA256、Argon2id、`X25519 + ML-KEM-768`（NIST FIPS 203）後量子混合信封、`Ed25519 + ML-DSA-65`（NIST FIPS 204）後量子混合簽章，以及 BLAKE3 防竄改稽核雜湊鏈。PG 19.0 實測 10,000 列 `hfu_aead_decrypt` 4-Worker 平行查詢 12.030 ms（對比單工 22.840 ms，加速 1.90 倍），並以一條 SQL 完成 `shuita` × `hufu` 合併底稿封裝、簽章、驗章、開封與稽核鏈驗證。
 - **專文介紹**：[台灣狐蝠 hufu 0.1.0：在 PostgreSQL 19 記憶體內完成抗誤用 AEAD、BLAKE3 盲索引與後量子混合信封簽章](/posts/hufu-pg19-pqc-hybrid-crypto-aead-blind-index/) · [技術小說《第二十部：跨海夜航的密文》](/novel/hufu-night-flight-across-borders/)
 
 ---
@@ -93,7 +93,7 @@ ShowToc: false
 ![台灣畫眉（huamei）PostgreSQL 19 台灣繁體中文斷詞與 BM25F 擴充](/images/huamei-hero.jpg)
 
 - **GitHub**：[bunko666-cloud/huamei](https://github.com/bunko666-cloud/huamei)（[v0.2.1 Release](https://github.com/bunko666-cloud/huamei/releases/tag/v0.2.1)）
-- **定位**：台灣野生動物 PostgreSQL 擴充家族第 16 號成員。採三層純 Rust 原生架構（`huamei-core` + `huamei-pg` 4.8 MiB + 獨立 CLI 2.4 MiB，`pgrx 0.19.5`，零外部搜尋叢集與系統依賴），內嵌 162,325 筆台灣繁體正規化詞典（1.7 MiB gzip）與 3,881 筆 OpenCC 簡轉繁字表（19 KiB gzip）。提供 22 支全數 `IMMUTABLE` + `PARALLEL SAFE` + `STRICT` 純函式，涵蓋繁簡與台灣異體字正規化（`臺→台`、`裏→裡`、`爲→為`）、DAG 三模式斷詞（`accurate` / `search` / `full`）與單次查詢 `custom_dict`、`GENERATED ALWAYS AS (...) STORED` 原生 `GIN` 索引橋接、Okapi BM25 精排、原文位移無損 `<mark>` 摘要高亮、關鍵字萃取、餘弦相似度與嚴格 `opts` 防呆（SQLSTATE `22023`）。PG 19.0 實測 5,000 篇 GIN + BM25 + 摘要 0.585 ms（`Bitmap Index Scan` 0.019 ms）、30,000 篇 4-Worker 平行查詢 264.457 ms（對比單核 447.729 ms）、PG 與 CLI 100% 位元一致，獨立 CLI 掃描本部落格 117 篇長文 BM25 全文檢索 300.2 ms。
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 16 號成員。採三層純 Rust 原生架構（`huamei-core` + `huamei-pg` 4.8 MiB + 獨立 CLI 2.3 MiB，`pgrx 0.19.5`，零外部搜尋叢集與系統依賴），內嵌 162,325 筆台灣繁體正規化詞典（1.7 MiB gzip）與 3,881 筆 OpenCC 簡轉繁字表（19 KiB gzip）。提供 22 支全數 `IMMUTABLE` + `PARALLEL SAFE` + `STRICT` 純函式，涵蓋繁簡與台灣異體字正規化（`臺→台`、`裏→裡`、`爲→為`）、DAG 三模式斷詞（`accurate` / `search` / `full`）與單次查詢 `custom_dict`、`GENERATED ALWAYS AS (...) STORED` 原生 `GIN` 索引橋接、Okapi BM25 精排、原文位移無損 `<mark>` 摘要高亮、關鍵字萃取、餘弦相似度與嚴格 `opts` 防呆（SQLSTATE `22023`）。PG 19.0 實測 5,000 篇 GIN + BM25 + 摘要 0.585 ms（`Bitmap Index Scan` 0.019 ms）、30,000 篇 4-Worker 平行查詢 264.457 ms（對比單核 447.729 ms）、PG 與 CLI 100% 位元一致，獨立 CLI 掃描本部落格 117 篇長文 BM25 全文檢索 300.2 ms。
 - **專文介紹**：[台灣畫眉 huamei 0.1.0：純 Rust PostgreSQL 19 繁體中文斷詞、原生 GIN 全文檢索、Okapi BM25 精排與獨立 CLI](/posts/huamei-pg19-tw-chinese-tokenizer-bm25/)
 
 ---
@@ -133,11 +133,11 @@ ShowToc: false
 
 ---
 
-### 黑面琵鷺（`pilu`）— PostgreSQL 19 時間區間集合代數、掃描線併發峰值、跨日切分與台灣勞基法加班／輪班合規擴充套件
+### 黑翅鳶（`pilu`）— PostgreSQL 19 時間區間集合代數、掃描線併發峰值、跨日切分與台灣勞基法加班／輪班合規擴充套件
 
 - **GitHub**：[bunko666-cloud/pilu](https://github.com/bunko666-cloud/pilu)（`v0.1.0`）
 - **定位**：台灣野生動物 PostgreSQL 擴充家族第 11 號成員。用 Rust / `pgrx 0.19.5` 打造 16 支不依賴 session `TimeZone` 的 `IMMUTABLE STRICT PARALLEL SAFE` 純函式，涵蓋 `tstzrange` 集合代數（合併、空檔、差集、交集、總秒數）、掃描線同時段併發峰值與階梯時間軸、視窗覆蓋率、固定時區偏移跨日切分、夜間時段秒數、淨工時，以及台灣《勞動基準法》加班分段、法定分數（`4/3`、`5/3`、`8/3`）與業界小數（`1.34`、`1.67`、`2.67`）加班費試算與第 34 條 11 小時輪班間隔合規檢查；PG 19.0 + `pg_tle 1.5.3` 真三路 Test Oracle 1,505 × 3 = 4,515 次 100% `::text` 位元一致、0 失敗。
-- **專文介紹**：[黑面琵鷺 pilu 與可攜版 pilu_portable 0.1.0：時間區間集合代數、掃描線併發峰值、跨日切分與台灣勞基法加班／輪班合規](/posts/pilu-pg19-interval-concurrency-tw-overtime-portable/)
+- **專文介紹**：[黑翅鳶 pilu 與可攜版 pilu_portable 0.1.0：時間區間集合代數、掃描線併發峰值、跨日切分與台灣勞基法加班／輪班合規](/posts/pilu-pg19-interval-concurrency-tw-overtime-portable/)
 - **可攜版**（純 SQL / PL/pgSQL，零外部擴充依賴，供 RDS、Aurora、Supabase、AlloyDB 等託管服務使用）：[github.com/bunko666-cloud/pilu_portable](https://github.com/bunko666-cloud/pilu_portable)（`v0.1.0`）· [PG 14–19 CI 18 種組合全數通過](https://github.com/bunko666-cloud/pilu_portable/actions/workflows/ci.yml)
 
 ---
