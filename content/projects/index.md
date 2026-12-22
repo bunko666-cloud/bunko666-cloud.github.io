@@ -36,6 +36,17 @@ ShowToc: false
 
 ## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
 
+### #30 台灣山椒魚（`shanjiaoyu`）— PostgreSQL 19 純 Rust 供應商評選（AHP／TOPSIS／TCO）、專案管理（CPM／PERT／EVM）與合約 SLA 引擎（15 支純函式 × 獨立 CLI）
+
+![台灣山椒魚 shanjiaoyu Logo](/images/shanjiaoyu/shanjiaoyu-logo.png)
+
+![台灣山椒魚 shanjiaoyu Hero](/images/shanjiaoyu/shanjiaoyu-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/shanjiaoyu](https://github.com/bunko666-cloud/shanjiaoyu)（[v0.1.0 Release](https://github.com/bunko666-cloud/shanjiaoyu/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 30 號里程碑成員（系列累計 **30 隻台灣野生動物擴充、686 支函式**，補齊企業採購招標評選、大型專案排程控制與合約 SLA 履約結算核心）。採三層純 Rust 工作區（`shanjiaoyu-core` + `shanjiaoyu-pg` 3.7 MiB + 獨立 CLI 1.3 MiB，`pgrx 0.19.5`，經 `ldd` 驗證 **0 OpenSSL**），提供 15 支全數 `IMMUTABLE + PARALLEL SAFE + STRICT` 的 `sjy_*` 純函式（非法參數統一拋出 SQLSTATE `22023`），涵蓋 AHP 權重與一致性檢定、TOPSIS 供應商排序、`i128` 定點總擁有成本 TCO、供應商計分卡、多幣別／國貿條規招標正規化、關鍵路徑法 CPM（含環路偵測）、PERT 三點工期估算、實獲值管理 EVM、資源平整化尖峰分析、合約里程碑計價與保留款、分級 SLA 違約金、逾期違約金 LD、變更單衝擊、物價調整公式與供應商集中度 HHI 風險。
+- **PostgreSQL 19.0 實測**：15 / 15 函式與獨立 CLI 位元一致（`PARITY_OK: 15/15`）；4-Worker 並行實測 50,000 筆供應商 TCO 37.71 ms（**4.19×**）、50,000 筆專案 EVM 60.42 ms（**4.49×**）、20,000 座 CPM 網圖 111.12 ms（**4.20×**）；並於單一 SQL CTE 實測串聯 **`shanjiaoyu` × `kuanwei` × `luxigui` × `lanfuxian`** 四擴充，貫通 AHP／TOPSIS 決標（`SUP-TW-ALPHA`）、單位 TCO（129.73 TWD）、CPM 54 天關鍵路徑、LD 扣款（2,400,000 分）、BOM 單位成本（8,729.60 TWD）、20 天前置期安全庫存（237.68 件）與 IFRS 9 ECL 準備金（14,470.56 TWD）。
+- **專文介紹**：[台灣山椒魚 shanjiaoyu 0.1.0 技術介紹](/posts/shanjiaoyu-pg19-procurement-cpm-evm-sla/)
+
 ### 台灣白海豚（`baihaitun`）— PostgreSQL 19 純 Rust 跨境關稅、移轉訂價（IQR）、Pillar Two 與薪酬／稅務計算引擎（15 支純函式 × 獨立 CLI）
 
 ![台灣白海豚 baihaitun Logo](/images/baihaitun/baihaitun-logo.png)
