@@ -1,11 +1,11 @@
 ---
-title: "技術小說：PostgreSQL 19 台灣實戰二十七部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全二十七部共 325 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+title: "技術小說：PostgreSQL 19 台灣實戰二十八部曲"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全二十八部共 337 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
 
-二十七間不同產業的台灣企業與團隊、二十七場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
+二十八間不同產業的台灣企業與團隊、二十八場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
 
 ### [第一部：島嶼百貨的最後一個中秋](/novel/island-mall/)
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
@@ -120,6 +120,12 @@ ShowToc: false
 
 大肚山腳下全亮著綠燈的電池模組產線、深夜裡突然跳停的三號焊接主軸、試算表抓不住的微小漂移，以及一場從現場聽診棒一路走到資料庫核心的製造實戰。
 - 全 12 章線上閱讀 ｜ [台灣熊鷹 GitHub（#27）](https://github.com/bunko666-cloud/xiongying) ｜ [PG 19 技術實戰專文](/posts/xiongying-pg19-spc-weibull-scheduling/)
+
+### [第二十八部：藍腹鷴的信用霧線](/novel/lanfuxian-credit-mistline/)
+![藍腹鷴的信用霧線](/images/lanfuxian/lanfuxian-novel-cover.jpg)
+
+全綠的跨國資金池底下悄悄拉長的經銷票期、兩套互相打架的呆帳試算表、逼近紅線的授信集中度，以及一場從會議室白板一路走到資料庫核心的信用風控實戰。
+- 全 12 章線上閱讀 ｜ [台灣藍腹鷴 GitHub（#28）](https://github.com/bunko666-cloud/lanfuxian) ｜ [PG 19 技術實戰專文](/posts/lanfuxian-pg19-credit-risk-ifrs9-ecl/)
 
 ### 番外篇：四張工單，一個下午（互動問答特輯）
 一個週日下午，線上技術頻道裡接連跳出四張工單，謙哥與 RustBoy 在對話串裡現場回覆，用同一個下午把兩套新版本的本事一次聊完。
