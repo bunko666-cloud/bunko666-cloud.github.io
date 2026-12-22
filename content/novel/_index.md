@@ -1,6 +1,6 @@
 ---
 title: "技術小說：PostgreSQL 19 台灣實戰三十一部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全 31 部／373 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全 32 部／385 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
@@ -144,6 +144,12 @@ ShowToc: false
 
 內湖窗邊一張跨年度企業訂閱合約、三本彼此對不攏的營收試算表、越補越亂的外部定價腳本，以及一場從會議室白板走進資料庫核心的定價與收入認列實戰。
 - 全 12 章線上閱讀 ｜ [五色鳥 GitHub（#31）](https://github.com/bunko666-cloud/wuseniao) ｜ [PG 19 技術實戰專文](/posts/wuseniao-pg19-pricing-ifrs15-revenue/)
+
+### [第三十二部：食蟹獴的帳冊暗流](/novel/shixiemeng-ledger-undercurrent/)
+![食蟹獴的帳冊暗流](/images/novel/shixiemeng-cover.png)
+
+一份表面完全平衡的集團淨額結算表、幾張貼在簽核門檻底下的連續電匯單、越寫越失控的外部查核腳本，以及一場把內部稽核、反洗錢規則與後量子封存收回資料庫核心的實戰。
+- 全 12 章線上閱讀 ｜ [台灣食蟹獴 GitHub（#32）](https://github.com/bunko666-cloud/shixiemeng) ｜ [PG 19 技術實戰專文](/posts/shixiemeng-pg19-audit-aml-fraud/)
 
 ### 番外篇：四張工單，一個下午（互動問答特輯）
 一個週日下午，線上技術頻道裡接連跳出四張工單，謙哥與 RustBoy 在對話串裡現場回覆，用同一個下午把兩套新版本的本事一次聊完。
