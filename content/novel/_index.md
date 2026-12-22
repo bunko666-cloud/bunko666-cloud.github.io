@@ -1,11 +1,11 @@
 ---
-title: "技術小說：PostgreSQL 19 台灣實戰二十三部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全二十三部共 277 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+title: "技術小說：PostgreSQL 19 台灣實戰二十四部曲"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全二十四部共 289 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
 
-二十三間不同產業的台灣企業與團隊、二十三場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
+二十四間不同產業的台灣企業與團隊、二十四場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
 
 ### [第一部：島嶼百貨的最後一個中秋](/novel/island-mall/)
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
@@ -98,6 +98,10 @@ ShowToc: false
 ### [第二十三部：雙蝶之翼——成本與碳排的冒險](/novel/twin-butterflies-cost-and-carbon/)
 一間台中大雅與彰化鹿港之間的電動載具電池包出口商、兩張在財務成本與歐盟 CBAM 碳足跡之間永遠對不起來的零件表、一場從零點一加零點二開始的重構，以及寬尾鳳蝶（`kuanwei`）與台灣紫斑蝶（`zibandie`）在 PostgreSQL 19 記憶體裡並肩展翅的冒險。
 - 全 12 章線上閱讀 ｜ [寬尾鳳蝶 GitHub（#23）](https://github.com/bunko666-cloud/kuanwei) ｜ [台灣紫斑蝶 GitHub（#24）](https://github.com/bunko666-cloud/zibandie)
+
+### [第二十四部：山櫻花開的直達票——愛與勇氣的零伺服器冒險](/novel/shanying-direct-ticket/)
+大稻埕巷口的一張記憶卡、五股印刷廠外流的刀模連結、南投山路上的 5G 斷訊，以及兩位並肩作戰的老闆娘帶著台灣山櫻花（`shanying`）走出零伺服器直傳現場的冒險故事。
+- 全 12 章線上閱讀 ｜ [台灣山櫻花 GitHub（#2）](https://github.com/bunko666-cloud/shanying) ｜ [Linux / Android APK 下載](https://github.com/bunko666-cloud/shanying/releases/tag/v0.1.0)
 
 ### 番外篇：四張工單，一個下午（互動問答特輯）
 一個週日下午，線上技術頻道裡接連跳出四張工單，謙哥與 RustBoy 在對話串裡現場回覆，用同一個下午把兩套新版本的本事一次聊完。
