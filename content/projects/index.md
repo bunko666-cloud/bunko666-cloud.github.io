@@ -36,6 +36,16 @@ ShowToc: false
 
 ## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
 
+### 台灣飛鼠（`feishu`）— PostgreSQL 19 純 Rust 企業資金管理與財資引擎擴充套件（15 支純函式 × 獨立 CLI）
+
+![台灣飛鼠 feishu Logo](/images/feishu/feishu-logo.png)
+
+![台灣飛鼠 feishu Hero](/images/feishu/feishu-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/feishu](https://github.com/bunko666-cloud/feishu)（[v0.1.0 Release](https://github.com/bunko666-cloud/feishu/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 26 號成員（系列累計 **26 隻、626 支函式**，承接第 18 號黃喉貂 `huanghoudiao` EPM 預算、第 19 號水獺 `shuita` 集團合併 IAS 21 與第 20 號台灣狐蝠 `hufu` 後量子簽章，補齊 CFO 視角財資管理最後一塊拼圖）。採三層純 Rust 工作區（`feishu-core` + `feishu-pg` 3.8 MiB + 獨立 CLI 1.7 MiB，`pgrx 0.19.5`，經 `ldd` 驗證 **0 OpenSSL**），內建 `i128` 六位小數定點守恆算術（`SCALE = 1,000,000`）。提供 15 支全數 `IMMUTABLE + PARALLEL SAFE + STRICT` 的 `fs_*` 純函式（非法輸入一律回傳 SQLSTATE `22023`），涵蓋 13 週滾動現金流與短融缺口、營運資金 CCC 與流動性覆蓋天數、零餘額歸集（ZBA）跨子公司掃帳守恆、多幣別多邊淨額結算、名義資金池最大餘數法零尾差利息分攤、多幣別匯率曝險矩陣與遠期外匯 MTM、IFRS 9 避險有效性（80%–125% 門檻／OCI 與 P&L 拆解）、匯率情境壓力 VaR、債券定價／久期／凸性／DV01 與 Newton-Raphson YTM、循環信用額度承諾費成本，以及 IFRS 16 租賃負債與 ROU 零尾差歸零攤銷。PG 19.0 實測 4-Worker 平行加速 `fs_cash_pool_zba` 10,000 組 43.04 ms（3.86×）、`fs_bond_pricing` 50,000 檔 131.69 ms（3.49×）、`fs_ifrs16_schedule` 10,000 份 369.54 ms（4.31×），15/15 函式 PG 與 CLI 100% 位元一致，並以單一 SQL CTE 實測串通 `huanghoudiao` × `shuita` × `feishu` × `hufu` 四套擴充零殘差閉環（多邊淨額壓縮 83.89%、名義資金池 90 天淨省息 +463,931.51 TWD、IFRS 9 抵銷率 98.04%、後量子 ML-DSA 驗簽通過）。
+- **專文介紹**：[台灣飛鼠 feishu 0.1.0：在 PostgreSQL 19 記憶體內完成 13 週現金流、ZBA 資金池、多邊淨額結算、IFRS 9 避險與 IFRS 16 租賃攤銷，四擴充單一 SQL CTE 補齊 CFO 財資閉環](/posts/feishu-pg19-corporate-treasury/)
+
 ### 綠蠵龜（`luxigui`）— PostgreSQL 19 純 Rust 庫存優化、ABC/XYZ、多倉調撥與台灣多站 CVRP 配送路徑擴充套件（15 支純函式 × 獨立 CLI）
 
 ![綠蠵龜 luxigui Logo](/images/luxigui/luxigui-logo.png)
