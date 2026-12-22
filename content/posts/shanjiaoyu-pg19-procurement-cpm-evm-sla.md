@@ -1,6 +1,6 @@
 ---
 title: "台灣山椒魚 shanjiaoyu 0.1.0：第 30 號台灣野生動物里程碑，在 PostgreSQL 19 記憶體內完成供應商 AHP／TOPSIS／TCO 評選、CPM／PERT／EVM 專案排程與合約 SLA 違約金核算"
-date: 2026-12-22T14:20:00+08:00
+date: 2026-12-22T14:15:00+08:00
 draft: false
 tags: ["PostgreSQL 19", "Rust", "pgrx", "供應商評選", "AHP", "TOPSIS", "TCO", "CPM", "PERT", "EVM", "SLA", "台灣山椒魚", "shanjiaoyu", "寬尾鳳蝶", "台灣鹿溪龜", "台灣藍腹鷴"]
 categories: ["台灣野生動物系列"]
