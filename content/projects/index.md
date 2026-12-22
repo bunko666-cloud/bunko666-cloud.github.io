@@ -36,6 +36,17 @@ ShowToc: false
 
 ## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
 
+### 台灣白海豚（`baihaitun`）— PostgreSQL 19 純 Rust 跨境關稅、移轉訂價（IQR）、Pillar Two 與薪酬／稅務計算引擎（15 支純函式 × 獨立 CLI）
+
+![台灣白海豚 baihaitun Logo](/images/baihaitun/baihaitun-logo.png)
+
+![台灣白海豚 baihaitun Hero](/images/baihaitun/baihaitun-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/baihaitun](https://github.com/bunko666-cloud/baihaitun)（[v0.1.0 Release](https://github.com/bunko666-cloud/baihaitun/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 29 號成員（系列累計 **29 隻台灣野生動物擴充、671 支函式**，承接第 23 號寬尾鳳蝶 `kuanwei` BOM 成本、第 24 號台灣紫斑蝶 `zibandie` 碳足跡與 CBAM 及第 26 號台灣飛鼠 `feishu` 跨境資金池，補齊跨境關稅、移轉訂價與國際稅務計算層）。採三層純 Rust 工作區（`baihaitun-core` + `baihaitun-pg` 3.6 MiB + 獨立 CLI 1.3 MiB，`pgrx 0.19.5`，經 `ldd` 驗證 **0 OpenSSL**），以 `i128` 定點運算提供 15 支全數 `IMMUTABLE + PARALLEL SAFE + STRICT` 的 `bht_*` 純函式（非法參數統一拋出 SQLSTATE `22023`），涵蓋累進稅率、台灣勞健退法定薪酬、關稅完稅瀑布、FTA 原產地規則 RVC、OECD 移轉訂價 IQR 與 TNMM 調整、跨境扣繳稅與租稅協定、境外稅額扣抵、IAS 12 遞延所得稅、Pillar Two GloBE 15% 補充稅、營業稅留抵退稅、稅務折舊表、資本弱化 30% EBITDA 利息上限與關稅加 EU CBAM 整合試算。
+- **PostgreSQL 19.0 實測**：15 / 15 函式與獨立 CLI 位元一致（`PARITY_OK: 15/15`）；4-Worker 並行實測 50,000 名員工台灣法定薪酬 93.72 ms（**4.36×**）、50,000 筆關稅完稅瀑布 66.98 ms（**4.11×**）、20,000 筆移轉訂價 IQR 26.93 ms（**3.93×**）；並於單一 SQL CTE 實測串聯 **`kuanwei` × `zibandie` × `baihaitun` × `feishu`** 四擴充，貫通 BOM 成本、CBAM 憑證、FTA ROO（63.788%）、TNMM 調整（+748,000 TWD）、Pillar Two 補充稅（2,160,000 TWD）與集團淨額結算（28.92% 效率、ZBA 現金守恆殘差 0）。
+- **專文介紹**：[台灣白海豚 baihaitun 0.1.0 技術介紹](/posts/baihaitun-pg19-customs-transfer-pricing-tax/)
+
 ### 台灣藍腹鷴（`lanfuxian`）— PostgreSQL 19 純 Rust 信用風險、精算與 IFRS 9 預期信用損失（ECL）引擎（15 支純函式 × 獨立 CLI）
 
 ![台灣藍腹鷴 lanfuxian Logo](/images/lanfuxian/lanfuxian-logo.png)
