@@ -36,6 +36,16 @@ ShowToc: false
 
 ## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
 
+### 台灣藍腹鷴（`lanfuxian`）— PostgreSQL 19 純 Rust 信用風險、精算與 IFRS 9 預期信用損失（ECL）引擎（15 支純函式 × 獨立 CLI）
+
+![台灣藍腹鷴 lanfuxian Logo](/images/lanfuxian/lanfuxian-logo.png)
+
+![台灣藍腹鷴 lanfuxian Hero](/images/lanfuxian/lanfuxian-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/lanfuxian](https://github.com/bunko666-cloud/lanfuxian)（[v0.1.0 Release](https://github.com/bunko666-cloud/lanfuxian/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 28 號成員（系列累計 **28 隻台灣野生動物擴充、656 支函式**，承接第 19 號水獺 `shuita` 集團合併報表、第 20 號台灣狐蝠 `hufu` 後量子簽章與第 26 號台灣飛鼠 `feishu` 跨國資金池與外匯避險，補齊金融與大企業信用風險與精算風控層）。採三層純 Rust 工作區（`lanfuxian-core` + `lanfuxian-pg` 3.7 MiB + 獨立 CLI 1.5 MiB，`pgrx 0.19.5`，經 `ldd` 驗證 **0 OpenSSL**），提供 15 支全數 `IMMUTABLE + PARALLEL SAFE + STRICT` 的 `lfx_*` 純函式（非法參數統一拋出 SQLSTATE `22023`），涵蓋 IFRS 9 Stage 1/2/3 分級、12 個月與全期折現 ECL、多情境機率加權 ECL、多期 Markov 遷移矩陣 `P^k`、Vasicek PiT/TTC PD 轉換、Basel III IRB 風險加權資產 RWA 與 8% 最低資本、投資組合 Credit VaR 與 64 點數值積分 Expected Shortfall、Vintage 世代違約曲線、逾期滾動率矩陣、IFRS 9 簡化法應收帳款帳齡備抵、經濟 Workout LGD、生命表 `q_x` 年金與壽險精算現值 APV、WOE × β 信用評分卡與 HHI／Gini 集中度稽核。PG 19.0 實測 4-Worker 平行加速 `lfx_ecl_loan` 50,000 筆 86.92 ms（3.07×）、`lfx_basel_rwa` 50,000 筆 94.47 ms（3.41×）、`lfx_markov_transition` 10,000 組 5 期遷移 67.40 ms（2.79×），15/15 函式 PG 與 CLI 100% 位元一致，並以單一 SQL CTE 實測串通 `feishu` × `shuita` × `lanfuxian` × `hufu` 四擴充跨國風控閉環。
+- **專文介紹**：[台灣藍腹鷴 lanfuxian 0.1.0：在 PostgreSQL 19 記憶體內完成 IFRS 9 預期信用損失、Basel III IRB 風險加權資產與 Vasicek Credit VaR，四擴充單一 SQL CTE 貫通跨國信用風控閉環](/posts/lanfuxian-pg19-credit-risk-ifrs9-ecl/)
+
 ### 台灣熊鷹（`xiongying`）— PostgreSQL 19 純 Rust 製造 SPC 良率、Weibull 可靠度與產線排程引擎（15 支純函式 × 獨立 CLI）
 
 ![台灣熊鷹 xiongying Logo](/images/xiongying/xiongying-logo.png)
