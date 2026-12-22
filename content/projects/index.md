@@ -36,6 +36,17 @@ ShowToc: false
 
 ## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
 
+### #31 五色鳥（`wuseniao`）— PostgreSQL 19 純 Rust 商業定價、IFRS 15 / ASC 606 收益認列與訂閱制 SaaS 單位經濟引擎（15 支純函式 × 獨立 CLI）
+
+![五色鳥 wuseniao Logo](/images/wuseniao/wuseniao-logo.png)
+
+![五色鳥 wuseniao Hero](/images/wuseniao/wuseniao-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/wuseniao](https://github.com/bunko666-cloud/wuseniao)（[v0.1.0 Release](https://github.com/bunko666-cloud/wuseniao/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 31 號成員（系列累計 **31 隻台灣野生動物擴充、701 支函式**，補齊企業營收側商業定價、IFRS 15 收益認列與 SaaS 單位經濟核心）。採三層純 Rust 工作區（`wuseniao-core` + `wuseniao-pg` 3.73 MiB + 獨立 CLI 1.39 MiB，`pgrx 0.19.5`，經 `ldd` 驗證 **0 OpenSSL**），提供 15 支全數 `IMMUTABLE + PARALLEL SAFE + STRICT` 的 `wsn_*` 純函式（非法參數統一拋出 SQLSTATE `22023`），涵蓋多階梯／用量定價、組合套裝零尾差分攤、促銷衝突決定性仲裁、IFRS 15 五步驟合約評估、SSP 單獨售價分攤、隨時間與時點遞延收入排程、合約資產／合約負債滾動、變動對價約束估計、追溯性銷量返利追補、跨月精確日數營收切帳，以及 MRR／ARR 變動瀑布、NRR／GRR、LTV、CAC 回收期與同期群留存曲線。
+- **PostgreSQL 19.0 實測**：15 / 15 函式與獨立 CLI 位元一致（`PARITY_OK: 15/15`）；4-Worker 並行實測 50,000 筆階梯定價 87.66 ms（**4.49×**）、50,000 筆 IFRS 15 SSP 分攤 120.59 ms（**4.20×**）、20,000 筆訂閱制 MRR 瀑布 42.63 ms（**4.07×**）；並於單一 SQL CTE 實測串聯 **`wuseniao` × `huanghoudiao` × `lanfuxian` × `shuita`** 四擴充，貫通 250 席階梯報價與促銷仲裁、年度交易價格（9,075,000 分）、Q1 認列收入（USD 32,896.89）、合約負債（USD 57,853.11）、PVM 總差異（-5,603.11 USD）、IFRS 9 應收備抵（496.86 USD）與 IAS 21 新台幣合併換算（TWD 1,055,990.17）。
+- **技術文章**：[五色鳥 wuseniao 0.1.0：第 31 號台灣野生動物擴充，在 PostgreSQL 19 記憶體內完成商業定價、IFRS 15 收益認列與訂閱制 SaaS 單位經濟引擎](/posts/wuseniao-pg19-pricing-ifrs15-revenue/)
+
 ### #30 台灣山椒魚（`shanjiaoyu`）— PostgreSQL 19 純 Rust 供應商評選（AHP／TOPSIS／TCO）、專案管理（CPM／PERT／EVM）與合約 SLA 引擎（15 支純函式 × 獨立 CLI）
 
 ![台灣山椒魚 shanjiaoyu Logo](/images/shanjiaoyu/shanjiaoyu-logo.png)
