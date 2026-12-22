@@ -36,6 +36,16 @@ ShowToc: false
 
 ## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
 
+### 綠蠵龜（`luxigui`）— PostgreSQL 19 純 Rust 庫存優化、ABC/XYZ、多倉調撥與台灣多站 CVRP 配送路徑擴充套件（15 支純函式 × 獨立 CLI）
+
+![綠蠵龜 luxigui Logo](/images/luxigui/luxigui-logo.png)
+
+![綠蠵龜 luxigui Hero](/images/luxigui/luxigui-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/luxigui](https://github.com/bunko666-cloud/luxigui)（[v0.1.0 Release](https://github.com/bunko666-cloud/luxigui/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 25 號成員（系列累計 25 款、611 支函式，銜接第 23 號寬尾鳳蝶 `kuanwei` MRP、第 24 號台灣紫斑蝶 `zibandie` Scope 3 貨運碳排與第 18 號黃喉貂 `huanghoudiao` 財務差異瀑布）。採三層純 Rust 工作區（`luxigui-core` + `luxigui-pg` 4.0 MiB + 獨立 CLI 1.6 MiB，`pgrx 0.19.5`，經 `ldd` 驗證 0 OpenSSL），內建 `i128` 定點守恆算術（`SCALE = 1,000,000`）。提供 15 支全數 `IMMUTABLE + PARALLEL SAFE + STRICT` 的 `lxg_*` 純函式（非法輸入一律回傳 SQLSTATE `22023`），涵蓋 Acklam 精確逆常態安全庫存與 ROP、Wilson EOQ、`(s, Q)` 與 `(R, S)` 補貨政策、ABC/XYZ 九格矩陣、FIFO/FEFO 批次庫齡與效期風險、存貨週轉與 DIO、最低成本多倉調撥（嚴格庫存守恆）、缺貨優先／交期／最大餘數比例分攤、WGS-84 Haversine、Clarke-Wright Savings + 2-opt CVRP（直出 ISO 14083 載重延噸公里 `total_tonne_km`）、路徑 ETA、重量容積 FFD 裝載、長鞭效應與供應商 HHI 風險分數。PG 19.0 實測 4-Worker 並行加速 `lxg_safety_stock` 50,000 SKUs 81.053 ms（4.12×）、`lxg_rebalance_warehouses` 10,000 網路 59.610 ms（4.36×）、`lxg_vrp_clarke_wright` 2,000 批次台灣 15 站 27.877 ms（3.82×），15/15 函式 PG 與 CLI 100% 位元一致，並以單一 SQL CTE 實測串通 `kuanwei` × `luxigui` × `zibandie` × `huanghoudiao` 四套擴充零殘差閉環（VRP 省里程 50.41%、總成本降 43.71%）。
+- **專文介紹**：[綠蠵龜 luxigui 0.1.0：在 PostgreSQL 19 記憶體內完成安全庫存、多倉調撥與台灣多站 CVRP 路徑規劃，四擴充單一 SQL CTE 打通供應鏈成本與碳排閉環](/posts/luxigui-pg19-inventory-rebalance-vrp/)
+
 ### 台灣紫斑蝶（`zibandie`）— PostgreSQL 19 純 Rust 組織碳盤查（ISO 14064-1）、多階 BOM 產品碳足跡（ISO 14067）、EU CBAM 與台灣碳費聯算擴充套件（15 支純函式 × 獨立 CLI）
 
 ![台灣紫斑蝶 zibandie Logo](/images/zibandie-logo.png)
