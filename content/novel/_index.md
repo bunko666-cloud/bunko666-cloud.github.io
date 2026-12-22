@@ -1,11 +1,11 @@
 ---
-title: "技術小說：PostgreSQL 19 台灣實戰二十六部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全二十六部共 313 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+title: "技術小說：PostgreSQL 19 台灣實戰二十七部曲"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全二十七部共 325 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
 
-二十六間不同產業的台灣企業與團隊、二十六場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
+二十七間不同產業的台灣企業與團隊、二十七場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
 
 ### [第一部：島嶼百貨的最後一個中秋](/novel/island-mall/)
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
@@ -95,25 +95,31 @@ ShowToc: false
 台 11 線港邊的一場深夜斷訊、三層 NAT 與 5G 電信高牆後的地端主機、兩位並肩提燈的小夥伴，以及一場從零開始、不靠溫室也能在海風峭壁綻放的開源工程冒險。
 - 全 12 章線上閱讀 ｜ [GitHub 開源專案（baihe v0.1.0）](https://github.com/bunko666-cloud/baihe) ｜ [Linux / Android APK 下載](https://github.com/bunko666-cloud/baihe/releases)
 
-### [第二十三部：雙蝶之翼——成本與碳排的冒險](/novel/twin-butterflies-cost-and-carbon/)
+### [第二十三部：雙蝶之翼](/novel/twin-butterflies-cost-and-carbon/)
 一間台中大雅與彰化鹿港之間的電動載具電池包出口商、兩張在財務成本與歐盟 CBAM 碳足跡之間永遠對不起來的零件表、一場從零點一加零點二開始的重構，以及寬尾鳳蝶（`kuanwei`）與台灣紫斑蝶（`zibandie`）在 PostgreSQL 19 記憶體裡並肩展翅的冒險。
 - 全 12 章線上閱讀 ｜ [寬尾鳳蝶 GitHub（#23）](https://github.com/bunko666-cloud/kuanwei) ｜ [台灣紫斑蝶 GitHub（#24）](https://github.com/bunko666-cloud/zibandie)
 
-### [第二十四部：山櫻花開的直達票——愛與勇氣的零伺服器冒險](/novel/shanying-direct-ticket/)
+### [第二十四部：山櫻花開的直達票](/novel/shanying-direct-ticket/)
 大稻埕巷口的一張記憶卡、五股印刷廠外流的刀模連結、南投山路上的 5G 斷訊，以及兩位並肩作戰的老闆娘帶著台灣山櫻花（`shanying`）走出零伺服器直傳現場的冒險故事。
 - 全 12 章線上閱讀 ｜ [台灣山櫻花 GitHub（#2）](https://github.com/bunko666-cloud/shanying) ｜ [Linux / Android APK 下載](https://github.com/bunko666-cloud/shanying/releases/tag/v0.1.0)
 
-### [第二十五部：綠蠵龜的航道——庫存、調撥與派車的冒險](/novel/luxigui-supply-chain-voyage/)
-![綠蠵龜的航道：庫存、調撥與派車的冒險](/images/luxigui/luxigui-novel-cover.jpg)
+### [第二十五部：綠蠵龜的航道](/novel/luxigui-supply-chain-voyage/)
+![綠蠵龜的航道](/images/luxigui/luxigui-novel-cover.jpg)
 
 大肚山腳下的滿倉與缺貨、跨倉調撥裡憑空蒸發的零點三顆料件、繞回彰化的專車路線，以及一場從白板試錯一路走到資料庫核心的供應鏈冒險。
 - 全 12 章線上閱讀 ｜ [綠蠵龜 GitHub（#25）](https://github.com/bunko666-cloud/luxigui) ｜ [PG 19 技術實戰專文](/posts/luxigui-pg19-inventory-rebalance-vrp/)
 
-### [第二十六部：滑翔在林梢的資金流——跨國財資與避險的冒險](/novel/feishu-treasury-glide/)
-![滑翔在林梢的資金流：跨國財資與避險的冒險](/images/feishu/feishu-novel-cover.jpg)
+### [第二十六部：滑翔在林梢的資金流](/novel/feishu-treasury-glide/)
+![滑翔在林梢的資金流](/images/feishu/feishu-novel-cover.jpg)
 
 台北、東京、西雅圖與慕尼黑四地銀行的水位割裂、六筆繞圈的跨境電匯、試算表裡歸不了零的 14.37 元租約尾差，以及一場從白板試錯一路走到資料庫核心的跨國財資冒險。
 - 全 12 章線上閱讀 ｜ [台灣飛鼠 GitHub（#26）](https://github.com/bunko666-cloud/feishu) ｜ [PG 19 技術實戰專文](/posts/feishu-pg19-corporate-treasury/)
+
+### [第二十七部：鷹眼俯瞰的產線](/novel/xiongying-eagle-eye-shopfloor/)
+![鷹眼俯瞰的產線](/images/xiongying/xiongying-novel-cover.jpg)
+
+大肚山腳下全亮著綠燈的電池模組產線、深夜裡突然跳停的三號焊接主軸、試算表抓不住的微小漂移，以及一場從現場聽診棒一路走到資料庫核心的製造實戰。
+- 全 12 章線上閱讀 ｜ [台灣熊鷹 GitHub（#27）](https://github.com/bunko666-cloud/xiongying) ｜ [PG 19 技術實戰專文](/posts/xiongying-pg19-spc-weibull-scheduling/)
 
 ### 番外篇：四張工單，一個下午（互動問答特輯）
 一個週日下午，線上技術頻道裡接連跳出四張工單，謙哥與 RustBoy 在對話串裡現場回覆，用同一個下午把兩套新版本的本事一次聊完。
