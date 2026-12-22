@@ -36,6 +36,17 @@ ShowToc: false
 
 ## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
 
+### #32 台灣食蟹獴（`shixiemeng`）— PostgreSQL 19 純 Rust 內部稽核、反洗錢（AML）與企業舞弊偵測引擎（15 支純函式 × 獨立 CLI）
+
+![台灣食蟹獴 shixiemeng Logo](/images/shixiemeng/shixiemeng-logo.png)
+
+![台灣食蟹獴 shixiemeng Hero](/images/shixiemeng/shixiemeng-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/shixiemeng](https://github.com/bunko666-cloud/shixiemeng)（[v0.1.0 Release](https://github.com/bunko666-cloud/shixiemeng/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 32 號成員（系列累計 **32 隻台灣野生動物擴充、716 支函式**，補齊企業內部稽核、反洗錢決定性規則閘門與舞弊鑑識最後一道防線）。採三層純 Rust 工作區（`shixiemeng-core` + `shixiemeng-pg` 3.79 MiB + 獨立 CLI 1.42 MiB，`pgrx 0.19.5`，經 `ldd` 驗證 **0 OpenSSL**），金額一律採整數分（cents）守恆運算，非上班過帳採用外顯行事曆旗標且零環境時區依賴。提供 15 支全數 `IMMUTABLE + PARALLEL SAFE + STRICT` 的 `sxm_*` 純函式（非法參數統一拋出 SQLSTATE `22023`），涵蓋班佛定律第一位／第二位／前兩位數卡方與 Nigrini MAD 檢定、重複付款與拆單規避簽核（Structuring）偵測、發票連號斷層掃描、整數與貼近門檻異常、週末／假日／非上班手動過帳、關係人與二三跳循環交易、供應商與員工帳戶地址電話撞庫、異常會計分錄與逾期迴轉、交易對手付款暴衝流速、決定性 AML 規則閘門（非監理法規認證）、可解釋綜合舞弊風險評分，以及決定性貨幣單位（MUS）與風險加權稽核抽樣。
+- **PostgreSQL 19.0 實測**：15 / 15 函式與獨立 CLI 位元一致（`ALL_PARITY_OK: 15/15`），8 / 8 非法輸入回傳 SQLSTATE `22023`；4-Worker 並行實測 50,000 筆班佛檢定 256.606 ms（**4.75×**）、50,000 筆拆單偵測 75.689 ms（**4.16×**）、20,000 筆綜合風險評分 90.833 ms（**3.90×**）；並於單一 SQL CTE 實測串聯 **`feishu` × `shixiemeng` × `lanfuxian` × `hufu`** 四擴充，貫通財資淨額壓縮（98.352941%、零殘差）、拆單 14,500,000 cents 與三方循環偵測、AML STR 觸發（CRITICAL、6 條規則）、綜合風險 67.7489、IFRS 9 Stage 2 ECL（TWD 451,782.4766）與後量子 ML-DSA 驗簽通過。
+- **技術文章**：[台灣食蟹獴 shixiemeng 0.1.0：第 32 號台灣野生動物擴充，在 PostgreSQL 19 記憶體內完成內部稽核、反洗錢規則閘門與企業舞弊偵測引擎](/posts/shixiemeng-pg19-audit-aml-fraud/)
+
 ### #31 五色鳥（`wuseniao`）— PostgreSQL 19 純 Rust 商業定價、IFRS 15 / ASC 606 收益認列與訂閱制 SaaS 單位經濟引擎（15 支純函式 × 獨立 CLI）
 
 ![五色鳥 wuseniao Logo](/images/wuseniao/wuseniao-logo.png)
