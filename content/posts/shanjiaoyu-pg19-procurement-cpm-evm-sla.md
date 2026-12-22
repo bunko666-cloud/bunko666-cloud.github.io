@@ -2,7 +2,7 @@
 title: "台灣山椒魚 shanjiaoyu 0.1.0：第 30 號台灣野生動物里程碑，在 PostgreSQL 19 記憶體內完成供應商 AHP／TOPSIS／TCO 評選、CPM／PERT／EVM 專案排程與合約 SLA 違約金核算"
 date: 2026-12-22T14:15:00+08:00
 draft: false
-tags: ["PostgreSQL 19", "Rust", "pgrx", "供應商評選", "AHP", "TOPSIS", "TCO", "CPM", "PERT", "EVM", "SLA", "台灣山椒魚", "shanjiaoyu", "寬尾鳳蝶", "台灣鹿溪龜", "台灣藍腹鷴"]
+tags: ["PostgreSQL 19", "Rust", "pgrx", "供應商評選", "AHP", "TOPSIS", "TCO", "CPM", "PERT", "EVM", "SLA", "台灣山椒魚", "shanjiaoyu", "寬尾鳳蝶", "綠蠵龜", "台灣藍腹鷴"]
 categories: ["台灣野生動物系列"]
 description: "台灣野生動物系列第 30 號里程碑純 Rust 擴充套件台灣山椒魚（shanjiaoyu 0.1.0），以 15 支全數 IMMUTABLE + PARALLEL SAFE + STRICT 的 sjy_* 純函式與 i128 定點運算，在 PostgreSQL 19 記憶體內直接執行 AHP 權重與一致性檢定、TOPSIS 供應商排序、總擁有成本 TCO、供應商計分卡、跨幣別與國貿條規招標正規化、關鍵路徑法 CPM、PERT 三點估算、實獲值管理 EVM、資源平整化尖峰分析、合約里程碑計價、SLA 違約金、逾期違約金 LD、變更單衝擊、物價調整公式與供應商集中度 HHI 風險評估。"
 cover:
@@ -10,7 +10,7 @@ cover:
   alt: "台灣山椒魚 shanjiaoyu：PostgreSQL 19 純 Rust 供應商評選、CPM／PERT／EVM 專案管理與合約 SLA 引擎"
 ---
 
-台灣野生動物 PostgreSQL 19 擴充套件家族正式跨越 **第 30 隻里程碑（累計 30 隻台灣野生動物擴充、686 支函式）**。在謙哥帶領下，我們已經把後端的製造 BOM 展開（第 23 號**寬尾鳳蝶 `kuanwei`**）、多倉儲安全庫存與運輸排程（第 25 號**台灣鹿溪龜 `luxigui`**），以及信用風險與 IFRS 9 預期信用損失（第 28 號**台灣藍腹鷴 `lanfuxian`**）全數收斂進 PostgreSQL 19 記憶體內。而企業營運最前端、也是最容易落入多套試算表與人工對帳黑洞的最後一塊拼圖，正是**採購招標評選、大型建廠／導入專案排程控制，以及合約里程碑與 SLA 違約金履約結算**。
+台灣野生動物 PostgreSQL 19 擴充套件家族正式跨越 **第 30 隻里程碑（累計 30 隻台灣野生動物擴充、686 支函式）**。在謙哥帶領下，我們已經把後端的製造 BOM 展開（第 23 號**寬尾鳳蝶 `kuanwei`**）、多倉儲安全庫存與運輸排程（第 25 號**綠蠵龜 `luxigui`**），以及信用風險與 IFRS 9 預期信用損失（第 28 號**台灣藍腹鷴 `lanfuxian`**）全數收斂進 PostgreSQL 19 記憶體內。而企業營運最前端、也是最容易落入多套試算表與人工對帳黑洞的最後一塊拼圖，正是**採購招標評選、大型建廠／導入專案排程控制，以及合約里程碑與 SLA 違約金履約結算**。
 
 **台灣山椒魚（`shanjiaoyu`）0.1.0** 取名自棲息於台灣高海拔冰河孑遺溪流、對水質與環境基準極度敏感的特有種台灣山椒魚（*Hynobius formosanus*），象徵企業在採購源頭、專案關鍵路徑與合約條款履約上毫不妥協的精度基準。全案採三層純 Rust 工作區架構：
 
