@@ -10,6 +10,17 @@ ShowToc: false
 
 與台灣野生動物系列（PostgreSQL 擴充套件家族）清楚區隔，台灣花卉系列專注於**獨立運作、零中心伺服器、純 Rust 跨平台實用軟體**。
 
+### #2 台灣山櫻花（`shanying` v0.1.0）— 零伺服器、零 OpenSSL 的後量子大檔與資料夾點對點直傳與斷點續傳工具
+
+![台灣山櫻花 shanying Logo](/images/shanying-logo.png)
+
+![台灣山櫻花 shanying Hero](/images/shanying-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/shanying](https://github.com/bunko666-cloud/shanying)（[v0.1.0 Release — Linux x86_64 + Android arm64-v8a APK](https://github.com/bunko666-cloud/shanying/releases/tag/v0.1.0)）
+- **定位**：台灣花卉系列第二彈，專為跨網直傳數 GB 資料庫備份、客戶交付包與整個資料夾打造，無須第三方雲端中轉，單一 Linux 執行檔同時整合 CLI（`send` / `recv` / `drop` / `push`）與內建零 CDN Web UI，並提供同核心 JNI 的 Android arm64-v8a APK（`tw.rustboy.shanying`）。傳輸層沿用 `iroh 0.35` 純 Rust QUIC 穿透與 `heichiyuan-core` 混合後量子握手（`X25519 + ML-KEM-768 / XChaCha20-Poly1305`），握手後衍生雙方一致的 8 碼人類可核對 SAS 指紋，Linux 執行檔（14 MiB）與 Android `.so`（12 MiB）皆經 `ldd` / `readelf -d` 驗證 **0 OpenSSL**。
+- **五大核心強化與實機五關 E2E 驗收**：1 MiB 獨立 AEAD 切片＋位元圖真斷點續傳（20 MiB 實測於 5/20 切片強殺重連，`resume_count=1`、跳過 5 切片、SHA-256 100% 一致，整檔 BLAKE3 通過才原子 `rename` 落地）；整個資料夾串流＋嚴格 Zip-Slip／Symlink 逃逸沙盒防護＋智慧即時 zstd 壓縮（已壓縮副檔名自動略過，4 檔 10.26 MB 實傳 2.59 MB、省 74.77%、212.66 MB/s）；雙向收檔口 Drop Mode（`drop` / `push` 6.44 MiB SQL 壓縮至 87.96 KB、339.20 MB/s）；TTL 30m 單次即焚鎖定（`max_downloads=1` 第二次下載明確拒絕）；`--rate-limit` 權杖桶平順限速（8 MiB 設 4 MB/s 實測 2,007 ms、3.99 MB/s）與自動交付簽收單 JSON。
+- **零 CDN Web UI 實機截圖**：[檢視台灣山櫻花即時網頁控制台實拍](/images/shanying-webui-live.png)
+
 ### #1 台灣百合（`baihe` v0.1.0）— 零中心伺服器、零 Firebase、零 OpenSSL 的後量子雙向訊息與監控告警總線
 
 ![台灣百合 baihe Logo](/images/baihe-logo.png)
