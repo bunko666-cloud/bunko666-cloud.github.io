@@ -67,8 +67,11 @@ SELECT lanque_rrule_expand(DATE '2026-01-01', 'FREQ=MONTHLY;BYDAY=-1FR;COUNT=3')
 
 - [bunko666-cloud/lanque v0.2.0](https://github.com/bunko666-cloud/lanque/releases/tag/v0.2.0)
 
-## 尚未一起更新的部分
+## 可攜版
 
-可攜版 `dizhi_portable` 0.1.0 與 `lanque_portable` 0.1.2 這次沒有同步加上這些函式。兩邊的 `ldd` 檢查都沒有 OpenSSL。
+可攜版已同步到 0.2.0。`dizhi_portable` 0.2.0 加上 `dizhi_irr`、`dizhi_xirr`、`dizhi_mirr`，公開函式 19 支。`lanque_portable` 0.2.0 加上 `lanque_rrule_expand`，公開函式 18 支。PG 19 上與 Rust 版對過：IRR 為 `0.28094842`，XIRR 為 `0.37336253`，MIRR 為 `0.12609413`，RRULE 的日期展開案例一致。兩邊的 PostgreSQL 14–19 CI 都已通過。Rust 版的 `ldd` 檢查沒有 OpenSSL。
+
+- [bunko666-cloud/dizhi_portable v0.2.0](https://github.com/bunko666-cloud/dizhi_portable/releases/tag/v0.2.0)
+- [bunko666-cloud/lanque_portable v0.2.0](https://github.com/bunko666-cloud/lanque_portable/releases/tag/v0.2.0)
 
 系列仍是 32 隻擴充。函式數由 716 支增加 4 支，成為 720 支。

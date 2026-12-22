@@ -283,7 +283,7 @@ ShowToc: false
 - **GitHub**：[bunko666-cloud/dizhi](https://github.com/bunko666-cloud/dizhi)（[`v0.2.0`](https://github.com/bunko666-cloud/dizhi/releases/tag/v0.2.0)，新增 IRR、XIRR、MIRR）
 - **定位**：台灣野生動物 PostgreSQL 擴充家族第 10 號成員。用 Rust / `pgrx 0.19.5` 與零浮點誤差 `BigUint` + `BigDec` 任意精度十進位核心打造 16 支 `IMMUTABLE STRICT PARALLEL SAFE` 純函式，涵蓋最大餘數法精確分攤、均分、銀行家捨入、台灣稅法四捨五入、台灣 5% 營業稅含稅拆算與未稅外加、累進階梯費率與實質有效費率、等額本息攤還（末期自動尾差調平）、NPV／CAGR、台灣法定中文大寫金額、對帳差異分析與按日比例計費；PG 19.0 三路對照 1,894 × 3 = 5,682 次 100% 位元一致、0 失敗。
 - **專文介紹**：[帝雉 dizhi 與可攜版 dizhi_portable 0.1.0：精確商業分攤、台灣營業稅、累進階梯費率、等額本息攤還與中文大寫金額](/posts/dizhi-pg19-tw-commercial-math-allocation-portable/)
-- **可攜版**（純 SQL / PL/pgSQL，零外部擴充依賴，供 RDS、Aurora、Supabase、AlloyDB 等託管服務使用）：[github.com/bunko666-cloud/dizhi_portable](https://github.com/bunko666-cloud/dizhi_portable)（`v0.1.0`）· [PG 14–19 CI 18 種組合全數通過](https://github.com/bunko666-cloud/dizhi_portable/actions/workflows/ci.yml)
+- **可攜版**（純 SQL / PL/pgSQL，零外部擴充依賴，供 RDS、Aurora、Supabase、AlloyDB 等託管服務使用）：[github.com/bunko666-cloud/dizhi_portable](https://github.com/bunko666-cloud/dizhi_portable)（[`v0.2.0`](https://github.com/bunko666-cloud/dizhi_portable/releases/tag/v0.2.0)，新增 IRR、XIRR、MIRR）· [PG 14–19 CI 18 種組合全數通過](https://github.com/bunko666-cloud/dizhi_portable/actions/workflows/ci.yml)
 
 ---
 
@@ -446,7 +446,7 @@ PostgreSQL 擴充。原始碼：
   3. [台灣藍鵲（lanque）× PG 19 實戰（三）：SLA 工作分鐘數、午休扣除與跨時區到期時間](/posts/lanque03-pg19-sla-working-minutes/)
   4. [台灣藍鵲（lanque）× PG 19 實戰（四）：tstzrange[] 掃描線集合代數](/posts/lanque04-pg19-tstzrange-set-algebra/)
   5. [台灣藍鵲（lanque）× PG 19 實戰（五）：一行 i64::from(t) 快 10 倍與 Memoize 基準測試陷阱](/posts/lanque05-pg19-perf-memoize-and-pgrx-time/)
-- 可攜版（純 SQL / PL/pgSQL，供 RDS、Cloud SQL 等託管服務使用）：[台灣藍鵲可攜版 lanque_portable](/posts/lanque-portable-pg19-plpgsql-pg-tle/) · [github.com/bunko666-cloud/lanque_portable](https://github.com/bunko666-cloud/lanque_portable) · [PG 14–19 CI 測試通過](https://github.com/bunko666-cloud/lanque_portable/actions/workflows/test.yml)
+- 可攜版（純 SQL / PL/pgSQL，供 RDS、Cloud SQL 等託管服務使用）：[台灣藍鵲可攜版 lanque_portable](/posts/lanque-portable-pg19-plpgsql-pg-tle/) · [github.com/bunko666-cloud/lanque_portable](https://github.com/bunko666-cloud/lanque_portable)（[`v0.2.0`](https://github.com/bunko666-cloud/lanque_portable/releases/tag/v0.2.0)，新增 RFC 5545 RRULE 週期展開） · [PG 14–19 CI 測試通過](https://github.com/bunko666-cloud/lanque_portable/actions/workflows/test.yml)
 - 0.1.1 邊界案例修正（±infinity 日期／時間戳一律回報錯誤 22008；與 heixiong 的負零一起說明）：[負零與無限日期：可攜版的對照測試，抓到了 Rust 版的邊界錯誤](/posts/heixiong-lanque-011-edge-case-fixes/)
 
 ---
