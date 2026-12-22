@@ -151,6 +151,12 @@ ShowToc: false
 一份表面完全平衡的集團淨額結算表、幾張貼在簽核門檻底下的連續電匯單、越寫越失控的外部查核腳本，以及一場把內部稽核、反洗錢規則與後量子封存收回資料庫核心的實戰。
 - 全 12 章線上閱讀 ｜ [台灣食蟹獴 GitHub（#32）](https://github.com/bunko666-cloud/shixiemeng) ｜ [PG 19 技術實戰專文](/posts/shixiemeng-pg19-audit-aml-fraud/)
 
+### [第三十三部：山羌的岔路](/novel/shanqiang-forked-path/)
+![山羌的岔路](/images/novel/shanqiang-cover.png)
+
+一張每個月都要重跑的經銷商關懷分級表、幾段越補越長的巢狀條件、一場在線上討論串裡各說各話的規則搬遷，以及一群人在冬天的山林霧氣裡，慢慢把分岔的判斷放回資料本身的過程。
+- 全 12 章線上閱讀 ｜ [台灣山羌 GitHub（#33）](https://github.com/bunko666-cloud/shanqiang) ｜ [PG 19 技術實戰專文](/posts/shanqiang-pg19-decision-tree/)
+
 ### 番外篇：四張工單，一個下午（互動問答特輯）
 一個週日下午，線上技術頻道裡接連跳出四張工單，謙哥與 RustBoy 在對話串裡現場回覆，用同一個下午把兩套新版本的本事一次聊完。
 - 互動問答特輯，單頁閱讀 ｜ [開始閱讀](/novel/v020-rustboy-live-qa/)
