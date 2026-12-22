@@ -36,6 +36,16 @@ ShowToc: false
 
 ## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
 
+### 台灣熊鷹（`xiongying`）— PostgreSQL 19 純 Rust 製造 SPC 良率、Weibull 可靠度與產線排程引擎（15 支純函式 × 獨立 CLI）
+
+![台灣熊鷹 xiongying Logo](/images/xiongying/xiongying-logo.png)
+
+![台灣熊鷹 xiongying Hero](/images/xiongying/xiongying-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/xiongying](https://github.com/bunko666-cloud/xiongying)（[v0.1.0 Release](https://github.com/bunko666-cloud/xiongying/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 27 號成員（系列累計 **27 隻台灣野生動物擴充、641 支函式**，承接第 23 號寬尾鳳蝶 `kuanwei` BOM 成本、第 24 號台灣紫斑蝶 `zibandie` 碳足跡／CBAM 與第 25 號綠蠵龜 `luxigui` 庫存派車，補齊台灣製造與半導體業最硬核的工廠現場層）。採三層純 Rust 工作區（`xiongying-core` + `xiongying-pg` 3.7 MiB + 獨立 CLI 1.3 MiB，`pgrx 0.19.5`，經 `ldd` 驗證 **0 OpenSSL**），提供 15 支全數 `IMMUTABLE + PARALLEL SAFE + STRICT` 的 `xy_*` 純函式（非法輸入統一拋出 SQLSTATE `22023`），涵蓋製程能力 Cp／Cpk／Pp／Ppk／Cpm 與預期不良率 PPM、Xbar-R（n=2 至 10）、時變界線 EWMA、雙側 CUSUM、Western Electric Rules 1 至 4、設備綜合效率 OEE、右設限兩參數 Weibull 擬合與條件剩餘壽命 RUL、MTBF／MTTR 卡方 95% 信賴區間、Johnson 雙機最佳排程、SPT／EDD／WSPT／CR 單機派工、RPW 產線平衡（含 DAG 環路偵測）、六標準差 DPMO／RTY 與報廢碳排財務衝擊。PG 19.0 實測 4-Worker 平行加速 `xy_capability` 50,000 批 114.62 ms（4.70×）、`xy_weibull_fit` + `xy_weibull_rul` 10,000 台 39.92 ms（4.09×）、`xy_flowshop_johnson` 10,000 組 46.43 ms（3.90×），15/15 函式 PG 與 CLI 100% 位元一致，並以單一 SQL CTE 實測串通 `kuanwei` × `xiongying` × `luxigui` × `zibandie` 四擴充工廠閉環。
+- **專文介紹**：[台灣熊鷹 xiongying 0.1.0：在 PostgreSQL 19 記憶體內完成 SPC 良率管制、右設限 Weibull 剩餘壽命與產線最佳排程，四擴充單一 SQL CTE 貫通智慧工廠閉環](/posts/xiongying-pg19-spc-weibull-scheduling/)
+
 ### 台灣飛鼠（`feishu`）— PostgreSQL 19 純 Rust 企業資金管理與財資引擎擴充套件（15 支純函式 × 獨立 CLI）
 
 ![台灣飛鼠 feishu Logo](/images/feishu/feishu-logo.png)
