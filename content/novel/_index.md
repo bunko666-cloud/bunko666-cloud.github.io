@@ -1,11 +1,11 @@
 ---
-title: "技術小說：PostgreSQL 19 台灣實戰二十四部曲"
-description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全二十四部共 289 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
+title: "技術小說：PostgreSQL 19 台灣實戰二十五部曲"
+description: "寫給台灣開發團隊、架構師與經營者的原創技術商戰小說系列。全二十五部共 301 章免費線上閱讀，提供 EPUB、單檔 HTML 電子書與可重現 SQL 測試套件下載。"
 hideMeta: true
 ShowToc: false
 ---
 
-二十四間不同產業的台灣企業與團隊、二十四場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
+二十五間不同產業的台灣企業與團隊、二十五場在真實機房、產線、查核、帳務、山區調度、醫院與日常營運現場發生的難題，全系列免費線上閱讀與可重現 SQL 套件下載。
 
 ### [第一部：島嶼百貨的最後一個中秋](/novel/island-mall/)
 一間老字號百貨的數位轉型、幾張貼在螢幕邊框上的黃色便利貼，和一個安靜卻漫長的中秋節。
@@ -102,6 +102,12 @@ ShowToc: false
 ### [第二十四部：山櫻花開的直達票——愛與勇氣的零伺服器冒險](/novel/shanying-direct-ticket/)
 大稻埕巷口的一張記憶卡、五股印刷廠外流的刀模連結、南投山路上的 5G 斷訊，以及兩位並肩作戰的老闆娘帶著台灣山櫻花（`shanying`）走出零伺服器直傳現場的冒險故事。
 - 全 12 章線上閱讀 ｜ [台灣山櫻花 GitHub（#2）](https://github.com/bunko666-cloud/shanying) ｜ [Linux / Android APK 下載](https://github.com/bunko666-cloud/shanying/releases/tag/v0.1.0)
+
+### [第二十五部：綠蠵龜的航道——庫存、調撥與派車的冒險](/novel/luxigui-supply-chain-voyage/)
+![綠蠵龜的航道：庫存、調撥與派車的冒險](/images/luxigui/luxigui-novel-cover.jpg)
+
+大肚山腳下的滿倉與缺貨、跨倉調撥裡憑空蒸發的零點三顆料件、繞回彰化的專車路線，以及一場從白板試錯一路走到資料庫核心的供應鏈冒險。
+- 全 12 章線上閱讀 ｜ [綠蠵龜 GitHub（#25）](https://github.com/bunko666-cloud/luxigui) ｜ [PG 19 技術實戰專文](/posts/luxigui-pg19-inventory-rebalance-vrp/)
 
 ### 番外篇：四張工單，一個下午（互動問答特輯）
 一個週日下午，線上技術頻道裡接連跳出四張工單，謙哥與 RustBoy 在對話串裡現場回覆，用同一個下午把兩套新版本的本事一次聊完。
