@@ -280,7 +280,7 @@ ShowToc: false
 
 ### 帝雉（`dizhi`）— PostgreSQL 19 精確商業分攤、台灣營業稅、累進階梯費率、等額本息攤還與中文大寫金額擴充套件
 
-- **GitHub**：[bunko666-cloud/dizhi](https://github.com/bunko666-cloud/dizhi)（`v0.1.0`）
+- **GitHub**：[bunko666-cloud/dizhi](https://github.com/bunko666-cloud/dizhi)（[`v0.2.0`](https://github.com/bunko666-cloud/dizhi/releases/tag/v0.2.0)，新增 IRR、XIRR、MIRR）
 - **定位**：台灣野生動物 PostgreSQL 擴充家族第 10 號成員。用 Rust / `pgrx 0.19.5` 與零浮點誤差 `BigUint` + `BigDec` 任意精度十進位核心打造 16 支 `IMMUTABLE STRICT PARALLEL SAFE` 純函式，涵蓋最大餘數法精確分攤、均分、銀行家捨入、台灣稅法四捨五入、台灣 5% 營業稅含稅拆算與未稅外加、累進階梯費率與實質有效費率、等額本息攤還（末期自動尾差調平）、NPV／CAGR、台灣法定中文大寫金額、對帳差異分析與按日比例計費；PG 19.0 三路對照 1,894 × 3 = 5,682 次 100% 位元一致、0 失敗。
 - **專文介紹**：[帝雉 dizhi 與可攜版 dizhi_portable 0.1.0：精確商業分攤、台灣營業稅、累進階梯費率、等額本息攤還與中文大寫金額](/posts/dizhi-pg19-tw-commercial-math-allocation-portable/)
 - **可攜版**（純 SQL / PL/pgSQL，零外部擴充依賴，供 RDS、Aurora、Supabase、AlloyDB 等託管服務使用）：[github.com/bunko666-cloud/dizhi_portable](https://github.com/bunko666-cloud/dizhi_portable)（`v0.1.0`）· [PG 14–19 CI 18 種組合全數通過](https://github.com/bunko666-cloud/dizhi_portable/actions/workflows/ci.yml)
@@ -437,7 +437,7 @@ PostgreSQL 擴充。原始碼：
 
 ## 台灣藍鵲（`lanque`）— PostgreSQL 營業日曆、SLA 工時與 `tstzrange[]` 集合代數擴充
 
-- **GitHub**：[bunko666-cloud/lanque](https://github.com/bunko666-cloud/lanque)（`v0.1.0`，Apache-2.0）
+- **GitHub**：[bunko666-cloud/lanque](https://github.com/bunko666-cloud/lanque)（[`v0.2.0`](https://github.com/bunko666-cloud/lanque/releases/tag/v0.2.0)，新增 RFC 5545 RRULE 週期展開）
 - **定位**：零 SPI、`IMMUTABLE PARALLEL SAFE` 的 PostgreSQL 19 Rust（`pgrx 0.19.5`）擴充，提供 **17 個函式** 涵蓋台灣 2024–2027 國定假日與週六補班日營業日曆、含午休與多時區（固定偏移 `O(1)` 快路徑）的 SLA 工時引擎，以及 `tstzrange[]` 掃描線合併／差集／空窗／重疊秒數。
 - **驗證與單核實測**（Rocky Linux 10.3 `x86_64` + PostgreSQL 19.0）：Python Oracle **356 / 356 全數通過**（`max_abs_err = 0.000e+00`）；單核 5 次中位數實測，5 萬組營業日數 **46.22×**（18.90 vs 873.32 ms）、5 萬筆含午休 SLA 工時 **9.79×**（21.58 vs 211.24 ms）、雙區間重疊秒數 **1.47×**（39.45 vs 57.89 ms）。
 - **實戰系列文章**：
