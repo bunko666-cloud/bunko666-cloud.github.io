@@ -13,11 +13,103 @@
 {{- end }}
 
 {{- if .Content }}
-<div class="post-content md-content">
-  {{- if not (.Param "disableAnchoredHeadings") }}
-  {{- partial "anchored_headings.html" .Content -}}
-  {{- else }}{{ .Content }}{{ end }}
+<div class="post-content md-content novel-intro">
+  {{ .Content }}
 </div>
 {{- end }}
 
-{{- end }}{{/* end main */}}
+{{- $books := index hugo.Data "novels" "books" }}
+<section class="novel-shelf" aria-label="技術小說目錄">
+  {{- range $books }}
+  <article class="novel-card">
+    <a class="novel-cover{{ if not .cover }} novel-cover-plain{{ end }}" href="{{ .url }}">
+      {{- if .cover }}
+      <img src="{{ .cover }}" alt="{{ .title }}" loading="lazy">
+      {{- else }}
+      <span>{{ index (split .title "：") 0 }}</span>
+      {{- end }}
+    </a>
+    <div class="novel-card-body">
+      <h2><a href="{{ .url }}">{{ .title }}</a></h2>
+      <p>{{ .blurb }}</p>
+      {{- if .links }}
+      <div class="novel-links">{{ .links | markdownify }}</div>
+      {{- end }}
+    </div>
+  </article>
+  {{- end }}
+</section>
+
+<style>
+.novel-intro { margin-bottom: 1.2rem; }
+.novel-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin: 0 0 2rem;
+}
+.novel-card {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--entry);
+}
+.novel-cover {
+  display: block;
+  min-height: 112px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.novel-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.novel-cover-plain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem;
+  background: linear-gradient(160deg, rgba(46, 90, 72, 0.16), rgba(46, 90, 72, 0.05));
+  color: var(--primary);
+  text-decoration: none;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+.novel-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.85rem 1rem 0.95rem;
+  min-width: 0;
+}
+.novel-card-body h2 {
+  font-size: 1.08rem;
+  line-height: 1.45;
+  margin: 0;
+}
+.novel-card-body h2 a { color: var(--primary); }
+.novel-card-body p {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.novel-links {
+  margin-top: 0.15rem;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+.novel-links p { margin: 0; color: var(--secondary); }
+@media (max-width: 680px) {
+  .novel-card { grid-template-columns: 1fr; }
+  .novel-cover { aspect-ratio: 16 / 9; min-height: 0; }
+  .novel-cover-plain { aspect-ratio: auto; min-height: 0; padding: 0.7rem 1rem; justify-content: flex-start; }
+}
+</style>
+
+{{- end }}
