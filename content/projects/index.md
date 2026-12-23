@@ -10,15 +10,6 @@ ShowToc: false
 
 與台灣野生動物系列（PostgreSQL 擴充套件家族）清楚區隔，台灣花卉系列專注於**獨立運作、零中心伺服器、純 Rust 跨平台實用軟體**。
 
-### #3 台灣蝴蝶蘭（`hudielan` v0.1.0）— 純 Rust、零 OpenSSL 的零信任通訊軟體（伺服器 × 終端介面 tui × 本機網頁介面 gui）
-
-![台灣蝴蝶蘭 hudielan 本機網頁介面實測畫面](/images/hudielan-gui-live.png)
-
-- **GitHub**：[bunko666-cloud/hudielan](https://github.com/bunko666-cloud/hudielan)（[v0.1.0 Release — Linux x86_64](https://github.com/bunko666-cloud/hudielan/releases/tag/v0.1.0)）
-- **定位**：台灣花卉系列第三彈，由 yuan-xmpp 的複本發展而來。伺服器 `hudielan-server` 搭配 PostgreSQL 19 與台灣狐蝠 hufu、大冠鷲 daguanjiu、黑翅鳶 heichiyuan 三個擴充，以 DGJ-CERT 憑證登入，訊息以 `X25519 + ML-KEM-768` 雙棘輪端對端加密，私鑰只留在用戶端。用戶端 `hudielan-client` 提供 3 欄式終端介面 `tui`、接上真實連線的本機網頁介面 `gui`，以及 `chat` / `send` / `listen` 指令列；聊天中的傳檔呼叫台灣山櫻花 shanying 點對點傳送。兩個執行檔經 `ldd` 驗證 **0 OpenSSL**。
-- **本機歷史規則**：每 500 則一段；每個聊天室保留 10 天，一對一私訊也是聊天室；超過 10 天的訊息轉到唯讀聊天室，剛好 10 天仍在使用中；10 天以發送者時間判斷，收到時已超過 10 天的訊息直接進唯讀；開著時約每 1 秒檢查；唯讀聊天室可由使用者刪除。訊息上方顯示發送時間、中間是正文、下方是接收時間，自己送出的沒有接收時間。
-- **技術小說**：[第三十六部：對話旁邊的蝴蝶蘭](/novel/hudielan-beside-the-conversation/)
-
 ### #2 台灣山櫻花（`shanying` v0.1.0）— 零伺服器、零 OpenSSL 的後量子大檔與資料夾點對點直傳與斷點續傳工具
 
 ![台灣山櫻花 shanying Logo](/images/shanying-logo.png)
