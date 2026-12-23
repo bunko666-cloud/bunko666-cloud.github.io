@@ -36,16 +36,18 @@ ShowToc: false
 
 ## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
 
-### #33 台灣山羌（`shanqiang`）— PostgreSQL 19 純 Rust 決策樹套用擴充（3 支純函式 × 獨立 CLI）
+### #33 台灣山羌（`shanqiang`）— PostgreSQL 19 純 Rust 已存模型評分擴充（12 支純函式 × 獨立 CLI）
 
-![台灣山羌 shanqiang Logo](/images/shanqiang/shanqiang-logo.png)
+![台灣山羌成長後的 Logo](/images/shanqiang/shanqiang-logo-growth.png)
+
+![台灣山羌第一版 Logo](/images/shanqiang/shanqiang-logo-v1.png)
 
 ![台灣山羌 shanqiang Hero](/images/shanqiang/shanqiang-hero.jpg)
 
-- **GitHub**：[bunko666-cloud/shanqiang](https://github.com/bunko666-cloud/shanqiang)（[v0.1.0 Release](https://github.com/bunko666-cloud/shanqiang/releases/tag/v0.1.0)）
-- **定位**：台灣野生動物 PostgreSQL 擴充家族第 33 號成員。本機 `wildlife_course` 核對後，台灣野生動物擴充為 33 隻、函式合計 734 支，不含簡體中文的朱䴉 `zhuhuan`。山羌只把一棵已經定好的決策樹套到一列特徵上。樹是 JSON，查詢不必寫成一層層 `CASE`。訓練留在資料庫外面。
-- **PostgreSQL 19.0 實測**：`sq_predict`、`sq_predict_value`、`sq_validate` 全數 `IMMUTABLE + PARALLEL SAFE + STRICT`。核心測試 6 / 6 通過。示範樹對三列得到 `mid`、`low`、`high`。缺少特徵時 SQLSTATE 為 `22023`。擴充庫 3.43 MiB，CLI 0.95 MiB，`ldd` 確認 0 OpenSSL。
-- **技術文章**：[台灣山羌 shanqiang 0.1.0：第 33 號台灣野生動物擴充，在 PostgreSQL 19 記憶體內套用已定好的決策樹](/posts/shanqiang-pg19-decision-tree/)
+- **GitHub**：[bunko666-cloud/shanqiang](https://github.com/bunko666-cloud/shanqiang)（[v0.2.0 Release](https://github.com/bunko666-cloud/shanqiang/releases/tag/v0.2.0)，第一版 [v0.1.0](https://github.com/bunko666-cloud/shanqiang/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 33 號成員。第一版只把一棵已經定好的決策樹套到一列特徵上。v0.2.0 保留決策樹，並加入邏輯迴歸、隨機森林、高斯單純貝氏、k 近鄰、k-means 指派與評估。模型是 JSON，訓練留在資料庫外面。
+- **PostgreSQL 19.0 實測**：12 支 `sq_*` 全數 `IMMUTABLE + PARALLEL SAFE + STRICT`。示範樹結果仍是 `mid`。邏輯迴歸示範機率是 0.3329217229043748。從發布的 0.1.0 升級到 0.2.0 後是 12 支函式。擴充庫 3.54 MiB，CLI 1.03 MiB，`ldd` 確認 0 OpenSSL。
+- **技術文章**：[台灣山羌 shanqiang 0.2.0：從決策樹長成 PostgreSQL 19 裡的已存模型評分](/posts/shanqiang-pg19-stored-model-scoring/)，第一版見 [shanqiang 0.1.0](/posts/shanqiang-pg19-decision-tree/)
 
 ### #32 台灣食蟹獴（`shixiemeng`）— PostgreSQL 19 純 Rust 內部稽核、反洗錢（AML）與企業舞弊偵測引擎（15 支純函式 × 獨立 CLI）
 
