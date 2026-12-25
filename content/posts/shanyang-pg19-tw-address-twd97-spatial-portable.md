@@ -141,5 +141,6 @@ ORDER BY dist_m;
 
 - Rust 原生版（PostgreSQL 19）：[github.com/bunko666-cloud/shanyang](https://github.com/bunko666-cloud/shanyang)（Release [v0.1.0](https://github.com/bunko666-cloud/shanyang/releases/tag/v0.1.0)）
 - 純 SQL / PL/pgSQL 可攜版（PostgreSQL 14–19 + `pg_tle`）：[github.com/bunko666-cloud/shanyang_portable](https://github.com/bunko666-cloud/shanyang_portable)（Release [v0.1.0](https://github.com/bunko666-cloud/shanyang_portable/releases/tag/v0.1.0)）
+- Python 版（同一組 16 支函式，不依賴 PostgreSQL）：[github.com/bunko666-cloud/shanyang_python](https://github.com/bunko666-cloud/shanyang_python)（Release [v0.1.0](https://github.com/bunko666-cloud/shanyang_python/releases/tag/v0.1.0)）· [專文介紹](/posts/shanyang-python-tw-address-twd97-spatial/)
 - 配套小說：[第九部：合歡線上的兩張地圖](/novel/shanyang-mountain-dispatch/)
 - 台灣野生動物 PostgreSQL 擴充全系列總覽：[開源與作品](/projects/)
