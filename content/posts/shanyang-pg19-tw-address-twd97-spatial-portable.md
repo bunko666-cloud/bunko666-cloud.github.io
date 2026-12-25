@@ -119,7 +119,8 @@ ORDER BY dist_m;
 3. **PostgreSQL 判定 `NaN = NaN` 為真**：導致 `bbox_deg` 的 `NaN` 半徑未被一般數值比較擋下；可攜版改以文字判斷 `NaN` 與 `Infinity`。
 4. **度分秒方向字元 `S`**：秒記號原本誤把尾端南半球字元 `S` 吃掉，修正為與 Rust 相同不把 `S` 視為秒記號。
 5. **超出 `float8` 範圍的多邊形 JSON 數值**：多邊形含 `1e400` 時 Rust 在 `pgrx` 參數反序列化階段回報 `XX000`；可攜版先檢查數值溢位並回報相同 SQLSTATE。
-6. **浮點取模與保留字**：PostgreSQL 沒有 `float8 % float8` 運算子，`bearing_deg` 改以 `trunc` 實作 `fmod`；PL/pgSQL 區域變數避開保留字 `by`。
+6. **浮點取模**：PostgreSQL 沒有 `float8 % float8` 運算子，`bearing_deg` 改以 `trunc` 實作 `fmod`。
+7. **保留字**：PL/pgSQL 區域變數 `by` 是保留字，改名為 `byy`。
 
 修正完成後，最終三方對照結果如下：
 
@@ -140,4 +141,5 @@ ORDER BY dist_m;
 
 - Rust 原生版（PostgreSQL 19）：[github.com/bunko666-cloud/shanyang](https://github.com/bunko666-cloud/shanyang)（Release [v0.1.0](https://github.com/bunko666-cloud/shanyang/releases/tag/v0.1.0)）
 - 純 SQL / PL/pgSQL 可攜版（PostgreSQL 14–19 + `pg_tle`）：[github.com/bunko666-cloud/shanyang_portable](https://github.com/bunko666-cloud/shanyang_portable)（Release [v0.1.0](https://github.com/bunko666-cloud/shanyang_portable/releases/tag/v0.1.0)）
+- 配套小說：[第九部：合歡線上的兩張地圖](/novel/shanyang-mountain-dispatch/)
 - 台灣野生動物 PostgreSQL 擴充全系列總覽：[開源與作品](/projects/)
