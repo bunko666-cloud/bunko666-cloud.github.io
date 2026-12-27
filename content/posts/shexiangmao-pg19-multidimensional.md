@@ -4,12 +4,19 @@ date: 2026-12-27T21:45:00+08:00
 draft: false
 tags: ["PostgreSQL 19", "Rust", "pgrx", "多維度", "階層", "台灣麝香貓", "shexiangmao", "含笑"]
 categories: ["台灣野生動物系列"]
+cover:
+  image: "/images/shexiangmao/shexiangmao-hero.jpg"
+  alt: "台灣麝香貓 shexiangmao：PostgreSQL 19 多維度階層計算"
 description: "台灣野生動物系列第 34 號台灣麝香貓（shexiangmao 0.1.0），把維度、成員、父子階層、量值和事實放在 PostgreSQL 19 的表裡，用 view 和 SQL 函式做子成員、階層彙總和切片，並搭配含笑的直立柱狀圖。"
 ---
 
 台灣麝香貓（`shexiangmao`）0.1.0 是台灣野生動物 PostgreSQL 19 擴充系列的第 34 號。它在資料庫裡做多維度計算：維度、成員、父子階層、量值和事實放在表裡，對外用 view 和 SQL 函式讀取。
 
 這不是 Microsoft MDX，也不另做立方體伺服器。
+
+![台灣麝香貓 shexiangmao Logo](/images/shexiangmao/shexiangmao-logo.png)
+
+![台灣麝香貓 shexiangmao Hero](/images/shexiangmao/shexiangmao-hero.jpg)
 
 ## 和 SQL CUBE 的差別
 

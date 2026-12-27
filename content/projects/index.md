@@ -38,6 +38,10 @@ ShowToc: false
 
 ### #34 台灣麝香貓（`shexiangmao`）— PostgreSQL 19 多維度階層計算
 
+![台灣麝香貓 shexiangmao Logo](/images/shexiangmao/shexiangmao-logo.png)
+
+![台灣麝香貓 shexiangmao Hero](/images/shexiangmao/shexiangmao-hero.jpg)
+
 ![麝香貓深入範例的地區與時間柱狀圖](/images/shexiangmao/shexiangmao-region-time.png)
 
 - **GitHub**：[bunko666-cloud/shexiangmao](https://github.com/bunko666-cloud/shexiangmao)（[v0.1.0 Release](https://github.com/bunko666-cloud/shexiangmao/releases/tag/v0.1.0)）
