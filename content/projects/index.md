@@ -36,6 +36,16 @@ ShowToc: false
 
 ## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
 
+### #34 台灣麝香貓（`shexiangmao`）— PostgreSQL 19 多維度階層計算
+
+![麝香貓深入範例的地區與時間柱狀圖](/images/shexiangmao/shexiangmao-region-time.png)
+
+- **GitHub**：[bunko666-cloud/shexiangmao](https://github.com/bunko666-cloud/shexiangmao)（[v0.1.0 Release](https://github.com/bunko666-cloud/shexiangmao/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 34 號。維度、成員、父子階層、量值和事實放在表裡，用 view 和 SQL 函式做子成員、階層彙總和切片。不是 MDX，也不另做立方體伺服器。
+- **PostgreSQL 19.0 實測**：深入範例銷售額合計 785，數量合計 104。地區銷售額是台灣 785、北部 520、中部 95、南部 170。`shex_slice` 目前只對到成員本身，切北部是 0 筆。函式庫 416 KB，`ldd` 確認 0 OpenSSL。
+- **技術文章**：[台灣麝香貓 shexiangmao 0.1.0](/posts/shexiangmao-pg19-multidimensional/)
+- **小說**：[第三十六部：麝香貓的階層柱狀圖](/novel/shexiangmao-hierarchy-columns/)
+
 ### #33 台灣山羌（`shanqiang`）— PostgreSQL 19 純 Rust 已存模型評分擴充（模型入表 × 獨立 CLI）
 
 ![台灣山羌成長後的 Logo](/images/shanqiang/shanqiang-logo-growth.png)
