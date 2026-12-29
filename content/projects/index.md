@@ -38,6 +38,8 @@ ShowToc: false
 
 共用範例資料庫：[青嵐照明 qinglan-demo-company](https://github.com/bunko666-cloud/qinglan-demo-company)，虛構的 LED 燈具公司，讓寬尾鳳蝶、綠蠵龜、飛鼠、食蟹獴共用同一套資料。
 
+姊妹範例資料庫：[澄泉居家服務 chengquan-demo-company](https://github.com/bunko666-cloud/chengquan-demo-company)，虛構的到府服務公司，讓台灣藍鵲、赤腹松鼠、石虎、台灣黑熊共用同一套資料。
+
 ### #35 赤腹松鼠（`chifusongshu`）— PostgreSQL 19 每日對齊陣列、日期切片與 JSONB 直轉橫
 
 ![赤腹松鼠 chifusongshu Logo](/images/chifusongshu/chifusongshu-logo.png)
