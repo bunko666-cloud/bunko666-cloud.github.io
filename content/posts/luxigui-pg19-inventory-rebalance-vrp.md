@@ -65,7 +65,7 @@ mrp AS (
     '[{"parent":"EV-PACK","child":"MOD-CELL","qty":4},{"parent":"MOD-CELL","child":"CELL-LFP","qty":12}]'::jsonb,
     '[{"item":"EV-PACK","period":"2026-W52","qty":200}]'::jsonb,
     '[{"item":"EV-PACK","on_hand":40},{"item":"MOD-CELL","on_hand":100},{"item":"CELL-LFP","on_hand":800}]'::jsonb,
-    '[{"item":"EV-PACK","lead_time":1},{"item":"MOD-CELL","lead_time":1},{"item":"CELL-LFP","lead_time":1}]'::jsonb,
+    '[{"item":"EV-PACK","lead_time_periods":1},{"item":"MOD-CELL","lead_time_periods":1},{"item":"CELL-LFP","lead_time_periods":1}]'::jsonb,
     '[{"item":"EV-PACK","policy":"L4L"},{"item":"MOD-CELL","policy":"FOQ","fixed_qty":200}]'::jsonb,
     '{"periods":["2026-W49","2026-W50","2026-W51","2026-W52"]}'::jsonb
   ) AS res

@@ -36,6 +36,8 @@ ShowToc: false
 
 ## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
 
+共用範例資料庫：[青嵐照明 qinglan-demo-company](https://github.com/bunko666-cloud/qinglan-demo-company)，虛構的 LED 燈具公司，讓寬尾鳳蝶、綠蠵龜、飛鼠、食蟹獴共用同一套資料。
+
 ### #35 赤腹松鼠（`chifusongshu`）— PostgreSQL 19 每日對齊陣列、日期切片與 JSONB 直轉橫
 
 ![赤腹松鼠 chifusongshu Logo](/images/chifusongshu/chifusongshu-logo.png)
