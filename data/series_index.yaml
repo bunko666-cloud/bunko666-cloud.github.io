@@ -1,0 +1,7 @@
+# 首頁系列入口與閱讀順序索引。文章依 front matter 的 series 自動收錄。
+- series: "輕鬆技術文章"
+  path: /reading-order/light-tech/
+- series: "資料庫迷思破解"
+  path: /reading-order/database-myths/
+- series: "Babelfish × SQL Server 搬遷"
+  path: /reading-order/babelfish/

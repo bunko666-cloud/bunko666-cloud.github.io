@@ -1,0 +1,25 @@
+{{- with site.Params.homeInfoParams }}
+<article class="first-entry home-info">
+    <header class="entry-header">
+        <h1>{{ .Title | markdownify }}</h1>
+    </header>
+    <div class="entry-content md-content">
+        {{ $opts := dict "display" "block" }}
+        {{ .Content | $.Page.RenderString $opts }}
+    </div>
+    <footer class="entry-footer">
+        {{ partial "social_icons.html" (dict "align" site.Params.homeInfoParams.AlignSocialIconsTo) }}
+    </footer>
+</article>
+{{- end -}}
+
+{{- if .IsHome }}
+<nav class="series-home-grid" aria-label="系列閱讀順序">
+  {{- range hugo.Data.series_index }}
+  <a class="series-home-card" href="{{ .path | relURL }}">
+    <span class="series-home-title">{{ .series }}</span>
+    <span class="series-home-action">依閱讀順序查看 →</span>
+  </a>
+  {{- end }}
+</nav>
+{{- end }}
