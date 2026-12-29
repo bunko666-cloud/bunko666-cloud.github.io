@@ -1,16 +1,17 @@
 ---
-title: "赤腹松鼠 chifusongshu 0.1.0：把每日明細對齊成陣列，在 PostgreSQL 19 裡交給石虎與黑熊"
+title: "赤腹松鼠 chifusongshu 0.2.0：把每日明細對齊成陣列，在 PostgreSQL 19 裡交給石虎與黑熊"
 date: 2026-12-29T13:28:00+08:00
+lastmod: 2026-12-29T14:02:00+08:00
 draft: false
-tags: ["PostgreSQL 19", "Rust", "pgrx", "陣列", "直轉橫", "JSONB", "hstore", "赤腹松鼠", "chifusongshu", "石虎", "台灣黑熊"]
+tags: ["PostgreSQL 19", "Rust", "pgrx", "陣列", "直轉橫", "JSONB", "赤腹松鼠", "chifusongshu", "石虎", "台灣黑熊"]
 categories: ["台灣野生動物系列"]
 cover:
   image: "/images/chifusongshu/chifusongshu-hero.jpg"
   alt: "赤腹松鼠 chifusongshu：PostgreSQL 19 每日對齊陣列"
-description: "台灣野生動物系列第 35 號赤腹松鼠（chifusongshu 0.1.0），用一個聚合把每日明細整理成依日期對齊的陣列，再依日期切片、轉成 JSONB 或 hstore、產生直轉橫模板；統計交給石虎和台灣黑熊，全部在 PostgreSQL 19 裡完成。"
+description: "台灣野生動物系列第 35 號赤腹松鼠（chifusongshu 0.2.0），用一個聚合把每日明細整理成依日期對齊的陣列，再依日期切片、轉成 JSONB，配合 jsonb_populate_record 與 jsonb_populate_recordset 做直轉橫；統計交給石虎和台灣黑熊，全部在 PostgreSQL 19 裡完成。"
 ---
 
-赤腹松鼠（`chifusongshu`）0.1.0 是台灣野生動物 PostgreSQL 19 擴充系列的第 35 號。它把每天的明細整理成依日期對齊的陣列，也能依日期切出一段，或在陣列和以日期標籤為鍵的 JSONB、hstore 之間轉換。
+赤腹松鼠（`chifusongshu`）是台灣野生動物 PostgreSQL 19 擴充系列的第 35 號，目前版本 0.2.0。它把每天的明細整理成依日期對齊的陣列，也能依日期切出一段，或在陣列和以日期標籤為鍵的 JSONB 之間轉換。不需要其他擴充。
 
 ![赤腹松鼠 chifusongshu Logo](/images/chifusongshu/chifusongshu-logo.png)
 
@@ -18,7 +19,7 @@ description: "台灣野生動物系列第 35 號赤腹松鼠（chifusongshu 0.1.
 
 ## 為什麼要做這隻動物
 
-上午的[綜合演練二十七：門市每日銷售的直轉橫統計](/posts/pg-197-integrated-store-daily-sales-pivot/)，要把三家門市一週的銷售明細整理成每店一個陣列，再交給石虎計算，最後轉成 JSON 和 hstore 展開成每天一欄。
+[綜合演練二十七：門市每日銷售的直轉橫統計](/posts/pg-197-integrated-store-daily-sales-pivot/)要把三家門市一週的銷售明細整理成每店一個陣列，再交給石虎計算，最後依模板展開成每天一欄。
 
 那篇演練全部用內建 SQL 完成，可行，但有幾個地方每次都要重寫：
 
@@ -26,14 +27,15 @@ description: "台灣野生動物系列第 35 號赤腹松鼠（chifusongshu 0.1.
 - 同一天有兩筆要先 `GROUP BY` 加總。
 - 轉 JSON 時要用 `WITH ORDINALITY` 把位置換回日期，再用 `to_char` 組出鍵名；建立直轉橫模板時又要用 `format` 和 `string_agg` 組一次欄名。鍵名和欄名的規則寫在兩個地方，要自己保持一致。
 
-赤腹松鼠把這些固定的步驟做成函式。下面的 SQL 和結果都是在 PostgreSQL 19.0 私有叢集的拋棄式資料庫裡實際執行的。
+赤腹松鼠把這些固定的步驟做成函式。展開本身交給內建的 populate_record 這一族函式，所以 0.2.0 拿掉了 0.1.0 的 hstore 轉換：hstore 只是演練裡的其中一種技巧，用 `jsonb_populate_record`、`jsonb_populate_recordset` 就夠了。
+
+下面的 SQL 和結果都是在 PostgreSQL 19.0 私有叢集的拋棄式資料庫裡，用 0.2.0 實際執行的。
 
 ## 準備資料
 
 和綜合演練二十七相同：三家門市，20 筆明細。台北車站店 12 月 5 日有兩筆（1500 和 7500），台中公園店 12 月 2 日、高雄港口店 12 月 4 日沒有銷售。
 
 ```sql
-CREATE EXTENSION hstore;
 CREATE EXTENSION chifusongshu;
 CREATE EXTENSION shihu;
 CREATE EXTENSION heixiong;
@@ -236,18 +238,16 @@ ORDER BY store;
 (3 rows)
 ```
 
-## 轉成 JSONB 與 hstore
+## 轉成 JSONB
 
-綜合演練二十七的鍵是 `d1201`，所以 style 用 `'md'`。預設的 `'ymd'` 是 `d20261201`，跨年也不會重複。
+綜合演練二十七的鍵是 `d1201`，所以 style 用 `'md'`。預設的 `'ymd'` 是 `d20261201`，跨年也不會重複。numeric 的精度和小數位數原樣保留，NULL 是 JSON `null`。
 
 ```sql
 SELECT store, cfs_to_jsonb(daily, start_dt, 'md') AS doc
 FROM sp.weekly
 WHERE store='台中公園店';
 
-SELECT store, cfs_to_hstore(daily, start_dt, 'md') AS hs
-FROM sp.weekly
-WHERE store='高雄港口店';
+SELECT cfs_to_jsonb(ARRAY[1.50, NULL, 3]::numeric[], DATE '2026-12-01') AS doc;
 ```
 
 ```
@@ -256,17 +256,17 @@ WHERE store='高雄港口店';
  台中公園店 | {"d1201": 800, "d1202": 0, "d1203": 900, "d1204": 850, "d1205": 1000, "d1206": 950, "d1207": 900}
 (1 row)
 
-   store    |                                                         hs                                                         
-------------+--------------------------------------------------------------------------------------------------------------------
- 高雄港口店 | "d1201"=>"1500", "d1202"=>"1600", "d1203"=>"1400", "d1204"=>"0", "d1205"=>"1550", "d1206"=>"1500", "d1207"=>"1450"
+                          doc                           
+--------------------------------------------------------
+ {"d20261201": 1.50, "d20261202": null, "d20261203": 3}
 (1 row)
 ```
 
-標籤由 Rust 直接組成，不呼叫 `to_char`，不受 `lc_time`、`DateStyle` 影響。hstore 可以裝在任何 schema，赤腹松鼠不靠名稱尋找 hstore 的函式。
+標籤由 Rust 直接組成，不呼叫 `to_char`，不受 `lc_time`、`DateStyle` 影響。
 
 ## 直轉橫
 
-SQL 函式回傳的欄位在規劃查詢時就固定了，沒有函式能依資料決定欄數。所以做法和演練相同，分兩步：先產生建立模板的 SQL，再用內建的 `jsonb_populate_record` 展開。差別是欄名和 JSON 的鍵來自同一套標籤規則。
+SQL 函式回傳的欄位在規劃查詢時就固定了，沒有函式能依資料決定欄數。所以做法和演練相同，分兩步：先產生建立模板的 SQL，再用內建的 populate_record 函式展開。差別是欄名和 JSON 的鍵來自同一套標籤規則。
 
 ```sql
 SELECT cfs_pivot_ddl('json_report', 'store', 'text', DATE '2026-12-01', 7, 'md', 'integer') AS ddl;
@@ -279,7 +279,7 @@ SELECT cfs_pivot_ddl('json_report', 'store', 'text', DATE '2026-12-01', 7, 'md',
 (1 row)
 ```
 
-用 psql 的 `\gexec` 執行後展開：
+用 psql 的 `\gexec` 執行後，每家門市一個 JSON 物件，用 `jsonb_populate_record` 展開：
 
 ```sql
 SELECT cfs_pivot_ddl('json_report', 'store', 'text', DATE '2026-12-01', 7, 'md', 'integer')
@@ -301,22 +301,39 @@ SELECT 1
 (3 rows)
 ```
 
+也可以把整份報表聚合成一個 JSON 陣列，用 `jsonb_populate_recordset` 一次展開，結果相同：
+
+```sql
+SELECT r.*
+FROM (SELECT jsonb_agg(jsonb_build_object('store', store) || cfs_to_jsonb(daily, start_dt, 'md') ORDER BY store) AS docs
+      FROM sp.weekly) AS a,
+     jsonb_populate_recordset(NULL::json_report, a.docs) AS r;
+```
+
+```
+   store    | d1201 | d1202 | d1203 | d1204 | d1205 | d1206 | d1207 
+------------+-------+-------+-------+-------+-------+-------+-------
+ 台中公園店 |   800 |     0 |   900 |   850 |  1000 |   950 |   900
+ 台北車站店 |  1200 |  1300 |  1100 |  1400 |  9000 |  1200 |  1300
+ 高雄港口店 |  1500 |  1600 |  1400 |     0 |  1550 |  1500 |  1450
+(3 rows)
+```
+
 轉出去再轉回來，和原本的陣列相同：
 
 ```sql
 SELECT store,
-       cfs_from_jsonb(cfs_to_jsonb(daily, start_dt), start_dt, 7)::integer[] = daily AS jsonb_back,
-       cfs_from_hstore(cfs_to_hstore(daily, start_dt), start_dt, 7)::integer[] = daily AS hstore_back
+       cfs_from_jsonb(cfs_to_jsonb(daily, start_dt), start_dt, 7)::integer[] = daily AS jsonb_back
 FROM sp.weekly
 ORDER BY store;
 ```
 
 ```
-   store    | jsonb_back | hstore_back 
-------------+------------+-------------
- 台中公園店 | t          | t
- 台北車站店 | t          | t
- 高雄港口店 | t          | t
+   store    | jsonb_back 
+------------+------------
+ 台中公園店 | t
+ 台北車站店 | t
+ 高雄港口店 | t
 (3 rows)
 ```
 
@@ -390,10 +407,10 @@ QUERY PLAN
          ->  Sort (actual rows=40.00 loops=5)
                Sort Key: store
                Sort Method: quicksort  Memory: 269kB
-               Worker 0:  Sort Method: quicksort  Memory: 256kB
-               Worker 1:  Sort Method: quicksort  Memory: 257kB
-               Worker 2:  Sort Method: quicksort  Memory: 254kB
-               Worker 3:  Sort Method: quicksort  Memory: 253kB
+               Worker 0:  Sort Method: quicksort  Memory: 253kB
+               Worker 1:  Sort Method: quicksort  Memory: 215kB
+               Worker 2:  Sort Method: quicksort  Memory: 252kB
+               Worker 3:  Sort Method: quicksort  Memory: 257kB
                ->  Partial HashAggregate (actual rows=40.00 loops=5)
                      Group Key: store
                      Batches: 1  Memory Usage: 32kB
@@ -420,30 +437,50 @@ QUERY PLAN
 
 ## 函式
 
-8 個名稱、19 個簽章，T 是 `integer`、`bigint` 或 `numeric`：
+6 個名稱、15 個簽章，T 是 `integer`、`bigint` 或 `numeric`：
 
 | 函式 | 說明 |
 |---|---|
 | `cfs_align_agg(dt, val, start_dt, end_dt [, fill])` | 聚合，依日期對齊成陣列，同日加總，缺日補 NULL 或 fill |
 | `cfs_slice(vals, start_dt, from_dt, to_dt)` | 依日期區間切片 |
 | `cfs_labels(start_dt, n, style)` | 日期標籤 |
-| `cfs_to_jsonb`、`cfs_to_hstore` | 陣列轉成以日期標籤為鍵的 JSONB、hstore |
-| `cfs_from_jsonb`、`cfs_from_hstore` | 依日曆順序還原成 `numeric[]` |
+| `cfs_to_jsonb(vals, start_dt, style)` | 陣列轉成以日期標籤為鍵的 JSONB |
+| `cfs_from_jsonb(doc, start_dt, n, style, fill)` | 依日曆順序還原成 `numeric[]` |
 | `cfs_pivot_ddl(...)` | 產生直轉橫模板的 `CREATE TEMP TABLE` 文字 |
 
-一個陣列最多 36600 天；v0.1 只處理每日的 `date`。完整的行為和錯誤碼見 [README](https://github.com/bunko666-cloud/chifusongshu#readme)。
+安裝後的物件數（含 12 個聚合支援函式）與對其他擴充的相依：
+
+```sql
+SELECT extversion,
+       (SELECT count(*) FROM pg_depend d
+         WHERE d.refclassid = 'pg_extension'::regclass AND d.deptype = 'e' AND d.refobjid = e.oid) AS objects,
+       (SELECT count(*) FROM pg_depend d
+         WHERE d.classid = 'pg_extension'::regclass AND d.objid = e.oid AND d.refclassid = 'pg_extension'::regclass) AS requires
+FROM pg_extension AS e
+WHERE extname = 'chifusongshu';
+```
+
+```
+ extversion | objects | requires 
+------------+---------+----------
+ 0.2.0      |      27 |        0
+(1 row)
+```
+
+一個陣列最多 36600 天；目前只處理每日的 `date`。完整的行為和錯誤碼見 [README](https://github.com/bunko666-cloud/chifusongshu#readme)。
 
 ## 驗證與安裝
 
-- 功能回歸測試 11 個檔案全部通過：安裝接口、綜合演練二十七重現、補值、石虎、黑熊、切片、轉換來回（hstore 在其他 schema 並搬動後仍可用）、直轉橫模板、邊界與錯誤碼、平行聚合。
-- `chifusongshu.so` 本機建置 846,584 位元組，Release 附件（CI 建置）846,848 位元組；`ldd` 只連結 libc 和 libgcc_s，沒有 OpenSSL。
-- 純 Rust，pgrx 0.19.5，只支援 PostgreSQL 19，需要 contrib 的 hstore。
+- 功能回歸測試 11 個檔案全部通過：安裝接口、綜合演練二十七重現、補值、石虎、黑熊、切片、轉換來回與展開到 numeric 欄位、直轉橫（jsonb_populate_record 與 jsonb_populate_recordset）、邊界與錯誤碼、平行聚合。CI 另外用已發布的 0.1.0 套件測試升級到 0.2.0。
+- `chifusongshu.so`：Release 附件（CI 建置）783,080 位元組，本機建置 782,560 位元組；`ldd` 只連結 libc 和 libgcc_s，沒有 OpenSSL。
+- 純 Rust，pgrx 0.19.5，只支援 PostgreSQL 19。
 
 ```sql
-CREATE EXTENSION hstore;
 CREATE EXTENSION chifusongshu;
 ```
 
+從 0.1.0 升級：`ALTER EXTENSION chifusongshu UPDATE TO '0.2.0';`，注意事項見 README。
+
 - GitHub：[bunko666-cloud/chifusongshu](https://github.com/bunko666-cloud/chifusongshu)
-- Release：[v0.1.0](https://github.com/bunko666-cloud/chifusongshu/releases/tag/v0.1.0)
+- Release：[v0.2.0](https://github.com/bunko666-cloud/chifusongshu/releases/tag/v0.2.0)
 - 相關：[綜合演練二十七](/posts/pg-197-integrated-store-daily-sales-pivot/)、[石虎五分鐘小範例](/posts/shihu07-pg19-five-minute-mini-example/)、[台灣黑熊五分鐘小範例](/posts/heixiong07-pg19-five-minute-mini-example/)
