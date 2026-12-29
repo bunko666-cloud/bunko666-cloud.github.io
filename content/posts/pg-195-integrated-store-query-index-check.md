@@ -65,6 +65,8 @@ CREATE SCHEMA qx;
 CREATE SCHEMA
 ```
 
+老周說：「建立這次專用的 qx 結構描述。」
+
 ```
 CREATE TABLE qx.orders (
  id integer PRIMARY KEY,
@@ -76,7 +78,7 @@ CREATE TABLE qx.orders (
 );
 ```
 
-老周說：「建立這次專用的 qx 結構描述。」
+淑芬說：「每列是一筆門市訂單，金額單位是元。會員代碼由系統以大寫保存。」
 
 ```
 CREATE TABLE
@@ -94,20 +96,20 @@ SELECT n,
 FROM generate_series(1,150000) AS n;
 ```
 
-淑芬說：「產生五家門市從 9 月 1 日到 9 月 10 日的示範訂單，每天 15000 筆。」
+阿哲說：「產生五家門市從 9 月 1 日到 9 月 10 日的示範訂單，每天 15000 筆。」
 
 ```
 INSERT 0 150000
 ```
 
-阿哲說：「產生了 150000 筆訂單。」
+老周說：「產生了 150000 筆訂單。」
 
 ```
 CREATE INDEX orders_member_idx
  ON qx.orders(member_code);
 ```
 
-老周說：「建立原本用完整會員代碼查詢的索引。」
+淑芬說：「建立原本用完整會員代碼查詢的索引。」
 
 ```
 CREATE INDEX
@@ -118,7 +120,7 @@ CREATE INDEX orders_member_dup_idx
  ON qx.orders(member_code);
 ```
 
-淑芬說：「再建一個定義相同的索引，模擬日後重複建立索引的情況。」
+阿哲說：「再建一個定義相同的索引，模擬日後重複建立索引的情況。」
 
 ```
 CREATE INDEX
@@ -129,7 +131,7 @@ CREATE INDEX orders_day_idx
  ON qx.orders(sale_day);
 ```
 
-阿哲說：「建立按日期查詢的索引，營運人員查某一天全部門市的訂單時會用到。」
+老周說：「建立按日期查詢的索引，營運人員查某一天全部門市的訂單時會用到。」
 
 ```
 CREATE INDEX
@@ -139,7 +141,7 @@ CREATE INDEX
 COMMIT;
 ```
 
-老周說：「提交示範資料，讓接下來的 VACUUM 可以執行。」
+淑芬說：「提交示範資料，讓接下來的 VACUUM 可以執行。」
 
 ```
 COMMIT
@@ -149,7 +151,7 @@ COMMIT
 VACUUM (ANALYZE) qx.orders;
 ```
 
-淑芬說：「在交易之外執行 VACUUM 和 ANALYZE，更新可見性資訊與統計資料，讓後面的執行計畫有目前的資料可依據。」
+阿哲說：「在交易之外執行 VACUUM 和 ANALYZE，更新可見性資訊與統計資料，讓後面的執行計畫有目前的資料可依據。」
 
 ```
 VACUUM
@@ -167,7 +169,7 @@ ORDER BY id
 LIMIT 3;
 ```
 
-阿哲說：「客服輸入會員代碼時可能打成小寫，所以查詢會把代碼轉成小寫再比對。先看這位會員的前三筆訂單。」
+老周說：「客服輸入會員代碼時可能打成小寫，所以查詢會把代碼轉成小寫再比對。先看這位會員的前三筆訂單。」
 
 ```
   id   | store | member_code | amount 
@@ -178,6 +180,8 @@ LIMIT 3;
 (3 rows)
 ```
 
+淑芬說：「輸入小寫的 tea01234，也能找到會員 TEA01234 的訂單。」
+
 ```
 EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY ON)
 SELECT id,store,amount
@@ -185,7 +189,7 @@ FROM qx.orders
 WHERE lower(member_code)=lower('tea01234');
 ```
 
-老周說：「輸入小寫的 tea01234，也能找到會員 TEA01234 的訂單。」
+阿哲說：「查看目前的執行計畫。這裡隱藏估計成本和各步驟的個別時間，保留總執行時間。」
 
 ```
                     QUERY PLAN                     
@@ -199,12 +203,14 @@ WHERE lower(member_code)=lower('tea01234');
 (6 rows)
 ```
 
+老周說：「原本的會員索引存的是 member_code，沒有幫助到 lower(member_code) 的查詢。這次掃描整張表，排除了 149992 列，只找到 8 列，執行時間是 31.398 毫秒。」
+
 ```
 CREATE INDEX orders_member_lower_idx
  ON qx.orders(lower(member_code));
 ```
 
-淑芬說：「原本的會員索引存的是 member_code，沒有幫助到 lower(member_code) 的查詢。這次掃描整張表，排除了 149992 列，只找到 8 列，執行時間是 31.398 毫秒。」
+淑芬說：「替 lower(member_code) 建立運算式索引，讓索引和查詢使用相同的運算式。」
 
 ```
 CREATE INDEX
@@ -237,6 +243,8 @@ WHERE lower(member_code)=lower('tea01234');
 (12 rows)
 ```
 
+老周說：「改用 orders_member_lower_idx，仍找到 8 列。執行時間降到 0.098 毫秒，資料頁的存取次數也從 1547 次降到 11 次。」
+
 ## 第三階段：改善門市每日營業報表
 
 相關文章：[用 EXPLAIN ANALYZE 看查詢實際執行的時間](/posts/pg-94-explain-analyze/)、[用多欄索引配合多個條件](/posts/pg-71-multicolumn-index/)、[用 INCLUDE 把查詢要用的欄位放進索引](/posts/pg-54-covering-index/)
@@ -249,7 +257,7 @@ WHERE store='台中'
  AND sale_day=DATE '2026-09-05';
 ```
 
-老周說：「改用 orders_member_lower_idx，仍找到 8 列。執行時間降到 0.098 毫秒，資料頁的存取次數也從 1547 次降到 11 次。」
+淑芬說：「接著看台中店 9 月 5 日的營業報表，這句查詢只需要日期、門市和金額。」
 
 ```
                                   QUERY PLAN                                   
@@ -269,13 +277,15 @@ WHERE store='台中'
 (12 rows)
 ```
 
+阿哲說：「這次使用日期索引，讀到當天 15000 筆訂單，再排除其他門市的 12000 筆，留下台中店的 3000 筆，執行時間是 2.586 毫秒。」
+
 ```
 CREATE INDEX cover_idx
  ON qx.orders(store,sale_day)
  INCLUDE (amount);
 ```
 
-淑芬說：「這次使用日期索引，讀到當天 15000 筆訂單，再排除其他門市的 12000 筆，留下台中店的 3000 筆，執行時間是 2.586 毫秒。」
+老周說：「建立以門市和日期為搜尋鍵的索引，並用 INCLUDE 把金額放在索引中。」
 
 ```
 CREATE INDEX
@@ -289,7 +299,7 @@ WHERE store='台中'
  AND sale_day=DATE '2026-09-05';
 ```
 
-阿哲說：「再執行同一句日報查詢。」
+淑芬說：「再執行同一句日報查詢。」
 
 ```
                                     QUERY PLAN                                    
@@ -308,6 +318,8 @@ WHERE store='台中'
 (11 rows)
 ```
 
+阿哲說：「改成只掃描 cover_idx，沒有再到資料表讀取資料列，Heap Fetches 是 0。同樣取得 3000 筆，執行時間是 0.438 毫秒。這是各執行一次的結果，實際時間也會受到快取影響。」
+
 ```
 SELECT sum(amount) AS total,count(*) AS orders
 FROM qx.orders
@@ -315,7 +327,7 @@ WHERE store='台中'
  AND sale_day=DATE '2026-09-05';
 ```
 
-老周說：「改成只掃描 cover_idx，沒有再到資料表讀取資料列，Heap Fetches 是 0。同樣取得 3000 筆，執行時間是 0.438 毫秒。這是各執行一次的結果，實際時間也會受到快取影響。」
+老周說：「取得台中店 9 月 5 日的報表結果。」
 
 ```
  total  | orders 
@@ -323,6 +335,8 @@ WHERE store='台中'
  570000 |   3000
 (1 row)
 ```
+
+淑芬說：「台中店 9 月 5 日有 3000 筆訂單，總金額是 570000 元。」
 
 下面是實際在終端機跑過的畫面，第一部分是建立訂單，以及增加運算式索引和覆蓋索引前後的查詢。
 
@@ -339,7 +353,7 @@ WHERE member_code='TEA01234'
 ORDER BY id;
 ```
 
-淑芬說：「台中店 9 月 5 日有 3000 筆訂單，總金額是 570000 元。」
+阿哲說：「再用完整的大寫會員代碼查詢，模擬掃描會員條碼的情況。」
 
 ```
    id   | store | amount 
@@ -355,11 +369,13 @@ ORDER BY id;
 (8 rows)
 ```
 
+老周說：「完整代碼查到同一位會員的 8 筆訂單，所以支援完整代碼的索引還要保留。」
+
 ```
 SELECT pg_stat_force_next_flush();
 ```
 
-阿哲說：「完整代碼查到同一位會員的 8 筆訂單，所以支援完整代碼的索引還要保留。」
+淑芬說：「讓目前連線在下一次有機會時送出累積的統計資料。」
 
 ```
  pg_stat_force_next_flush 
@@ -376,7 +392,7 @@ WHERE schemaname='qx'
 ORDER BY indexrelname;
 ```
 
-老周說：「查看各索引被掃描的次數和占用的位元組數。」
+阿哲說：「查看各索引被掃描的次數和占用的位元組數。」
 
 ```
       indexrelname       | idx_scan |  bytes  
@@ -390,6 +406,8 @@ ORDER BY indexrelname;
 (6 rows)
 ```
 
+老周說：「cover_idx 使用了 2 次，占用 4759552 位元組，是這裡最大的索引。新增索引能改善查詢，但也會占用空間，寫入資料時還要維護索引。只有 orders_member_idx 的 idx_scan 是 0。」
+
 ```
 SELECT indexname,
  regexp_replace(indexdef,'^.* USING ','')
@@ -399,7 +417,7 @@ WHERE schemaname='qx'
 ORDER BY indexname;
 ```
 
-淑芬說：「cover_idx 使用了 2 次，占用 4759552 位元組，是這裡最大的索引。新增索引能改善查詢，但也會占用空間，寫入資料時還要維護索引。只有 orders_member_idx 的 idx_scan 是 0。」
+淑芬說：「查看各索引的定義，確認哪些索引的內容重複。」
 
 ```
         indexname        |                definition                
@@ -413,6 +431,8 @@ ORDER BY indexname;
 (6 rows)
 ```
 
+阿哲說：「orders_member_idx 和 orders_member_dup_idx 都是 member_code 上的一般索引。這次完整代碼查詢使用了後者，另一個雖然沒有被使用，保留其中一個就夠了。」
+
 ```
 SELECT indexrelname,indisprimary,indisunique
 FROM pg_stat_user_indexes AS s
@@ -422,7 +442,7 @@ WHERE s.schemaname='qx' AND s.idx_scan=0
 ORDER BY indexrelname;
 ```
 
-阿哲說：「orders_member_idx 和 orders_member_dup_idx 都是 member_code 上的一般索引。這次完整代碼查詢使用了後者，另一個雖然沒有被使用，保留其中一個就夠了。」
+老周說：「刪除前再確認未使用的索引，是不是主鍵或唯一索引。」
 
 ```
    indexrelname    | indisprimary | indisunique 
@@ -430,6 +450,8 @@ ORDER BY indexrelname;
  orders_member_idx | f            | f
 (1 row)
 ```
+
+淑芬說：「orders_member_idx 不是主鍵，也不是唯一索引。正式環境要觀察一段能代表平常工作的期間，例如包含月底結帳的完整週期，再判斷 idx_scan 為 0 的索引是否可以刪除。」
 
 ## 第五階段：移除重複索引並再次查詢
 
@@ -440,7 +462,7 @@ SELECT pg_indexes_size('qx.orders')
  AS index_bytes_before;
 ```
 
-老周說：「orders_member_idx 不是主鍵，也不是唯一索引。正式環境要觀察一段能代表平常工作的期間，例如包含月底結帳的完整週期，再判斷 idx_scan 為 0 的索引是否可以刪除。」
+阿哲說：「記錄清理前所有索引占用的空間。」
 
 ```
  index_bytes_before 
@@ -453,7 +475,7 @@ SELECT pg_indexes_size('qx.orders')
 DROP INDEX qx.orders_member_idx;
 ```
 
-淑芬說：「刪除使用次數為 0 的 orders_member_idx。它和 orders_member_dup_idx 的定義完全相同，刪除後仍保留一份會員代碼索引。」
+老周說：「刪除使用次數為 0 的 orders_member_idx。它和 orders_member_dup_idx 的定義完全相同，刪除後仍保留一份會員代碼索引。」
 
 ```
 DROP INDEX
@@ -464,7 +486,7 @@ SELECT pg_indexes_size('qx.orders')
  AS index_bytes_after;
 ```
 
-阿哲說：「查看清理後所有索引占用的空間。」
+淑芬說：「查看清理後所有索引占用的空間。」
 
 ```
  index_bytes_after 
@@ -473,6 +495,8 @@ SELECT pg_indexes_size('qx.orders')
 (1 row)
 ```
 
+阿哲說：「全部索引從 14393344 位元組降到 12664832 位元組，減少了 1728512 位元組。」
+
 ```
 EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY ON)
 SELECT id,store,amount
@@ -480,7 +504,7 @@ FROM qx.orders
 WHERE lower(member_code)=lower('tea01234');
 ```
 
-老周說：「全部索引從 14393344 位元組降到 12664832 位元組，減少了 1728512 位元組。」
+老周說：「刪除後再執行會員查詢，確認運算式索引仍在使用。」
 
 ```
                                   QUERY PLAN                                   
@@ -500,6 +524,8 @@ WHERE lower(member_code)=lower('tea01234');
 (12 rows)
 ```
 
+淑芬說：「刪除後，不分大小寫的會員查詢仍使用 orders_member_lower_idx，找到 8 列，執行時間是 0.069 毫秒。」
+
 ```
 EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY ON)
 SELECT id,store,amount
@@ -507,7 +533,7 @@ FROM qx.orders
 WHERE member_code='TEA01234';
 ```
 
-淑芬說：「刪除後，不分大小寫的會員查詢仍使用 orders_member_lower_idx，找到 8 列，執行時間是 0.069 毫秒。」
+阿哲說：「再執行完整會員代碼的查詢，確認保留下來的索引能繼續處理。」
 
 ```
                                  QUERY PLAN                                  
@@ -525,6 +551,8 @@ WHERE member_code='TEA01234';
 (10 rows)
 ```
 
+老周說：「完整會員代碼的查詢使用保留下來的 orders_member_dup_idx，也找到 8 列。」
+
 ## 第六階段：移除示範資料並確認原有資料
 
 相關文章：[綜合演練十八：配送訂單分派](/posts/pg-188-integrated-delivery-dispatch/)
@@ -533,18 +561,20 @@ WHERE member_code='TEA01234';
 DROP SCHEMA qx CASCADE;
 ```
 
-阿哲說：「完整會員代碼的查詢使用保留下來的 orders_member_dup_idx，也找到 8 列。」
+淑芬說：「演練結束，刪除這次提交過的示範結構描述和其中的資料。」
 
 ```
 NOTICE:  drop cascades to table qx.orders
 DROP SCHEMA
 ```
 
+阿哲說：「qx 和其中的訂單表都已刪除。」
+
 ```
 SELECT to_regnamespace('qx') IS NULL AS demo_removed;
 ```
 
-老周說：「qx 和其中的訂單表都已刪除。」
+老周說：「確認示範用的結構描述。」
 
 ```
  demo_removed 
