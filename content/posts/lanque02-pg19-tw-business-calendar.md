@@ -31,7 +31,7 @@ SELECT
     lanque_add_business_days('2025-01-24', 1, cal.h, cal.m) AS after_cny,
     -- 2025/02/07 (週五) 加 1 個營業日 -> 落在 2025-02-08 (週六補班日!)
     lanque_add_business_days('2025-02-07', 1, cal.h, cal.m) AS hits_makeup_sat,
-    -- 2025/01/24 到 2025/02/10 的營業日數 (半開區間 (d1, d2])
+    -- 2025/01/24 到 2025/02/10 的營業日數 (閉區間 [d1, d2]，起訖兩天都算)
     lanque_business_days_between('2025-01-24', '2025-02-10', cal.h, cal.m) AS biz_days,
     -- 2025 年 2 月最後一個營業日 (2/28 和平紀念日，所以是 2/27)
     lanque_month_end_business_day(2025, 2, cal.h, cal.m) AS feb_month_end
@@ -40,9 +40,9 @@ FROM cal;
 
 ## 為什麼能比 `generate_series` 快 46.22×？
 
-純 SQL 寫 `lanque_business_days_between(d1, d2, h, m)` 時，必須對每一列 `generate_series(d1 + 1, d2, '1 day')` 展開成數十到數百列再逐列比對陣列。`lanque` 則在 Rust 裡直接用整數除法算掉所有完整週數：
+純 SQL 寫 `lanque_business_days_between(d1, d2, h, m)` 時，必須對每一列 `generate_series(d1, d2, '1 day')` 展開成數十到數百列再逐列比對陣列。`lanque` 則在 Rust 裡直接用整數除法算掉所有完整週數：
 
-- 任意兩個 PostgreSQL `DATE`（內部就是自 `2000-01-01` 起的 `i32` 天數）之間，總天數 `span = d2 - d1`。
+- 任意兩個 PostgreSQL `DATE`（內部就是自 `2000-01-01` 起的 `i32` 天數）之間，總天數 `span = d2 - d1 + 1`（起訖兩天都算）。
 - 完整週數 `full_weeks = span / 7` 直接貢獻 `full_weeks × 5` 個平日，剩下最多 6 天直接用模運算計算，完全不需要逐日迴圈。
 - 假日與補班日則放入堆疊緩衝區 `DateBuf`（最多 64 筆零堆積配置，超過才回退 `Vec`），再依排序後的陣列一次掃描扣掉落在區間內的平日假日、加上落在區間內的週末補班日。
 
