@@ -1,10 +1,11 @@
 ---
-title: "綠蠵龜 luxigui 0.1.0：在 PostgreSQL 19 記憶體內完成安全庫存、多倉調撥與台灣多站 CVRP 路徑規劃，四擴充單一 SQL CTE 打通供應鏈成本與碳排閉環"
+title: "綠蠵龜 luxigui 0.2.0：在 PostgreSQL 19 記憶體內完成安全庫存、多倉調撥與台灣多站 CVRP 路徑規劃，四擴充單一 SQL CTE 打通供應鏈成本與碳排閉環"
 date: 2026-12-22T09:15:00+08:00
+lastmod: 2026-12-29T20:40:00+08:00
 draft: false
 tags: ["PostgreSQL 19", "Rust", "pgrx", "庫存優化", "VRP", "供應鏈", "綠蠵龜", "luxigui", "寬尾鳳蝶", "台灣紫斑蝶", "黃喉貂"]
 categories: ["台灣野生動物系列"]
-description: "台灣野生動物系列第 25 號純 Rust 擴充套件綠蠵龜（luxigui 0.1.0），以 15 支全數 IMMUTABLE + PARALLEL SAFE + STRICT 的 lxg_* 純函式與 i128 定點守恆引擎，在 PostgreSQL 19 記憶體內完成安全庫存與 ROP、Wilson EOQ、ABC/XYZ 九格矩陣、FIFO/FEFO 庫齡、最低成本多倉調撥、Clarke-Wright + 2-opt 台灣多站 CVRP 配送路徑（直出 ISO 14083 載重延噸公里）與長鞭效應壓力測試。"
+description: "台灣野生動物系列第 25 號純 Rust 擴充套件綠蠵龜（luxigui 0.2.0），以 15 支全數 IMMUTABLE + PARALLEL SAFE + STRICT 的 lxg_* 純函式與 i128 定點守恆引擎，在 PostgreSQL 19 記憶體內完成安全庫存與 ROP、Wilson EOQ、ABC/XYZ 九格矩陣、FIFO/FEFO 庫齡、最低成本多倉調撥、Clarke-Wright + 2-opt 台灣多站 CVRP 配送路徑（直出 ISO 14083 載重延噸公里）與長鞭效應壓力測試。"
 cover:
   image: "/images/luxigui/luxigui-hero.jpg"
   alt: "綠蠵龜 luxigui：PostgreSQL 19 純 Rust 庫存優化、多倉調撥與 CVRP 配送路徑引擎"
@@ -12,7 +13,7 @@ cover:
 
 在謙哥帶領下完成第 23 號**寬尾鳳蝶（`kuanwei`）**多階 BOM 與分期 MRP，以及第 24 號**台灣紫斑蝶（`zibandie`）**ESG 碳盤查與 EU CBAM 聯算之後，製造業與配銷業現場還差最後一塊關鍵拼圖：**貨做出來之後，安全庫存要留多少、各區域倉庫怎麼最低成本調撥、貨車怎麼排台灣多站配送路線，以及每一趟車的實際載重延噸公里如何無縫回灌 Scope 3 碳排與損益表**。
 
-傳統做法往往把 MRP 留在 ERP、安全庫存交給 Excel、多倉調撥靠人工經驗、配送路徑外包給昂貴的雲端派車 API，最後運費與 Scope 3 碳排永遠對不起來。**綠蠵龜（`luxigui`）0.1.0** 是台灣野生動物 PostgreSQL 19 擴充套件家族的第 25 號成員（累計 25 隻台灣野生動物、611 支函式），取名自跨海精準導航的小琉球與澎湖綠蠵龜，將整套庫存優化、多倉調撥與有容量限制車輛路徑問題（CVRP）收斂成 15 支純 Rust 記憶體內函式：
+傳統做法往往把 MRP 留在 ERP、安全庫存交給 Excel、多倉調撥靠人工經驗、配送路徑外包給昂貴的雲端派車 API，最後運費與 Scope 3 碳排永遠對不起來。**綠蠵龜（`luxigui`）0.2.0** 是台灣野生動物 PostgreSQL 19 擴充套件家族的第 25 號成員（累計 25 隻台灣野生動物、611 支函式），取名自跨海精準導航的小琉球與澎湖綠蠵龜，將整套庫存優化、多倉調撥與有容量限制車輛路徑問題（CVRP）收斂成 15 支純 Rust 記憶體內函式：
 
 - **`luxigui-core`**：核心數值與守恆邏輯採 `i128` 六位小數定點算術（`SCALE = 1,000,000`，half-up 進位），搭配 Acklam 高精度逆常態分位數、確定性最低成本跨倉調撥、最大餘數法（Largest-Remainder）缺貨比例分攤，以及 Clarke-Wright Savings 加 2-opt 路徑優化。
 - **`luxigui-pg`**（`pgrx 0.19.5`，`luxigui.so` 4.0 MiB）：導出 15 支全數 `IMMUTABLE + PARALLEL SAFE + STRICT` 的 `lxg_*` 純函式；非法 JSON、負需求、超界服務水準、單站超載或超里程等異常一律拋出標準 SQLSTATE `22023`。
@@ -38,7 +39,7 @@ cover:
 | 12 | CVRP 路徑與裝載 | `lxg_bin_pack_3d_weight(items jsonb, max_weight_kg, max_volume_l) → jsonb` | First-Fit Decreasing 重量與容積雙重限制棧板／貨車裝載規劃與雙維利用率 |
 | 13 | 供應鏈壓力測試 | `lxg_bullwhip_index(demand_series jsonb, order_series jsonb) → jsonb` | 長鞭效應變異放大倍率 `Var(orders) / Var(demand)`、CV 比值與風險分級 |
 | 14 | 供應鏈壓力測試 | `lxg_supply_risk_score(suppliers jsonb) → jsonb` | 供應商採購集中度 HHI、單一來源警戒、加權 OTIF 達交率、交期波動與 0 至 100 綜合風險分數 |
-| 15 | 版本識別 | `lxg_version() → text` | 回傳 `luxigui 0.1.0` |
+| 15 | 版本識別 | `lxg_version() → text` | 回傳 `luxigui 0.2.0` |
 
 ## PostgreSQL 19.0 平行查詢實測效能
 
@@ -129,5 +130,6 @@ FROM mrp, ss, rebal, vrp, carbon, bridge;
 ## 專案資源與下載
 
 - **GitHub 原始碼**：[bunko666-cloud/luxigui](https://github.com/bunko666-cloud/luxigui)
-- **v0.1.0 預編譯版本（PG 19 擴充 + 獨立 CLI）**：[GitHub Release v0.1.0](https://github.com/bunko666-cloud/luxigui/releases/tag/v0.1.0)
+- **0.2.0 變更**：0.2.0 起，JSON 參數裡出現不認得的鍵會以 SQLSTATE 22023 報錯，訊息指出鍵名和可用的鍵；0.1.0 會默默忽略。從 0.1.0 升級：先換上 0.2.0 的檔案，再執行 ALTER EXTENSION luxigui UPDATE TO '0.2.0';（沒有 SQL 物件變更）。
+- **v0.2.0 預編譯版本（PG 19 擴充 + 獨立 CLI）**：[GitHub Release v0.2.0](https://github.com/bunko666-cloud/luxigui/releases/tag/v0.2.0)
 - **完整開源家族總覽**：[開源與作品（25 隻台灣野生動物 PG 19 擴充 + 2 款台灣花卉）](/projects/)

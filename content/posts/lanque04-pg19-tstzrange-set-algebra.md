@@ -14,8 +14,8 @@ cover:
 `lanque` 提供 5 個直接吃 `tstzrange[]` 的純 Rust 掃描線函式，一行 SQL 就能表達完整意圖：
 
 - `lanque_range_merge(ranges)`：把重疊或相鄰區間合併為排序且互斥的 `[lower, upper)` 陣列。
-- `lanque_range_subtract(base_ranges, sub_ranges)`：計算差集 `A \ B`（例如「排班時間扣掉停機維護」）。
-- `lanque_range_gaps(ranges, bound_start, bound_end)`：找出目標視窗 `[bound_start, bound_end)` 內未被覆蓋的空窗。
+- `lanque_range_subtract(base, cuts)`：從一個 `tstzrange` 扣掉一組 `tstzrange[]`，得到差集 `base \ cuts`（例如「排班時間扣掉停機維護」）。
+- `lanque_range_gaps(ranges, bounds)`：找出目標視窗 `bounds`（一個 `tstzrange`）內未被覆蓋的空窗。
 - `lanque_range_total_seconds(ranges)`：計算聯集總秒數（自動去重，重疊區間不重複計費）。
 - `lanque_range_overlap_seconds(a, b)`：以雙指標 `O(n + m)` 算出兩組時間區間的交集總秒數。
 
@@ -37,11 +37,11 @@ SELECT
     -- 合併重疊排班 -> {[08:00, 17:00)}
     lanque_range_merge(shifts) AS merged_shifts,
     -- 扣掉維護時段 -> {[08:00, 12:00), [13:00, 15:30), [16:00, 17:00)}
-    lanque_range_subtract(shifts, maint) AS net_shifts,
+    lanque_range_subtract((lanque_range_merge(shifts))[1], maint) AS net_shifts,
     -- 淨運作秒數 = 7.5 小時 = 27000 秒
-    lanque_range_total_seconds(lanque_range_subtract(shifts, maint)) AS net_seconds,
+    lanque_range_total_seconds(lanque_range_subtract((lanque_range_merge(shifts))[1], maint)) AS net_seconds,
     -- 在 06:00-20:00 視窗內哪些時段沒排班？
-    lanque_range_gaps(shifts, '2025-03-01 06:00+08', '2025-03-01 20:00+08') AS uncovered_gaps,
+    lanque_range_gaps(shifts, tstzrange('2025-03-01 06:00+08', '2025-03-01 20:00+08')) AS uncovered_gaps,
     -- 排班與維護重疊幾秒？ = 5400 秒 (1.5 小時)
     lanque_range_overlap_seconds(shifts, maint) AS maint_impact_seconds
 FROM data;

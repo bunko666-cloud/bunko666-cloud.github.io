@@ -1,10 +1,11 @@
 ---
-title: "寬尾鳳蝶 kuanwei 0.1.0：在 PostgreSQL 19 記憶體內完成多階 BOM 展算、四桶標準成本滾算、分期 MRP 淨需求與三擴充財會直連"
+title: "寬尾鳳蝶 kuanwei 0.2.0：在 PostgreSQL 19 記憶體內完成多階 BOM 展算、四桶標準成本滾算、分期 MRP 淨需求與三擴充財會直連"
 date: 2026-12-22T07:10:00+08:00
+lastmod: 2026-12-29T20:40:00+08:00
 draft: false
 tags: ["PostgreSQL 19", "Rust", "pgrx", "BOM", "標準成本滾算", "MRP", "製造業", "寬尾鳳蝶", "kuanwei", "黃喉貂", "水獺"]
 categories: ["台灣野生動物系列"]
-description: "台灣野生動物系列第 23 號純 Rust 擴充套件寬尾鳳蝶（kuanwei 0.1.0），以 100% i128 定點引擎與 14 支 IMMUTABLE + PARALLEL SAFE 的 kw_* 純函式，在 PostgreSQL 19 記憶體內完成多階 BOM 展算、四桶標準成本滾算、分期 MRP 與 RCCP 瓶頸檢核、製造差異拆解，並在單一 SQL CTE 內無縫串接第 18 號黃喉貂（PVM 差異橋接）與第 19 號水獺（集團未實現毛利沖銷）。"
+description: "台灣野生動物系列第 23 號純 Rust 擴充套件寬尾鳳蝶（kuanwei 0.2.0），以 100% i128 定點引擎與 14 支 IMMUTABLE + PARALLEL SAFE 的 kw_* 純函式，在 PostgreSQL 19 記憶體內完成多階 BOM 展算、四桶標準成本滾算、分期 MRP 與 RCCP 瓶頸檢核、製造差異拆解，並在單一 SQL CTE 內無縫串接第 18 號黃喉貂（PVM 差異橋接）與第 19 號水獺（集團未實現毛利沖銷）。"
 cover:
   image: "/images/kuanwei-hero.jpg"
   alt: "寬尾鳳蝶 kuanwei：PostgreSQL 19 純 Rust 多階 BOM 展算、標準成本滾算與分期 MRP 引擎"
@@ -14,7 +15,7 @@ cover:
 
 傳統做法往往寫成數百行遞迴 `WITH RECURSIVE` 搭配應用層浮點迴圈，或是把整張料表搬出資料庫交給外部排程伺服器算完再寫回。這不僅在 5 萬筆料號規模下產生龐大的 I/O 與序列化開銷，更常因為 IEEE-754 雙精度浮點數在四層、五層 BOM 的損耗與單價連乘中累積尾差，導致月底財務對帳時出現「差異分項加總不等於總差異」的幽靈分差。
 
-**寬尾鳳蝶（`kuanwei`）0.1.0** 是台灣野生動物 PostgreSQL 19 擴充套件家族的第 23 號成員（台灣國寶級特有蝶類 *Papilio maraho*，象徵多階 BOM 如蝶翼層層展開的精密結構）。我們延續全系列「純函式、讓運算直接貼近 PostgreSQL 記憶體裡的資料執行」的核心設計，以三層純 Rust 工作區封裝：
+**寬尾鳳蝶（`kuanwei`）0.2.0** 是台灣野生動物 PostgreSQL 19 擴充套件家族的第 23 號成員（台灣國寶級特有蝶類 *Papilio maraho*，象徵多階 BOM 如蝶翼層層展開的精密結構）。我們延續全系列「純函式、讓運算直接貼近 PostgreSQL 記憶體裡的資料執行」的核心設計，以三層純 Rust 工作區封裝：
 
 - **`kuanwei-core`**：100% 採用 `i128` 定點精確運算（`SCALE = 1_000_000`，6 位小數明確 Half-Up 進位），多階展算、良率損耗與成本滾算零浮點誤差。
 - **`kuanwei-pg`**（`pgrx 0.19.5`，`kuanwei.so` 4.1 MiB）：導出 14 支全數 `IMMUTABLE + PARALLEL SAFE + STRICT` 的 `kw_*` 純函式，非法參數（循環 BOM、負數量、無效良率 `≥ 1.0`、非法日期或 JSON）一律回傳標準 SQLSTATE `22023`。
@@ -34,7 +35,7 @@ cover:
 
 | 編號 | 函式簽章 | 核心能力 |
 |---:|---|---|
-| 1 | `kw_version() → text` | 回傳擴充版本號（`0.1.0`） |
+| 1 | `kw_version() → text` | 回傳擴充版本號（`0.2.0`） |
 | 2 | `kw_validate_bom(bom jsonb) → jsonb` | DFS 偵測循環引用並回傳完整環路（如 `["A","B","C","A"]`）、重複邊、負數量與非法日期／損耗 |
 | 3 | `kw_low_level_codes(bom jsonb) → jsonb` | Kahn 拓撲排序計算 MRP 必備低階碼（`0` 為終端成品，`max(parent + 1)`） |
 | 4 | `kw_explode(bom, root, qty, as_of, opts) → jsonb` | 縮排式多階 BOM 展算，支援生效／失效日（`eff_from` / `eff_to`）、`additive`（`q × (1 + s)`）與 `yield`（`q ÷ (1 - s)`）損耗口徑、虛擬件（`is_phantom`）穿透 |
@@ -159,5 +160,6 @@ FROM hhd_bridge;
 ## 專案與發行連結
 
 - **GitHub 原始碼**：[bunko666-cloud/kuanwei](https://github.com/bunko666-cloud/kuanwei)
-- **v0.1.0 Release（PG 19 Linux x86_64 擴充包與獨立 CLI）**：[bunko666-cloud/kuanwei v0.1.0](https://github.com/bunko666-cloud/kuanwei/releases/tag/v0.1.0)
+- **0.2.0 變更**：0.2.0 起，JSON 參數（含 opts）裡出現不認得的鍵會以 SQLSTATE 22023 報錯，訊息指出鍵名和可用的鍵；0.1.0 會默默忽略。從 0.1.0 升級：先換上 0.2.0 的檔案，再執行 ALTER EXTENSION kuanwei UPDATE TO '0.2.0';（沒有 SQL 物件變更）。
+- **v0.2.0 Release（PG 19 Linux x86_64 擴充包與獨立 CLI）**：[bunko666-cloud/kuanwei v0.2.0](https://github.com/bunko666-cloud/kuanwei/releases/tag/v0.2.0)
 - **授權條款**：Apache License, Version 2.0

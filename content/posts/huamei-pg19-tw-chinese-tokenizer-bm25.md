@@ -39,7 +39,7 @@ PostgreSQL 內建的 `tsvector` 與 GIN 倒排索引對英文與歐陸語系表�
 | 正規化 | `huamei_s2tw(text)` | 簡體與大陸詞彙轉台灣正體慣用語 |
 | 正規化 | `huamei_is_stopword(text)` | 判斷繁中／英文停用詞 |
 | 分詞 | `huamei_tokenize(text, opts)` | DAG 分詞（支援 `accurate`、`search`、`full`、`custom_dict`） |
-| 分詞 | `huamei_tokenize_json(text, opts)` | 回傳含字元起訖偏移量與詞類的 JSON |
+| 分詞 | `huamei_tokenize_positions(text, opts)` | 回傳含字元起訖偏移量與詞類的 JSON |
 | 分詞 | `huamei_index_text(text, opts)` | 空白分隔詞元字串 |
 | GIN 橋接 | `huamei_to_tsvector(text, opts)` | 產生帶位置資訊的原生 `tsvector` |
 | GIN 橋接 | `huamei_to_tsvector_weighted(text, weight, opts)` | 產生帶權重（`A`/`B`/`C`/`D`）的 `tsvector` |
@@ -55,7 +55,7 @@ PostgreSQL 內建的 `tsvector` 與 GIN 倒排索引對英文與歐陸語系表�
 | 分析 | `huamei_term_freq(text, opts)` | 詞頻統計 JSON |
 | 分析 | `huamei_keywords(text, top_k, opts)` | Top-K 關鍵詞擷取 |
 | 分析 | `huamei_similarity(text_a, text_b, opts)` | 分詞餘弦相似度 |
-| 版本 | `huamei_version()` | 擴充版本資訊 |
+| 版本 | `SELECT extversion FROM pg_extension WHERE extname = 'huamei'` | 擴充版本（沒有版本函式） |
 
 ## SQL 實戰範例
 

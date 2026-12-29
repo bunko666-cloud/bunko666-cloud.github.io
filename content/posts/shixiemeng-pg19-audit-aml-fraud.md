@@ -1,16 +1,17 @@
 ---
-title: "台灣食蟹獴 shixiemeng 0.1.0：第 32 號台灣野生動物擴充，在 PostgreSQL 19 記憶體內完成內部稽核、反洗錢規則閘門與企業舞弊偵測引擎"
+title: "台灣食蟹獴 shixiemeng 0.2.0：第 32 號台灣野生動物擴充，在 PostgreSQL 19 記憶體內完成內部稽核、反洗錢規則閘門與企業舞弊偵測引擎"
 date: 2026-12-22T15:20:00+08:00
+lastmod: 2026-12-29T20:40:00+08:00
 draft: false
 tags: ["PostgreSQL 19", "Rust", "pgrx", "內部稽核", "反洗錢", "AML", "舞弊偵測", "Benford", "台灣食蟹獴", "shixiemeng", "台灣飛鼠", "台灣藍腹鷴", "台灣狐蝠"]
 categories: ["台灣野生動物系列"]
-description: "台灣野生動物系列第 32 號純 Rust 擴充套件台灣食蟹獴（shixiemeng 0.1.0），以 15 支全數 IMMUTABLE + PARALLEL SAFE + STRICT 的 sxm_* 純函式與整數分（cents）守恆運算，在 PostgreSQL 19 記憶體內直接執行班佛定律一二位數檢定、重複付款與拆單規避簽核偵測、發票連號斷層掃描、整數與貼近門檻異常、外顯行事曆非上班過帳、關係人循環交易、供應商與員工帳戶撞庫、異常會計分錄、付款暴衝流速、決定性 AML 規則閘門、可解釋綜合舞弊風險評分與決定性稽核抽樣。"
+description: "台灣野生動物系列第 32 號純 Rust 擴充套件台灣食蟹獴（shixiemeng 0.2.0），以 15 支全數 IMMUTABLE + PARALLEL SAFE + STRICT 的 sxm_* 純函式與整數分（cents）守恆運算，在 PostgreSQL 19 記憶體內直接執行班佛定律一二位數檢定、重複付款與拆單規避簽核偵測、發票連號斷層掃描、整數與貼近門檻異常、外顯行事曆非上班過帳、關係人循環交易、供應商與員工帳戶撞庫、異常會計分錄、付款暴衝流速、決定性 AML 規則閘門、可解釋綜合舞弊風險評分與決定性稽核抽樣。"
 cover:
   image: "/images/shixiemeng/shixiemeng-hero.jpg"
   alt: "台灣食蟹獴 shixiemeng：PostgreSQL 19 純 Rust 內部稽核、反洗錢與企業舞弊偵測引擎"
 ---
 
-台灣野生動物 PostgreSQL 19 擴充套件家族來到 **第 32 號成員（系列累計 32 隻台灣野生動物擴充、716 支函式）**。當企業財務中台的成本分攤、預算差異（第 18 號**黃喉貂 `huanghoudiao`**）、集團合併（第 19 號**水獺 `shuita`**）、後量子防竄改簽章（第 20 號**台灣狐蝠 `hufu`**）、資金池與多邊淨額結算（第 26 號**台灣飛鼠 `feishu`**）、信用風險與 IFRS 9 預期信用損失（第 28 號**台灣藍腹鷴 `lanfuxian`**）、跨境關稅與移轉訂價（第 29 號**台灣白海豚 `baihaitun`**）、採購決標與專案實獲值（第 30 號**台灣山椒魚 `shanjiaoyu`**）以及營收商業定價與 IFRS 15 收益認列（第 31 號**五色鳥 `wuseniao`**）陸續串接成形後，最後一道防線——**內部稽核、反洗錢（AML）與企業舞弊偵測**——正式由 **台灣食蟹獴（`shixiemeng`）0.1.0** 補齊。
+台灣野生動物 PostgreSQL 19 擴充套件家族來到 **第 32 號成員（系列累計 32 隻台灣野生動物擴充、716 支函式）**。當企業財務中台的成本分攤、預算差異（第 18 號**黃喉貂 `huanghoudiao`**）、集團合併（第 19 號**水獺 `shuita`**）、後量子防竄改簽章（第 20 號**台灣狐蝠 `hufu`**）、資金池與多邊淨額結算（第 26 號**台灣飛鼠 `feishu`**）、信用風險與 IFRS 9 預期信用損失（第 28 號**台灣藍腹鷴 `lanfuxian`**）、跨境關稅與移轉訂價（第 29 號**台灣白海豚 `baihaitun`**）、採購決標與專案實獲值（第 30 號**台灣山椒魚 `shanjiaoyu`**）以及營收商業定價與 IFRS 15 收益認列（第 31 號**五色鳥 `wuseniao`**）陸續串接成形後，最後一道防線——**內部稽核、反洗錢（AML）與企業舞弊偵測**——正式由 **台灣食蟹獴（`shixiemeng`）0.2.0** 補齊。
 
 **台灣食蟹獴（`shixiemeng`）** 取名自台灣溪畔敏銳的保育類動物食蟹獴（*Herpestes urva formosanus*），善於沿著清澈溪流翻檢石縫、辨識藏匿在混濁表象底下的細微異動。與傳統把數百萬筆總帳分錄與付款流水序列化匯出至外部 Python 或 BI 腳本再逐筆掃描的做法不同，`shixiemeng` 貫徹台灣野生動物系列的函數式純函式核心精神：**讓鑑識與稽核運算直接貼近 PostgreSQL 19 記憶體內的資料列執行**，避免大量資料跨網路搬運與外掛腳本版本飄移。
 
@@ -77,5 +78,6 @@ cover:
 ## 驗證紀錄與開源下載
 
 - **GitHub 儲存庫**：[bunko666-cloud/shixiemeng](https://github.com/bunko666-cloud/shixiemeng)（MIT 授權）
-- **Release v0.1.0**：[shixiemeng v0.1.0](https://github.com/bunko666-cloud/shixiemeng/releases/tag/v0.1.0)（提供 Linux x86_64 PostgreSQL 19 擴充壓縮包、獨立 CLI 執行檔與 SHA-256 校驗檔共 4 件資產）
+- **0.2.0 變更**：0.2.0 起，JSON 參數裡出現不認得的鍵會以 SQLSTATE 22023 報錯，訊息指出鍵名和可用的鍵；0.1.0 會默默忽略。從 0.1.0 升級：先換上 0.2.0 的檔案，再執行 ALTER EXTENSION shixiemeng UPDATE TO '0.2.0';（沒有 SQL 物件變更）。
+- **Release v0.2.0**：[shixiemeng v0.2.0](https://github.com/bunko666-cloud/shixiemeng/releases/tag/v0.2.0)（提供 Linux x86_64 PostgreSQL 19 擴充壓縮包、獨立 CLI 執行檔與 SHA-256 校驗檔共 4 件資產）
 - **完整實測紀錄**：見儲存庫 `docs/pg19_verification_log.txt` 與 `docs/cte_4ext_output.json`（15/15 屬性檢核、8/8 SQLSTATE `22023`、15/15 PG 與 CLI 位元一致、6/6 `cargo test` 零警告通過）。
