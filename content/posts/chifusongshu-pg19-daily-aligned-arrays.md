@@ -436,7 +436,7 @@ QUERY PLAN
 ## 驗證與安裝
 
 - 功能回歸測試 11 個檔案全部通過：安裝接口、綜合演練二十七重現、補值、石虎、黑熊、切片、轉換來回（hstore 在其他 schema 並搬動後仍可用）、直轉橫模板、邊界與錯誤碼、平行聚合。
-- `chifusongshu.so` 846,584 位元組；`ldd` 只連結 libc 和 libgcc_s，沒有 OpenSSL。
+- `chifusongshu.so` 本機建置 846,584 位元組，Release 附件（CI 建置）846,848 位元組；`ldd` 只連結 libc 和 libgcc_s，沒有 OpenSSL。
 - 純 Rust，pgrx 0.19.5，只支援 PostgreSQL 19，需要 contrib 的 hstore。
 
 ```sql
