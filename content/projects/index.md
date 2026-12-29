@@ -152,7 +152,6 @@ ShowToc: false
 - **GitHub**：[bunko666-cloud/feishu](https://github.com/bunko666-cloud/feishu)（[v0.2.0 Release](https://github.com/bunko666-cloud/feishu/releases/tag/v0.2.0)）
 - **定位**：台灣野生動物 PostgreSQL 擴充家族第 26 號成員（系列累計 **26 隻、626 支函式**，承接第 18 號黃喉貂 `huanghoudiao` EPM 預算、第 19 號水獺 `shuita` 集團合併 IAS 21 與第 20 號台灣狐蝠 `hufu` 後量子簽章，補齊 CFO 視角財資管理最後一塊拼圖）。採三層純 Rust 工作區（`feishu-core` + `feishu-pg` 3.8 MiB + 獨立 CLI 1.7 MiB，`pgrx 0.19.5`，經 `ldd` 驗證 **0 OpenSSL**），內建 `i128` 六位小數定點守恆算術（`SCALE = 1,000,000`）。提供 15 支全數 `IMMUTABLE + PARALLEL SAFE + STRICT` 的 `fs_*` 純函式（非法輸入一律回傳 SQLSTATE `22023`），涵蓋 13 週滾動現金流與短融缺口、營運資金 CCC 與流動性覆蓋天數、零餘額歸集（ZBA）跨子公司掃帳守恆、多幣別多邊淨額結算、名義資金池最大餘數法零尾差利息分攤、多幣別匯率曝險矩陣與遠期外匯 MTM、IFRS 9 避險有效性（80%–125% 門檻／OCI 與 P&L 拆解）、匯率情境壓力 VaR、債券定價／久期／凸性／DV01 與 Newton-Raphson YTM、循環信用額度承諾費成本，以及 IFRS 16 租賃負債與 ROU 零尾差歸零攤銷。PG 19.0 實測 4-Worker 平行加速 `fs_cash_pool_zba` 10,000 組 43.04 ms（3.86×）、`fs_bond_pricing` 50,000 檔 131.69 ms（3.49×）、`fs_ifrs16_schedule` 10,000 份 369.54 ms（4.31×），15/15 函式 PG 與 CLI 100% 位元一致，並以單一 SQL CTE 實測串通 `huanghoudiao` × `shuita` × `feishu` × `hufu` 四套擴充零殘差閉環（多邊淨額壓縮 83.89%、名義資金池 90 天淨省息 +463,931.51 TWD、IFRS 9 抵銷率 98.04%、後量子 ML-DSA 驗簽通過）。
 - **專文介紹**：[台灣飛鼠 feishu 0.2.0：在 PostgreSQL 19 記憶體內完成 13 週現金流、ZBA 資金池、多邊淨額結算、IFRS 9 避險與 IFRS 16 租賃攤銷，四擴充單一 SQL CTE 補齊 CFO 財資閉環](/posts/feishu-pg19-corporate-treasury/)
-- **小說**：[第三十八部：下一張採購單之前](/novel/qinglan-before-next-purchase-order/)
 
 ### 綠蠵龜（`luxigui`）— PostgreSQL 19 純 Rust 庫存優化、ABC/XYZ、多倉調撥與台灣多站 CVRP 配送路徑擴充套件（15 支純函式 × 獨立 CLI）
 
@@ -183,7 +182,6 @@ ShowToc: false
 - **GitHub**：[bunko666-cloud/kuanwei](https://github.com/bunko666-cloud/kuanwei)（[v0.2.0 Release](https://github.com/bunko666-cloud/kuanwei/releases/tag/v0.2.0)）
 - **定位**：台灣野生動物 PostgreSQL 擴充家族第 23 號成員（銜接第 18 號黃喉貂 `huanghoudiao` 與第 19 號水獺 `shuita`，補齊企業製造核心拼圖）。採三層純 Rust 工作區（`kuanwei-core` + `kuanwei-pg` 4.1 MiB + 獨立 CLI 1.8 MiB，`pgrx 0.19.5`，經 `ldd` 驗證 0 OpenSSL），內建 100% `i128` 定點精確運算引擎（`SCALE = 1_000_000`，零 IEEE-754 浮點漂移）。提供 14 支全數 `IMMUTABLE + PARALLEL SAFE + STRICT` 的 `kw_*` 純函式（非法輸入一律回傳 SQLSTATE `22023`），涵蓋 DFS 循環環路偵測、Kahn 低階碼、多階 BOM 展算與彙總（生效／失效日、`additive`／`yield` 損耗、虛擬件穿透）、反向母件追蹤、ECN 版本比對、自底向上四桶（材料／人工／製費／委外）雙層（本階／下階）標準成本滾算、漲價／匯率 What-If 敏感度與毛利侵蝕試算、依低階碼分期 MRP 淨需求（L4L／FOQ／MOQ+倍數、前置時間倒推）、RCCP 產能瓶頸檢核、PPV／量差／良率／途程差異精確恆等拆解、替代料分配與稽核級成本拆解樹。PG 19.0 實測 50,000 筆多階 SKU 4-Worker 平行查詢 `kw_cost_rollup` 431.025 ms（對比單核 2,034.760 ms，加速 4.72×）、`kw_explode` 230.219 ms（加速 4.58×），PG 與 CLI 輸出 100% 位元一致，並以單一 SQL CTE 實測串通 `kuanwei` × `huanghoudiao` × `shuita` 三套擴充零尾差對齊。
 - **專文介紹**：[寬尾鳳蝶 kuanwei 0.2.0：在 PostgreSQL 19 記憶體內完成多階 BOM 展算、四桶標準成本滾算、分期 MRP 淨需求與三擴充財會直連](/posts/kuanwei-pg19-bom-cost-rollup-mrp/)
-- **小說**：[第三十八部：下一張採購單之前](/novel/qinglan-before-next-purchase-order/)
 
 ---
 
