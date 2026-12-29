@@ -36,6 +36,19 @@ ShowToc: false
 
 ## 台灣野生動物系列・PostgreSQL 19 擴充與零信任整合系統
 
+### #35 赤腹松鼠（`chifusongshu`）— PostgreSQL 19 每日對齊陣列、日期切片與 JSONB／hstore 轉換
+
+![赤腹松鼠 chifusongshu Logo](/images/chifusongshu/chifusongshu-logo.png)
+
+![赤腹松鼠 chifusongshu Hero](/images/chifusongshu/chifusongshu-hero.jpg)
+
+![赤腹松鼠對齊後的每日陣列與石虎平均](/images/chifusongshu/chifusongshu-daily-arrays.png)
+
+- **GitHub**：[bunko666-cloud/chifusongshu](https://github.com/bunko666-cloud/chifusongshu)（[v0.1.0 Release](https://github.com/bunko666-cloud/chifusongshu/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 35 號。一個聚合 `cfs_align_agg` 把每日明細依日期對齊成陣列（同日加總，缺日補 NULL 或指定值），再依日期切片、和以日期標籤為鍵的 JSONB、hstore 互轉，並產生直轉橫模板。統計交給石虎和台灣黑熊。
+- **PostgreSQL 19.0 實測**：綜合演練二十七的三家門市 20 筆明細，結果和原本的日期表加 CROSS JOIN 寫法 3/3 相同；40 家門市一年 20 萬筆的平行聚合啟動 4 個 worker，40/40 和不平行相同。回歸測試 11 個檔案全部通過。函式庫 846,584 位元組，`ldd` 確認 0 OpenSSL。
+- **技術文章**：[赤腹松鼠 chifusongshu 0.1.0](/posts/chifusongshu-pg19-daily-aligned-arrays/)
+
 ### #34 台灣麝香貓（`shexiangmao`）— PostgreSQL 19 多維度階層計算
 
 ![台灣麝香貓 shexiangmao Logo](/images/shexiangmao/shexiangmao-logo.png)
