@@ -31,4 +31,4 @@ weight: 39
 
 本書的效能數字都來自 PostgreSQL 19 測試機上的實測（pgbench 4 個連線、每項 15 秒）。故事中的公司與人物皆為虛構。
 
-延伸閱讀：[灰面鵟鷹 huimian GitHub](https://github.com/bunko666-cloud/huimian)
+延伸閱讀：[灰面鵟鷹 huimian 0.1.0 技術文章](/posts/huimian-pg19-customer-repurchase-rfm/) · [v0.1.0 Release](https://github.com/bunko666-cloud/huimian/releases/tag/v0.1.0) · [GitHub](https://github.com/bunko666-cloud/huimian)
