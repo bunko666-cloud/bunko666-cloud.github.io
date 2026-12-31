@@ -40,6 +40,17 @@ ShowToc: false
 
 姊妹範例資料庫：[澄泉居家服務 chengquan-demo-company](https://github.com/bunko666-cloud/chengquan-demo-company)，虛構的到府服務公司，讓台灣藍鵲、赤腹松鼠、石虎、台灣黑熊共用同一套資料。
 
+### #36 綠繡眼（`lvxiuyan`）— PostgreSQL 純 SQL/plpgsql 文字圖，代管 PostgreSQL 也能用
+
+![綠繡眼 lvxiuyan Logo](/images/lvxiuyan/lvxiuyan-logo.jpg)
+
+![綠繡眼 lvxiuyan Hero](/images/lvxiuyan/lvxiuyan-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/lvxiuyan](https://github.com/bunko666-cloud/lvxiuyan)（[v0.1.0 Release](https://github.com/bunko666-cloud/lvxiuyan/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 36 號。全部用 SQL 和 plpgsql 寫成，不用 C，RDS、Google Cloud SQL、Azure Database for PostgreSQL 等代管 PostgreSQL 也能使用。把數字陣列畫成 9 種文字圖：走勢、火花字元、橫條、加框橫條、格子、兩種多行點陣、名稱橫條、上下鏡像點陣。可以用 CREATE EXTENSION 安裝，也可以直接執行單一腳本 lvxiuyan-standalone.sql。
+- **PostgreSQL 19.0 實測**：和台灣欒樹、含笑共用的 textchart 基準比對，13 組固定資料共 5668 個區塊，numeric 陣列與 double precision 陣列都逐字元相同。回歸測試 2 個檔案全部通過。
+- **技術文章**：[綠繡眼 lvxiuyan 0.1.0](/posts/lvxiuyan-pg19-plpgsql-text-chart/)
+
 ### #35 赤腹松鼠（`chifusongshu`）— PostgreSQL 19 每日對齊陣列、日期切片與 JSONB 直轉橫
 
 ![赤腹松鼠 chifusongshu Logo](/images/chifusongshu/chifusongshu-logo.png)
