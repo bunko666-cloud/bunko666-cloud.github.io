@@ -40,6 +40,17 @@ ShowToc: false
 
 姊妹範例資料庫：[澄泉居家服務 chengquan-demo-company](https://github.com/bunko666-cloud/chengquan-demo-company)，虛構的到府服務公司，讓台灣藍鵲、赤腹松鼠、石虎、台灣黑熊共用同一套資料。
 
+### #37 灰面鵟鷹（`huimian`）— PostgreSQL 19 在每位顧客一列的陣列上計算回購、RFM 與流失
+
+![灰面鵟鷹 huimian Logo](/images/huimian/huimian-logo.png)
+
+![灰面鵟鷹 huimian Hero](/images/huimian/huimian-hero.jpg)
+
+- **GitHub**：[bunko666-cloud/huimian](https://github.com/bunko666-cloud/huimian)（[v0.1.0 Release](https://github.com/bunko666-cloud/huimian/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 37 號。只吃每位顧客一列的陣列（已排序的 `timestamptz[]` 與 `numeric[]`），觀察時點 `as_of` 必填，不使用 `now()`。提供 9 個函式：距上次購買天數、期間內次數與金額、購買間隔與統計、是否回購、流失風險、RFM 打分，以及回購率聚合。期間為 `[since, as_of)`。
+- **PostgreSQL 19.0 實測**：與純 SQL 參考解全量比對，1 萬位顧客 300,511 筆與長歷史 5,993,230 筆都是 0 差異；`pg_test` 6 項通過。長歷史資料上，全期陣列搭配 huimian 的近 90 天點查為 96,753 tps，SQL unnest 為 32,786 tps；分層陣列搭配石虎為 230,570 tps，因此 huimian 應搭配分層陣列使用。
+- **技術文章**：[灰面鵟鷹 huimian 0.1.0](/posts/huimian-pg19-customer-repurchase-rfm/)
+
 ### #36 綠繡眼（`lvxiuyan`）— PostgreSQL 純 SQL/plpgsql 文字圖，代管 PostgreSQL 也能用
 
 ![綠繡眼 lvxiuyan Logo](/images/lvxiuyan/lvxiuyan-logo.jpg)
