@@ -40,6 +40,17 @@ ShowToc: false
 
 姊妹範例資料庫：[澄泉居家服務 chengquan-demo-company](https://github.com/bunko666-cloud/chengquan-demo-company)，虛構的到府服務公司，讓台灣藍鵲、赤腹松鼠、石虎、台灣黑熊共用同一套資料。
 
+### #38 台灣夜鷹（`yeying`）— PostgreSQL 日出日沒、曙暮光與經緯度時區判斷
+
+![台灣夜鷹 yeying Logo](/images/yeying/yeying-logo.png)
+
+![台灣夜鷹可攜版 yeying_portable Hero](/images/yeying/yeying-hero.jpg)
+
+- **可攜版 GitHub**：[bunko666-cloud/yeying_portable](https://github.com/bunko666-cloud/yeying_portable)（[v0.1.0 Release](https://github.com/bunko666-cloud/yeying_portable/releases/tag/v0.1.0)）
+- **定位**：台灣野生動物 PostgreSQL 擴充家族第 38 號。計算日出、日沒、太陽正午、日長與曙暮光，並由經緯度判斷時區，輸出當地時間的日出日沒。可攜版 `yeying_portable` 0.1.0 用純 SQL 與 PL/pgSQL 寫成，不用 C 擴充，也不用 PostGIS，一般角色即可安裝，代管 PostgreSQL 也能使用。先發布可攜版，C 版 `yeying` 仍在開發中，之後再發布。
+- **PostgreSQL 19.0 實測**：與 C 版比對，時區在 39 個案例、100,000 筆臺灣門牌座標、20,000 筆全球點與 16 筆極區邊界點都不一致 0；日出日沒 2,401,100 筆狀態相同，最大差 0.000001192 秒。Rocky2 以 4 個連線計算 10,531,972 筆臺灣門牌座標的當地日出日沒，約 278 秒。
+- **技術文章**：[台灣夜鷹可攜版 yeying_portable 0.1.0](/posts/yeying-portable-pg19-plpgsql-sun-timezone/)
+
 ### #37 灰面鵟鷹（`huimian`）— PostgreSQL 19 在每位顧客一列的陣列上計算回購、RFM 與流失
 
 ![灰面鵟鷹 huimian Logo](/images/huimian/huimian-logo.png)
